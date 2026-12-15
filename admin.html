@@ -2,1383 +2,2706 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ClearNote · لوحة الإدارة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=El+Messiri:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ClearNote — لوحة التحكم</title>
+<link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- ✅ إضافة مكتبة SortableJS للسحب والإفلات (مثبتة على إصدار ثابت) -->
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <style>
-:root{
-  --bg:#f4f6fb; --card:#ffffff; --text:#1d2433; --muted:#6b7385; --line:#e3e7f0;
-  --primary:#3b5bdb; --primary-soft:#e8edff; --ok:#2f9e44; --warn:#e8590c; --danger:#c92a2a;
-  --radius:14px; --shadow:0 2px 10px rgba(20,30,60,.06);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
-body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none}
-.hidden{display:none !important}
+  :root {
+    --navy: #152741; --navy-dark: #0f1e33; --accent: #a8741a;
+    --bg: #f4f6f8; --card: #ffffff; --text: #1a1a1a;
+    --muted: #5b6472; --line: #e9ecef; --line-soft: #f0f2f5;
+    --green: #1f6b45; --red: #b91c1c; --blue: #2980b9; --purple: #8e44ad;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); font-family: 'Cairo', sans-serif; font-size: 15px; line-height: 1.6; max-width: 100vw; overflow-x: hidden; }
+  body { padding-bottom: 84px; }
+  .loading-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; z-index: 9000; }
+  .loading-overlay.hide { display: none; }
+  .loading-spinner { width: 44px; height: 44px; border: 4px solid var(--line); border-top-color: var(--navy); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .admin-topbar { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
+  .admin-brand { font-family: Georgia, serif; font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+  .admin-brand span { color: var(--accent); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .topbar-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); border: none; color: #fff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; transition: 0.15s; }
+  .topbar-btn:active { background: rgba(255,255,255,0.22); transform: scale(0.95); }
+  .topbar-btn .dot { position: absolute; top: 6px; left: 6px; min-width: 16px; height: 16px; line-height: 16px; background: var(--red); color: #fff; border-radius: 9999px; font-size: 10px; font-weight: 800; padding: 0 4px; text-align: center; border: 2px solid var(--navy); display: none; }
+  .topbar-btn .dot.show { display: block; }
+  .seg-wrap { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 62px; z-index: 90; }
+  .seg { display: flex; background: var(--line-soft); border-radius: 12px; padding: 4px; gap: 2px; }
+  .seg-btn { flex: 1; padding: 10px 6px; background: transparent; border: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; border-radius: 9px; transition: 0.18s; display: flex; align-items: center; justify-content: center; gap: 5px; position: relative; min-width: 0; }
+  .seg-btn i { font-size: 14px; }
+  .seg-btn.active { background: var(--navy); color: #fff; box-shadow: 0 2px 8px rgba(21,39,65,.25); }
+  .seg-btn .dot { position: absolute; top: 2px; left: 2px; min-width: 16px; height: 16px; line-height: 16px; background: var(--red); color: #fff; border-radius: 9999px; font-size: 9px; font-weight: 800; padding: 0 4px; text-align: center; border: 1px solid var(--card); }
+  @media (max-width: 420px) {
+    .seg-btn span.lbl { display: none; }
+    .seg-btn i { font-size: 17px; }
+    .seg-btn { padding: 11px 4px; }
+  }
+  .main-wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+  .skel { background: linear-gradient(90deg, #f0f2f5, #e9ecef, #f0f2f5); background-size: 200% 100%; animation: skel 1.5s infinite; border-radius: 10px; }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .skel-card { height: 76px; margin-bottom: 12px; }
+  .error-banner { background: #fbeaea; border: 1px solid #f0c6c6; color: var(--red); padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; display: none; }
+  .error-banner.show { display: block; }
+  .error-banner strong { display: block; margin-bottom: 4px; }
+  .btn-primary-action { background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .tree-group { margin-bottom: 8px; }
+  .node-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .node-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .node-title-area { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+  
+  /* ✅ تنسيق أيقونة السحب */
+  .drag-handle { cursor: grab; color: #a0aec0; padding: 0 4px; font-size: 16px; display: flex; align-items: center; }
+  .drag-handle:active { cursor: grabbing; }
+  .node-icon { width: 34px; height: 34px; border-radius: 9px; background: #eef2fa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .node-text { flex: 1; min-width: 0; }
+  .node-title { font-weight: 800; color: var(--navy); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node-type { font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 1px; }
+  
+  .node-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 150px; }
+  .action-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: #f8f9fa; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: 0.15s; }
+  .action-btn:hover { background: var(--line-soft); }
+  .action-btn.manage { color: var(--green); border-color: #c9d6ee; background: #eef2fa; }
+  .action-btn.danger { color: var(--red); background: #fbeaea; border-color: #fbeaea; }
+  
+  .children-area { display: none; padding: 8px 12px 12px; background: #fafbfc; border-top: 1px solid var(--line); min-height: 20px; }
+  .children-area.active { display: block; }
+  /* ✅ تنسيق العنصر أثناء السحب */
+  .sortable-ghost { opacity: 0.4; background: #eef2fa; border: 2px dashed var(--navy); border-radius: 12px; }
+  .sortable-drag { opacity: 1; transform: rotate(1deg); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+  .user-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-weight: 800; color: var(--navy); font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .user-email { font-size: 12px; color: var(--muted); margin-top: 2px; direction: ltr; text-align: right; }
+  .user-role-chip { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 800; font-family: 'Inter', 'Cairo', sans-serif; letter-spacing: 0.4px; }
+  .role-student { background: #eef2fa; color: #2a4b8d; }
+  .role-ta { background: #e3f2fd; color: #0d47a1; }
+  .role-doctor { background: #f3e5f5; color: #4a148c; }
+  .role-admin { background: #fbeaea; color: #7b1818; }
+  .role-founder { background: linear-gradient(135deg,#d4af37,#f4e5b1); color: #4a2f0a; }
+  .verified-inline { color: #1da1f2; font-size: 14px; }
+  .unified-req-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border-right: 4px solid var(--line); transition: border-color 0.2s; }
+  .unified-req-card.status-pending { border-right-color: var(--accent); }
+  .unified-req-card.status-approved { border-right-color: var(--green); }
+  .unified-req-card.status-rejected { border-right-color: var(--red); }
+  .unified-req-card.highlight { box-shadow: 0 0 0 4px rgba(168,116,26,0.5); background: #fefaf0; }
+  .unified-req-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .unified-req-user { flex: 1; min-width: 0; }
+  .unified-req-name { font-weight: 800; color: var(--navy); font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .unified-req-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .req-detail { font-size: 12.5px; color: var(--muted); line-height: 1.7; padding: 8px 10px; background: #fafbfc; border-radius: 7px; margin-bottom: 8px; }
+  .req-detail strong { color: var(--navy); }
+  .req-detail .ua-text { direction: ltr; text-align: left; font-size: 11px; color: #8899aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; font-family: monospace; }
+  .req-notes { font-size: 12px; padding: 8px 10px; background: #fefaf0; border-right: 3px solid var(--accent); border-radius: 6px; margin-bottom: 10px; color: var(--muted); line-height: 1.6; }
+  .req-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .req-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .req-btn.approve { background: var(--green); color: #fff; }
+  .req-btn.reject { background: #fbeaea; color: var(--red); border: 1px solid #f0c6c6; }
+  .verif-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .vchip { padding: 3px 10px; border-radius: 20px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  .vchip-sub { background: #fff8e1; color: #7b5c00; }
+  .vchip-free { background: #e8f5e9; color: #1f6b45; }
+  .vchip-paid { background: #e7f5ff; color: #0d47a1; }
+  .vchip-device { background: #f3e5f5; color: #4a148c; }
+  .vchip-pending { background: #fef3c7; color: #92400e; }
+  .vchip-approved { background: #e8f5e9; color: #1f6b45; }
+  .vchip-rejected { background: #fbeaea; color: #b91c1c; }
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .filter-chip { padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.15s; display: inline-flex; align-items: center; gap: 4px; }
+  .filter-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .empty-box { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty-box i { font-size: 44px; color: var(--line); display: block; margin-bottom: 12px; }
+  .empty-box h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--navy); font-weight: 800; }
+  .empty-box p { margin: 0; font-size: 12.5px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: var(--card); border-top: 1px solid var(--line); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: 0 -2px 12px rgba(21,39,65,0.08); }
+  .bottom-nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 6px 2px; position: relative; }
+  .bottom-nav button i { font-size: 19px; }
+  .bottom-nav button.active { color: var(--navy); }
+  .bottom-nav button.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px; }
+  .bottom-nav .nav-dot { position: absolute; top: 4px; left: 50%; margin-left: 8px; min-width: 16px; height: 16px; line-height: 16px; background: var(--red); color: #fff; border-radius: 9999px; font-size: 9px; font-weight: 800; padding: 0 4px; text-align: center; border: 1.5px solid var(--card); display: none; }
+  .bottom-nav .nav-dot.show { display: block; }
+  @media (min-width: 768px) { .bottom-nav { display: none; } body { padding-bottom: 20px; } }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; z-index: 1000; }
+  .modal-overlay.active { display: flex; }
+  .modal-box { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-box h3 { margin: 0 0 14px; color: var(--navy); font-size: 17px; text-align: center; font-weight: 800; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; background: #fafbfc; box-sizing: border-box; }
+  .form-group textarea { resize: vertical; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-save { flex: 1; background: var(--navy); color: #fff; border: none; padding: 13px; border-radius: 10px; font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+  .btn-save:disabled { opacity: 0.6; cursor: wait; }
+  .btn-cancel { flex: 1; background: #e9ecef; color: var(--muted); border: none; padding: 13px; border-radius: 10px; font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+  .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+  .module-item { background: #f8f9fa; border: 1.5px solid var(--line); border-radius: 10px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: 0.15s; }
+  .module-item:hover { border-color: var(--navy); background: #eef2fa; }
+  .module-icon { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
+  .module-title { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .icon-explain { background: #27ae60; } .icon-video { background: #e74c3c; } .icon-questions { background: #3498db; } .icon-summary { background: #9b59b6; } .icon-terms { background: #e67e22; }
+  .video-item { background: #fafbfc; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .video-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .video-file-preview { margin-top: 8px; padding: 8px 10px; background: #fff; border-radius: 6px; font-size: 12.5px; color: #333; border: 1px solid var(--line); }
+  .video-upload-status { font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 18px; }
+  .yt-preview { margin-top: 8px; }
+  .yt-preview img { width: 140px; height: 79px; object-fit: cover; border-radius: 8px; border: 2px solid var(--green); display: block; }
+  .yt-preview .yt-label { font-size: 11px; font-weight: 800; margin-top: 4px; display: block; }
+  .html-upload-zone { border: 2px dashed #c9d6ee; background: #f8fbff; border-radius: 10px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .html-upload-zone:hover, .html-upload-zone.drag-over { border-color: var(--navy); background: #eef2fa; }
+  .html-upload-zone i { font-size: 26px; color: var(--navy); margin-bottom: 8px; display: block; }
+  .html-upload-zone .up-text { font-size: 13px; color: var(--navy); font-weight: 800; }
+  .html-upload-zone .up-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .html-upload-zone.success { border-color: var(--green); background: #e8f5e9; }
+  .html-upload-zone.success i { color: var(--green); }
+  .html-file-info { font-size: 12px; color: var(--green); margin-top: 6px; display: none; font-weight: 700; }
+  .html-file-info.show { display: block; }
+  .divider-text { text-align: center; color: var(--muted); font-size: 12px; margin: 14px 0; position: relative; font-weight: 800; }
+  .divider-text:before, .divider-text:after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--line); }
+  .divider-text:before { left: 0; } .divider-text:after { right: 0; }
+  .notif-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 420px; background: var(--card); z-index: 99999; transform: translateX(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
+  .notif-panel.active { transform: translateX(0); }
+  .notif-panel-header { background: var(--navy); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .notif-panel-header h3 { margin: 0; font-size: 15px; }
+  .notif-panel-header button { background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .notif-panel-body { flex: 1; overflow-y: auto; padding: 12px; background: var(--bg); }
+  .notif-panel-footer { padding: 12px; border-top: 1px solid var(--line); text-align: center; }
+  .notif-panel-footer button { background: transparent; border: none; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .notif-item { background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 8px; border-right: 3px solid var(--line); cursor: pointer; transition: 0.15s; }
+  .notif-item.unread { border-right-color: var(--accent); background: #fefaf0; }
+  .notif-item:hover { background: var(--line-soft); }
+  .notif-item .n-title { font-weight: 800; font-size: 13.5px; color: var(--navy); margin-bottom: 4px; }
+  .notif-item .n-msg { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 6px; }
+  .notif-item .n-time { font-size: 10.5px; color: #8899aa; }
+  .notif-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99998; display: none; }
+  .notif-overlay.active { display: block; }
+  .history-item { background: #fafbfc; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .history-item .hi-field { font-weight: 800; color: var(--navy); font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .history-item .hi-field i { color: var(--accent); font-size: 11px; }
+  .history-item .hi-change { font-size: 12px; line-height: 1.75; word-break: break-word; }
+  .history-item .hi-old { color: var(--red); text-decoration: line-through; opacity: 0.75; }
+  .history-item .hi-new { color: var(--green); font-weight: 700; }
+  .history-item .hi-arrow { margin: 0 6px; color: #8899aa; font-size: 10px; }
+  .history-item .hi-time { font-size: 10.5px; color: #8899aa; margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .history-item .hi-by { font-size: 10.5px; color: #8899aa; padding: 1px 8px; background: #f0f2f5; border-radius: 10px; font-weight: 700; }
+</style>
+<!-- ===== إضافات: زر الترحيل وتبويب المرصد (لا تغيّر ما سبق) ===== -->
+<style>
+  /* زر ترحيل البيانات الحساسة */
+  .migrate-box { background: #fefaf0; border: 1px solid #efdcae; border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .migrate-box .mg-text { flex: 1; min-width: 180px; }
+  .migrate-box .mg-title { font-weight: 800; color: var(--navy); font-size: 13.5px; margin-bottom: 2px; }
+  .migrate-box .mg-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .migrate-box .mg-result { font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .btn-migrate { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 9px; font-family: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn-migrate:disabled { opacity: 0.6; cursor: wait; }
 
-/* شريط علوي */
-.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
-  padding:12px 18px;padding-top:max(12px, env(safe-area-inset-top));
-  display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-family:'El Messiri',Cairo,sans-serif;font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
-.brand i{color:var(--primary)}
-.top-actions{display:flex;gap:8px}
+  /* تبويب المرصد */
+  .an-toolbar { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .an-toolbar-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .an-title { font-family: Georgia, serif; font-size: 17px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .an-title i { color: var(--accent); }
+  .an-range-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .an-periods { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .an-custom { display: none; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 4px; }
+  .an-custom.show { display: flex; }
+  .an-custom .form-group { margin-bottom: 0; flex: 1; min-width: 130px; }
+  .an-custom .form-group label { font-size: 12px; }
+  .an-custom .form-group input { padding: 9px 10px; font-size: 13px; }
+  .an-scope { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; align-items: center; }
+  .an-scope-label { font-size: 12px; color: var(--muted); font-weight: 800; white-space: nowrap; }
 
-/* أزرار */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;transition:background .15s}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-primary:hover{background:#2f4bc4}
-.btn-ghost{background:var(--primary-soft);color:var(--primary)}
-.btn-ghost:hover{background:#d9e1ff}
-.btn-danger{background:#ffe3e3;color:var(--danger)}
-.btn-danger:hover{background:#ffc9c9}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-sm{padding:5px 10px;font-size:13px;border-radius:8px}
+  .an-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 640px) { .an-cards { grid-template-columns: repeat(4, 1fr); } }
+  .an-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
+  .an-card::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--navy), var(--accent)); }
+  .an-card .an-ic { width: 32px; height: 32px; border-radius: 9px; background: #eef2fa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 8px; }
+  .an-card .an-val { font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .an-card .an-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .an-card .an-delta { font-size: 11px; font-weight: 800; margin-top: 6px; }
+  .an-delta.up { color: var(--green); }
+  .an-delta.down { color: var(--red); }
+  .an-delta.flat { color: var(--muted); }
 
-/* التبويبات */
-.tabs{display:flex;gap:6px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{padding:9px 16px;border-radius:10px;font-weight:600;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
-.tab.active{background:var(--primary-soft);color:var(--primary)}
-.tab .badge{background:var(--danger);color:#fff;font-size:11px;border-radius:99px;padding:0 6px;min-width:18px;text-align:center}
+  .an-panels { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 768px) { .an-panels { grid-template-columns: 1fr 1fr; } .an-panel.wide { grid-column: 1 / -1; } }
+  .an-panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-width: 0; }
+  .an-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .an-panel-title { font-weight: 800; color: var(--navy); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .an-panel-title i { color: var(--accent); font-size: 13px; }
+  .an-panel-note { font-size: 11px; color: var(--muted); }
 
-/* المحتوى العام */
-main{padding:18px;max-width:1200px;margin:0 auto;padding-bottom:max(40px, env(safe-area-inset-bottom))}
-.panel{display:none}
-.panel.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-.section-title{font-family:'El Messiri',Cairo,sans-serif;font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.muted{color:var(--muted);font-size:13px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
-.input:focus{border-color:var(--primary)}
-.empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .an-bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+  .an-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .an-bar { width: 100%; max-width: 38px; background: linear-gradient(180deg, var(--navy-light), var(--navy)); border-radius: 6px 6px 0 0; min-height: 3px; transition: height .4s ease; }
+  .an-bar-val { font-size: 10px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+  .an-bar-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-/* شاشة التحقق */
-#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100;font-weight:600;color:var(--muted)}
-#gate.done{display:none}
+  .an-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .an-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 480px; }
+  .an-table th { text-align: right; color: var(--muted); font-weight: 800; font-size: 11.5px; padding: 8px 10px; background: var(--line-soft); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .an-table th:first-child { border-radius: 0 8px 0 0; }
+  .an-table th:last-child { border-radius: 8px 0 0 0; }
+  .an-table td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); color: var(--text); vertical-align: middle; }
+  .an-table tr:last-child td { border-bottom: none; }
+  .an-table .an-rank { width: 26px; height: 26px; border-radius: 50%; background: #eef2fa; color: var(--navy); font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+  .an-table .an-rank.gold { background: linear-gradient(135deg,#d4af37,#f4e5b1); color: #4a2f0a; }
+  .an-bar-mini { height: 6px; background: var(--line-soft); border-radius: 4px; overflow: hidden; min-width: 80px; }
+  .an-bar-mini span { display: block; height: 100%; background: linear-gradient(90deg, var(--navy-light), var(--accent)); border-radius: 4px; }
 
-/* الجداول */
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
-th{background:#f8f9fc;font-size:13px;color:var(--muted);font-weight:700}
-tr:last-child td{border-bottom:none}
+  .an-hours { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .an-hour { height: 34px; border-radius: 6px; background: #eef2fa; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; color: var(--navy); }
+  .an-hour.hot { background: var(--navy); color: #fff; }
+  .an-legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
 
-/* الشارات */
-.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#eef0f5;color:#4a5568}
-.chip.founder{background:#fff3bf;color:#8a6d00}
-.chip.admin{background:#e5dbff;color:#5f3dc4}
-.chip.doctor{background:#d3f9d8;color:#2b8a3e}
-.chip.ta{background:#d0ebff;color:#1864ab}
-.chip.student{background:#eef0f5;color:#4a5568}
-
-/* النوافذ المنبثقة */
-.modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-box{background:var(--card);border-radius:var(--radius);width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
-.modal-close{width:34px;height:34px;border-radius:10px;background:#f1f3f8;flex-shrink:0}
-.field-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.field-row>span:first-child{color:var(--muted);flex-shrink:0}
-.field-row>span:last-child{font-weight:600;word-break:break-word;text-align:left;direction:ltr}
-
-@media (max-width:640px){
-  main{padding:12px}
-  .topbar{padding:10px 12px}
-  .tabs{padding:8px 12px}
-}
+  .an-empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+  .an-empty i { font-size: 40px; color: var(--line); display: block; margin-bottom: 10px; }
+  .an-empty h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--navy); font-weight: 800; }
+  .an-empty p { margin: 0; font-size: 12.5px; line-height: 1.7; }
+  .an-soon { display: inline-block; font-size: 10.5px; font-weight: 800; color: var(--accent); background: #fdf6e7; padding: 2px 10px; border-radius: 20px; margin-top: 8px; }
 </style>
 </head>
 <body>
-
-<div id="gate">جاري التحقق من صلاحيات الإدارة...</div>
-
-<header class="topbar">
-  <div class="brand"><i class="fa-solid fa-shield-halved"></i> لوحة الإدارة</div>
-  <div class="top-actions">
-    <button class="btn btn-ghost" id="btnHome"><i class="fa-solid fa-house"></i> الموقع</button>
-    <button class="btn btn-danger" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div style="color:var(--muted);font-size:14px;">جاري التحميل...</div>
+</div>
+<div class="admin-topbar">
+  <div class="admin-brand">CLEAR<span>NOTE</span></div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" onclick="openNotifPanel()"><i class="fas fa-bell"></i><span class="dot" id="notifDot"></span></button>
+    <button class="topbar-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i></button>
   </div>
-</header>
-
-<nav class="tabs">
-  <button class="tab active" data-tab="content"><i class="fa-solid fa-folder-tree"></i> المحتوى</button>
-  <button class="tab" data-tab="students"><i class="fa-solid fa-user-graduate"></i> الطلاب</button>
-  <button class="tab" data-tab="requests"><i class="fa-solid fa-inbox"></i> الطلبات <span class="badge hidden" id="badgeRequests">0</span></button>
-  <button class="tab" data-tab="tools"><i class="fa-solid fa-screwdriver-wrench"></i> الأدوات</button>
+</div>
+<div class="seg-wrap">
+  <div class="seg">
+    <button class="seg-btn active" data-tab="tree" onclick="switchTab('tree')"><i class="fas fa-sitemap"></i><span class="lbl">المحتوى</span></button>
+    <button class="seg-btn" data-tab="students" onclick="switchTab('students')"><i class="fas fa-users"></i><span class="lbl">المستخدمون</span></button>
+    <button class="seg-btn" data-tab="requests" onclick="switchTab('requests')"><i class="fas fa-inbox"></i><span class="lbl">الطلبات</span><span class="dot" id="reqDot" style="display:none;">0</span></button>
+    <button class="seg-btn" data-tab="analytics" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i><span class="lbl">المرصد</span></button>
+  </div>
+</div>
+<div class="main-wrap">
+  <div class="error-banner" id="errorBanner"></div>
+  <div id="treeContainer"></div>
+  <div id="studentsContainer" style="display:none;"></div>
+  <div id="requestsContainer" style="display:none;"></div>
+  <div id="analyticsContainer" style="display:none;"></div>
+</div>
+<nav class="bottom-nav">
+  <button class="active" data-tab="tree" onclick="switchTab('tree')"><i class="fas fa-sitemap"></i><span>المحتوى</span></button>
+  <button data-tab="students" onclick="switchTab('students')"><i class="fas fa-users"></i><span>المستخدمون</span></button>
+  <button data-tab="requests" onclick="switchTab('requests')"><i class="fas fa-inbox"></i><span>الطلبات</span><span class="nav-dot" id="reqDotNav">0</span></button>
+  <button data-tab="analytics" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i><span>المرصد</span></button>
 </nav>
-
-<main>
-  <section class="panel active" id="panel-content">
-    <div class="toolbar" id="contentToolbar"></div>
-    <div id="treeRoot"></div>
-  </section>
-  <section class="panel" id="panel-students"></section>
-  <section class="panel" id="panel-requests"></section>
-  <section class="panel" id="panel-tools"></section>
-</main>
-
-<div class="modal hidden" id="modal">
-  <div class="modal-box" id="modalBox"></div>
+<div class="modal-overlay" id="deviceModal"><div class="modal-box"><h3>الأجهزة</h3><div id="deviceList" style="margin-top:15px;"></div><button class="btn-cancel" style="width:100%; margin-top:15px;" onclick="closeModal('deviceModal')">إغلاق</button></div></div>
+<div class="modal-overlay" id="historyModal">
+  <div class="modal-box">
+    <h3 id="historyModalTitle">سجل التعديلات</h3>
+    <div id="historyContent" style="margin-top:8px;"></div>
+    <button class="btn-cancel" style="width:100%; margin-top:14px;" onclick="closeModal('historyModal')">إغلاق</button>
+  </div>
+</div>
+<div class="modal-overlay" id="nodeModal"><div class="modal-box"><h3 id="modalTitle">إضافة</h3><input type="hidden" id="nodeParentId"><input type="hidden" id="nodeType"><div class="form-group"><label>العنوان</label><input type="text" id="nodeTitle"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('nodeModal')">إلغاء</button><button class="btn-save" onclick="saveNode()">حفظ</button></div></div></div>
+<div class="modal-overlay" id="manageModal"><div class="modal-box"><h3 id="manageTitle">إدارة</h3><div class="modules-grid"><div class="module-item" onclick="openCodeEditor('explain', 'الشرح')"><div class="module-icon icon-explain"><i class="fas fa-file-alt"></i></div><div class="module-title">الشرح</div></div><div class="module-item" onclick="openVideoManager()"><div class="module-icon icon-video"><i class="fas fa-video"></i></div><div class="module-title">فيديو</div></div><div class="module-item" onclick="openCodeEditor('questions', 'أسئلة')"><div class="module-icon icon-questions"><i class="fas fa-question-circle"></i></div><div class="module-title">أسئلة</div></div><div class="module-item" onclick="openCodeEditor('summary', 'ملخص')"><div class="module-icon icon-summary"><i class="fas fa-clipboard-list"></i></div><div class="module-title">ملخص</div></div><div class="module-item" onclick="openCodeEditor('terms', 'مصطلحات')"><div class="module-icon icon-terms"><i class="fas fa-book"></i></div><div class="module-title">مصطلحات</div></div></div><button class="btn-cancel" style="width:100%;" onclick="closeModal('manageModal')">إغلاق</button></div></div>
+<div class="modal-overlay" id="codeModal"><div class="modal-box"><h3 id="codeTitle">إضافة كود</h3><input type="hidden" id="currentNodeId"><input type="hidden" id="currentModuleKey"><div class="form-group"><label>عنوان</label><input type="text" id="moduleTitleInput"></div><div class="form-group"><label>الصلاحية</label><select id="moduleAccessInput"><option value="public">عام</option><option value="paid">مدفوع</option></select></div><div class="form-group"><label>ارفع ملف HTML</label><div class="html-upload-zone" id="htmlUploadZone" onclick="document.getElementById('htmlFileInput').click()"><i class="fas fa-cloud-upload-alt"></i><div class="up-text">اضغط لاختيار</div><div class="up-sub">.html</div></div><input type="file" id="htmlFileInput" accept=".html,.htm,text/html" style="display:none" onchange="handleHtmlFileUpload(event)"><div class="html-file-info" id="htmlFileInfo"></div></div><div class="divider-text">أو</div><div class="form-group"><label>الصق الكود</label><textarea id="moduleCode" rows="8" style="font-family:monospace;font-size:13px;"></textarea></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('codeModal')">إلغاء</button><button class="btn-save" onclick="saveModuleCode()">حفظ</button></div></div></div>
+<div class="modal-overlay" id="videoModal"><div class="modal-box" style="max-height:95vh;"><h3>الفيديوهات</h3><div class="form-group"><label>عنوان القسم</label><input type="text" id="videoSectionTitle"></div><div class="form-group"><label>الصلاحية</label><select id="videoAccessInput"><option value="public">عام</option><option value="paid">مدفوع</option></select></div><div id="videoItemsContainer"></div><button class="btn-save" style="width:100%; background:var(--green); margin-bottom:12px;" onclick="addVideoItem()"><i class="fas fa-plus"></i> إضافة فيديو آخر</button><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('videoModal')">إلغاء</button><button class="btn-save" onclick="saveVideos()">حفظ</button></div></div></div>
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header"><h3><i class="fas fa-bell"></i> الإشعارات</h3><button onclick="closeNotifPanel()"><i class="fas fa-times"></i></button></div>
+  <div class="notif-panel-body" id="notifBody"><p style="text-align:center; color:var(--muted); padding:40px;">لا توجد إشعارات</p></div>
+  <div class="notif-panel-footer"><button onclick="markAllRead()">تعليم الكل كمقروء</button></div>
 </div>
 <script type="module">
 import {
-  db, onAuth, getUserData, isAdmin, goTo, showToast, signOutUser, escapeHtml,
-  activateSubscription, listenAdminNotifications, markAdminNotificationRead,
-  markAllAdminNotificationsRead, createNotification, getProfileHistory, uploadVideo,
-  migrateSensitiveData, getPrivateData, getContactValue, PRIVATE_FIELDS, CONTACT_FIELDS
-} from './shared.js';
+  db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
+  listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
+  createNotification, escapeHtml, getProfileHistory, uploadVideo
+} from "./shared.js";
 import {
-  collection, getDocs, getDoc, addDoc, doc, updateDoc, deleteDoc,
-  serverTimestamp, writeBatch, query, where, orderBy, limit
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  collection, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/* ========== الحالة والمساعدات ========== */
-const S = { uid: null, me: null, tab: 'content', booted: false };
-const $ = (id) => document.getElementById(id);
-const esc = (v) => escapeHtml(v ?? '');
+let treeData = [];
+let allUsers = [];
+let allSubRequests = [];
+let allVerifications = [];
+let allDevices = [];
+let openNodes = new Set();
+let videoItemCounter = 0;
+let adminNotifs = [];
+let adminNotifUnsub = null;
+let currentTab = 'tree';
+let reqTypeFilter = 'all';
+let reqStatusFilter = 'pending';
 
-function toDate(v) {
-  if (!v) return null;
-  if (typeof v.toDate === 'function') return v.toDate();
-  const d = new Date(v);
-  return isNaN(d) ? null : d;
-}
-
-// التوقيت بتوقيت القاهرة
-function fmtDate(v) {
-  const d = toDate(v);
-  if (!d) return '—';
-  return new Intl.DateTimeFormat('ar', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo'
-  }).format(d);
-}
-
-const ROLE_LABELS = { founder: 'FOUNDER', admin: 'ADMIN', doctor: 'DOCTOR', ta: 'TA', student: 'STUDENT' };
-
-function roleChip(u) {
-  const key = u.badgeType === 'founder' ? 'founder' : (u.role || 'student');
-  const cls = ROLE_LABELS[key] ? key : 'student';
-  return `<span class="chip ${cls}">${ROLE_LABELS[key] || esc(key)}</span>`;
-}
-
-/* ========== النوافذ المنبثقة ========== */
-function openModal(html) {
-  $('modalBox').innerHTML = html;
-  $('modal').classList.remove('hidden');
-}
-
-function closeModal() {
-  $('modal').classList.add('hidden');
-  $('modalBox').innerHTML = '';
-}
-
-$('modal').addEventListener('click', (e) => {
-  if (e.target.id === 'modal') closeModal();
+/* ===== Init ===== */
+onAuth(async (user, userData) => {
+  currentAdminUid = user ? user.uid : null;
+  if (!user || !isAdmin(userData)) { goTo("index.html"); return; }
+  try {
+    adminNotifUnsub = listenAdminNotifications((notifs) => {
+      adminNotifs = notifs;
+      renderNotifBadges();
+      renderNotifPanel();
+    });
+  } catch (e) { console.warn('notif listener failed:', e); }
+  await loadAllData();
 });
+let currentAdminUid = null;
+window.doLogout = async () => {
+  if (adminNotifUnsub) adminNotifUnsub();
+  await signOutUser();
+  goTo("index.html");
+};
 
-document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-close]')) closeModal();
-});
-
-/* ========== التبويبات ========== */
-// كل جزء لاحق يسجل دالة التحميل الخاصة به هنا، مثل LOADERS.content = ...
-const LOADERS = {};
-
-function openTab(name) {
-  S.tab = name;
-  document.querySelectorAll('.tab').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === name);
+window.switchTab = function(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['tree', 'students', 'requests', 'analytics'].forEach(name => {
+    const el = document.getElementById(name + 'Container');
+    if (el) el.style.display = name === tab ? 'block' : 'none';
   });
-  document.querySelectorAll('.panel').forEach((p) => {
-    p.classList.toggle('active', p.id === 'panel-' + name);
-  });
-  const load = LOADERS[name];
-  if (load) load();
+  // يُستدعى عند فتح تبويب المرصد (تُعرَّف دالته في جزء لاحق)
+  if (tab === 'analytics' && typeof window.renderAnalyticsTab === 'function') {
+    window.renderAnalyticsTab();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+/* ===== Load ===== */
+async function loadAllData() {
+  showSkeletons();
+  saveOpenState();
+  const errors = [];
+  try {
+    const snap = await getDocs(collection(db, "content_tree"));
+    treeData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // معالجة العناصر القديمة التي لا تحتوي على order
+    treeData.forEach((n, i) => {
+      if (n.order === undefined || n.order === null) n.order = Date.now() + i;
+    });
+    // الترتيب المبدئي
+    treeData.sort((a, b) => (a.order || 0) - (b.order || 0));
+  } catch (e) { console.warn('tree failed:', e); errors.push('المحتوى'); treeData = []; }
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { console.warn('users failed:', e); errors.push('المستخدمون'); allUsers = []; }
+  try {
+    const snap = await getDocs(collection(db, "subscription_requests"));
+    allSubRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { console.warn('subreqs failed:', e); errors.push('طلبات الاشتراك'); allSubRequests = []; }
+  try {
+    const snap = await getDocs(collection(db, "verification_requests"));
+    allVerifications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { console.warn('verif failed:', e); errors.push('التوثيق'); allVerifications = []; }
+  try { allDevices = await loadAllDevicesInParallel(); }
+  catch (e) { console.warn('devices failed:', e); errors.push('الأجهزة'); allDevices = []; }
+
+  const banner = document.getElementById('errorBanner');
+  if (errors.length > 0) {
+    banner.innerHTML = `<strong>تعذر تحميل بعض البيانات:</strong> ${errors.join('، ')}. الصفحة تعمل بشكل جزئي.`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+  hideLoading();
+  renderTree();
+  renderUsers();
+  renderRequests();
+  updateAllBadges();
 }
 
-document.querySelectorAll('.tab').forEach((b) => {
-  b.addEventListener('click', () => openTab(b.dataset.tab));
-});
+async function loadAllDevicesInParallel() {
+  const promises = allUsers.map(async (user) => {
+    try {
+      const snap = await getDocs(collection(db, 'devices', user.id, 'list'));
+      return snap.docs.map(d => ({
+        id: d.id, ...d.data(),
+        _uid: user.id,
+        _userName: user.name || 'بدون اسم',
+        _userRole: user.badgeType === 'founder' ? 'founder' : (user.role || 'student'),
+        _userVerified: !!user.isVerified && (() => {
+          try {
+            const until = user.verifiedUntil?.toDate ? user.verifiedUntil.toDate() : (user.verifiedUntil ? new Date(user.verifiedUntil) : null);
+            return !until || until > new Date();
+          } catch (e) { return false; }
+        })()
+      }));
+    } catch (e) { return []; }
+  });
+  const results = await Promise.all(promises);
+  return results.flat();
+}
 
-/* ========== الأدوات: ترحيل البيانات الحساسة ========== */
-function renderTools() {
-  $('panel-tools').innerHTML = `
-    <div class="card" style="margin-bottom:14px">
-      <div class="section-title"><i class="fa-solid fa-user-shield"></i> ترحيل البيانات الحساسة</div>
-      <p class="muted" style="margin-bottom:12px">
-        ينقل أرقام الهوية والبريد والهاتف من مستندات المستخدمين إلى أماكنها المحمية.
-        نفّذه مرة واحدة فقط، بعد لصق قواعد Firestore الجديدة. المستخدمون الذين نُقلت بياناتهم سابقا يتم تخطيهم.
-      </p>
-      <button class="btn btn-primary" id="btnMigrate"><i class="fa-solid fa-play"></i> تنفيذ الترحيل</button>
-      <pre id="migrateResult" class="muted" style="margin-top:12px;white-space:pre-wrap;text-align:left;direction:ltr"></pre>
+function hideLoading() { document.getElementById('loadingOverlay').classList.add('hide'); }
+
+function showSkeletons() {
+  const skel = `<div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>`;
+  ['treeContainer', 'studentsContainer', 'requestsContainer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = skel;
+  });
+}
+
+/* ===== Badges ===== */
+function updateAllBadges() {
+  const pendingSubs = allSubRequests.filter(r => r.status === 'pending').length;
+  const pendingVerif = allVerifications.filter(v => v.status === 'pending').length;
+  const pendingDevices = allDevices.filter(d => d.status === 'pending').length;
+  const totalPending = pendingSubs + pendingVerif + pendingDevices;
+  const reqDot = document.getElementById('reqDot');
+  if (reqDot) { reqDot.style.display = totalPending > 0 ? 'inline-block' : 'none'; reqDot.textContent = totalPending > 9 ? '9+' : totalPending; }
+  const reqDotNav = document.getElementById('reqDotNav');
+  if (reqDotNav) { reqDotNav.classList.toggle('show', totalPending > 0); reqDotNav.textContent = totalPending > 9 ? '9+' : totalPending; }
+}
+
+/* ===== Tree & Drag and Drop ===== */
+function saveOpenState() {
+  document.querySelectorAll('.children-area').forEach(el => {
+    if (el.classList.contains('active')) openNodes.add(el.id.replace('children-', ''));
+    else openNodes.delete(el.id.replace('children-', ''));
+  });
+}
+
+function renderTree() {
+  const container = document.getElementById('treeContainer');
+  const rootNodes = treeData.filter(n => n.parentId === "root").sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  if (rootNodes.length === 0) {
+    container.innerHTML = `<button class="btn-primary-action" onclick="openAddModal(null, 'root')"><i class="fas fa-plus"></i> إضافة سنة دراسية</button><div class="empty-box"><i class="fas fa-sitemap"></i><h3>لا يوجد محتوى</h3><p>ابدأ بإضافة سنة دراسية</p></div>`;
+    return;
+  }
+
+  // وضع الجذور داخل حاوية قابلة للسحب
+  container.innerHTML = `
+    <button class="btn-primary-action" onclick="openAddModal(null, 'root')"><i class="fas fa-plus"></i> إضافة سنة دراسية</button>
+    <div id="rootSortableContainer" data-parent-id="root" class="sortable-container">
+      ${buildTreeHTML(rootNodes)}
     </div>
   `;
-  $('btnMigrate').addEventListener('click', runMigration);
+
+  // تفعيل السحب والإفلات بعد بناء الشجرة
+  setTimeout(initSortables, 100);
 }
 
-async function runMigration() {
-  if (!confirm('سيتم نقل البيانات الحساسة لكل المستخدمين. هل تريد المتابعة؟')) return;
-  const btn = $('btnMigrate');
-  btn.disabled = true;
-  $('migrateResult').textContent = 'جاري الترحيل... لا تغلق الصفحة';
+function buildTreeHTML(nodes) {
+  return nodes.map(node => {
+    const children = treeData.filter(n => n.parentId === node.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const isModule = node.type && node.type.startsWith('module_');
+    const isOpen = openNodes.has(node.id);
+    const iconClass = isModule ? (node.type === 'module_video' ? 'fa-video' : 'fa-file') : 'fa-folder';
+    const title = escapeHtml(node.title || '').replace(/'/g, '&#39;');
+
+    // مقبض السحب
+    const dragHandle = `<div class="drag-handle"><i class="fas fa-grip-vertical"></i></div>`;
+
+    const actions = isModule
+      ? `<button class="action-btn" onclick="editModule('${node.id}')"><i class="fas fa-edit"></i></button><button class="action-btn danger" onclick="deleteNode('${node.id}')"><i class="fas fa-trash"></i></button>`
+      : `<button class="action-btn" onclick="editNode('${node.id}')"><i class="fas fa-edit"></i></button><button class="action-btn manage" onclick="openManage('${node.id}', '${title}')"><i class="fas fa-cog"></i></button><button class="action-btn" onclick="openAddModal('${node.id}', '${node.type}')"><i class="fas fa-plus"></i></button><button class="action-btn danger" onclick="deleteNode('${node.id}')"><i class="fas fa-trash"></i></button>`;
+
+    return `
+      <div class="tree-group" data-id="${node.id}">
+        <div class="node-card">
+          <div class="node-header">
+            <div class="node-title-area" onclick="toggleChildren('${node.id}')">
+              ${dragHandle}
+              <div class="node-icon"><i class="fas ${iconClass}"></i></div>
+              <div class="node-text">
+                <div class="node-title">${escapeHtml(node.title || '')}</div>
+                <div class="node-type">${node.type || ''}</div>
+              </div>
+            </div>
+            <div class="node-actions">${actions}</div>
+          </div>
+          ${!isModule ? `
+            <div class="children-area ${isOpen ? 'active' : ''}" id="children-${node.id}">
+              <div class="sortable-container" data-parent-id="${node.id}" style="min-height:10px;">
+                ${children.length > 0 ? buildTreeHTML(children) : '<div style="text-align:center; color:#aaa; font-size:12px; padding:8px;">لا يوجد فروع</div>'}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// تهيئة مكتبة السحب والإفلات
+function initSortables() {
+  document.querySelectorAll('.sortable-container').forEach(el => {
+    new Sortable(el, {
+      group: 'nested',
+      handle: '.drag-handle',
+      animation: 150,
+      fallbackOnBody: true,
+      swapThreshold: 0.65,
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      onEnd: function (evt) {
+        const container = evt.to;
+        // إذا تم سحب العنصر إلى حاوية فارغة تحتوي على رسالة "لا يوجد فروع"، نحذفها
+        const emptyMsg = container.querySelector('div[style*="text-align:center"]');
+        if (emptyMsg && container.querySelectorAll('.tree-group').length > 0) {
+          emptyMsg.remove();
+        }
+        saveNewOrder(container);
+      }
+    });
+  });
+}
+
+// حفظ الترتيب الجديد في قاعدة البيانات دفعة واحدة
+async function saveNewOrder(container) {
+  const parentId = container.getAttribute('data-parent-id');
+  const items = container.querySelectorAll(':scope > .tree-group');
+  if (!items.length) return;
+  const batch = writeBatch(db);
+  let hasChanges = false;
+  items.forEach((item, index) => {
+    const id = item.getAttribute('data-id');
+    const newOrder = index + 1;
+
+    // تحديث البيانات المحلية
+    const node = treeData.find(n => n.id === id);
+    if (node) {
+      if (node.order !== newOrder || node.parentId !== parentId) {
+        hasChanges = true;
+        node.order = newOrder;
+        node.parentId = parentId;
+        batch.update(doc(db, 'content_tree', id), { order: newOrder, parentId: parentId });
+      }
+    }
+  });
+  if (hasChanges) {
+    try {
+      await batch.commit();
+      showToast('تم تحديث الترتيب ✓');
+    } catch (error) {
+      console.error('Error saving order:', error);
+      showToast('فشل حفظ الترتيب', 'error');
+      loadAllData();
+    }
+  }
+}
+
+window.toggleChildren = function(id) {
+  const el = document.getElementById(`children-${id}`);
+  if (el) {
+    el.classList.toggle('active');
+    if (el.classList.contains('active')) openNodes.add(id);
+    else openNodes.delete(id);
+  }
+};
+  /* ===== Content: add / edit / delete ===== */
+window.openAddModal = function(parentId, parentType) {
+  let newType = parentType === 'root' ? 'year' : parentType === 'year' ? 'program' : parentType === 'program' ? 'subject' : 'custom';
+  document.getElementById("modalTitle").textContent = "إضافة";
+  document.getElementById("nodeParentId").value = parentId || "root";
+  document.getElementById("nodeType").value = newType;
+  document.getElementById("nodeTitle").value = "";
+  document.getElementById("nodeModal").dataset.editId = "";
+  document.getElementById("nodeModal").classList.add("active");
+};
+
+window.editNode = function(id) {
+  const node = treeData.find(n => n.id === id);
+  if (!node) return;
+  document.getElementById("modalTitle").textContent = "تعديل";
+  document.getElementById("nodeParentId").value = node.parentId;
+  document.getElementById("nodeType").value = node.type;
+  document.getElementById("nodeTitle").value = node.title;
+  document.getElementById("nodeModal").dataset.editId = id;
+  document.getElementById("nodeModal").classList.add("active");
+};
+
+window.saveNode = async function() {
+  const parentId = document.getElementById("nodeParentId").value;
+  const type = document.getElementById("nodeType").value;
+  const title = document.getElementById("nodeTitle").value.trim();
+  const editId = document.getElementById("nodeModal").dataset.editId;
+  if (!title) return;
+
+  const siblings = treeData.filter(n => n.parentId === parentId);
+  const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
+
   try {
-    const r = await migrateSensitiveData(S.uid);
-    $('migrateResult').textContent =
-      `الإجمالي: ${r.total}\nنُقل: ${r.moved}\nتم تخطيه: ${r.skipped}\nفشل: ${r.failed}`;
-    showToast('اكتمل الترحيل');
+    if (editId) await updateDoc(doc(db, "content_tree", editId), { title });
+    else await addDoc(collection(db, "content_tree"), { parentId, type, title, order: newOrder, createdAt: serverTimestamp() });
+    closeModal('nodeModal');
+    loadAllData();
+  } catch (e) { showToast("حدث خطأ", "error"); }
+};
+
+window.openManage = function(nodeId, nodeTitle) {
+  document.getElementById("manageTitle").textContent = `إدارة: ${nodeTitle}`;
+  document.getElementById("manageModal").dataset.currentNodeId = nodeId;
+  document.getElementById("manageModal").classList.add("active");
+};
+
+window.deleteNode = async function(id) {
+  if (treeData.some(n => n.parentId === id)) { showToast('احذف المحتوى الداخلي أولاً', 'error'); return; }
+  if (!confirm("حذف؟")) return;
+  await deleteDoc(doc(db, "content_tree", id));
+  loadAllData();
+};
+
+/* ===== Editors ===== */
+window.openCodeEditor = function(moduleKey, moduleTitle) {
+  const nodeId = document.getElementById("manageModal").dataset.currentNodeId;
+  document.getElementById("codeTitle").textContent = `إعداد ${moduleTitle}`;
+  document.getElementById("currentNodeId").value = nodeId;
+  document.getElementById("currentModuleKey").value = moduleKey;
+  const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
+  document.getElementById("moduleTitleInput").value = existing ? existing.title : moduleTitle;
+  document.getElementById("moduleAccessInput").value = existing ? (existing.access || 'public') : 'public';
+  document.getElementById("moduleCode").value = existing ? (existing.htmlContent || '') : '';
+  resetHtmlUploadZone();
+  closeModal('manageModal');
+  document.getElementById("codeModal").classList.add("active");
+};
+
+function resetHtmlUploadZone() {
+  const zone = document.getElementById('htmlUploadZone');
+  zone.classList.remove('success');
+  zone.querySelector('.up-text').textContent = 'اضغط لاختيار ملف HTML';
+  zone.querySelector('.up-sub').textContent = '.html أو .htm';
+  zone.querySelector('i').className = 'fas fa-cloud-upload-alt';
+  document.getElementById('htmlFileInput').value = '';
+  document.getElementById('htmlFileInfo').classList.remove('show');
+}
+
+window.handleHtmlFileUpload = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!/\.(html?|htm)$/i.test(file.name)) { showToast('ملف غير صالح', 'error'); event.target.value = ''; return; }
+  if (file.size > 1024 * 1024) { showToast('الحد 1 ميجا', 'error'); event.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('moduleCode').value = e.target.result;
+    const zone = document.getElementById('htmlUploadZone');
+    zone.classList.add('success');
+    zone.querySelector('.up-text').textContent = '✓ تم التحميل';
+    zone.querySelector('.up-sub').textContent = 'راجع الكود';
+    zone.querySelector('i').className = 'fas fa-check-circle';
+    const info = document.getElementById('htmlFileInfo');
+    info.textContent = `📄 ${file.name} — ${(file.size / 1024).toFixed(1)} KB`;
+    info.classList.add('show');
+    showToast('تم التحميل');
+  };
+  reader.readAsText(file);
+};
+
+window.saveModuleCode = async function() {
+  const nodeId = document.getElementById("currentNodeId").value;
+  const moduleKey = document.getElementById("currentModuleKey").value;
+  const title = document.getElementById("moduleTitleInput").value.trim();
+  const access = document.getElementById("moduleAccessInput").value;
+  const code = document.getElementById("moduleCode").value;
+  if (!code || !code.trim()) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
+  const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
+
+  const siblings = treeData.filter(n => n.parentId === nodeId);
+  const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
+
+  try {
+    if (existing) await updateDoc(doc(db, "content_tree", existing.id), { title, access, htmlContent: code });
+    else await addDoc(collection(db, "content_tree"), { parentId: nodeId, type: 'module_' + moduleKey, title, access, htmlContent: code, order: newOrder, createdAt: serverTimestamp() });
+    openNodes.add(nodeId);
+    closeModal('codeModal');
+    loadAllData();
+    showToast('تم الحفظ ✓');
+  } catch (e) { showToast('خطأ', 'error'); }
+};
+
+window.editModule = async function(nodeId) {
+  const node = treeData.find(n => n.id === nodeId);
+  if (!node) return;
+  if (node.type === 'module_video') {
+    document.getElementById('videoModal').dataset.nodeId = node.parentId;
+    document.getElementById('videoModal').dataset.editId = node.id;
+    document.getElementById('videoSectionTitle').value = node.title;
+    document.getElementById('videoAccessInput').value = node.access || 'paid';
+    const container = document.getElementById('videoItemsContainer');
+    container.innerHTML = '';
+    videoItemCounter = 0;
+    const videos = node.videos || [];
+    if (videos.length > 0) videos.forEach(v => addVideoItemWithData(v));
+    else addVideoItem();
+    document.getElementById('videoModal').classList.add('active');
+  } else {
+    document.getElementById("currentNodeId").value = node.parentId;
+    document.getElementById("currentModuleKey").value = node.type.replace('module_', '');
+    document.getElementById("moduleTitleInput").value = node.title;
+    document.getElementById("moduleAccessInput").value = node.access || 'public';
+    document.getElementById("moduleCode").value = node.htmlContent || '';
+    resetHtmlUploadZone();
+    document.getElementById("codeModal").classList.add("active");
+  }
+};
+
+/* ===== Video manager ===== */
+window.openVideoManager = function() {
+  const nodeId = document.getElementById('manageModal').dataset.currentNodeId;
+  const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_video');
+  document.getElementById('videoModal').dataset.nodeId = nodeId;
+  document.getElementById('videoModal').dataset.editId = existing ? existing.id : '';
+  document.getElementById('videoSectionTitle').value = existing ? existing.title : 'فيديوهات';
+  document.getElementById('videoAccessInput').value = existing ? (existing.access || 'paid') : 'paid';
+  const container = document.getElementById('videoItemsContainer');
+  container.innerHTML = '';
+  videoItemCounter = 0;
+  const videos = (existing && existing.videos) ? existing.videos : [];
+  if (videos.length > 0) videos.forEach(v => addVideoItemWithData(v));
+  else addVideoItem();
+  closeModal('manageModal');
+  document.getElementById('videoModal').classList.add('active');
+};
+
+window.addVideoItem = function() {
+  addVideoItemWithData(null);
+};
+
+function extractYtId(url) {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function addVideoItemWithData(v) {
+  const index = videoItemCounter++;
+  const container = document.getElementById('videoItemsContainer');
+  const sourceType = v && v.sourceType ? v.sourceType : 'link';
+  const linkUrl = v && v.sourceType === 'link' && v.url ? v.url : '';
+  const uploadUrl = v && v.sourceType === 'upload' && v.url ? v.url : '';
+  const fileName = v && v.sourceType === 'upload' ? (v.fileName || '') : '';
+  const ytId = extractYtId(linkUrl);
+  const ytPreviewHtml = ytId
+    ? `<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب</span>`
+    : (linkUrl ? `<span class="yt-label" style="color:var(--muted);">🔗 رابط خارجي</span>` : '');
+  const html = `
+  <div class="video-item" data-index="${index}">
+    <div class="video-item-header">
+      <strong style="color:var(--navy);font-size:13px;">فيديو</strong>
+      <button class="action-btn danger" onclick="removeVideoItem(this)"><i class="fas fa-trash"></i></button>
+    </div>
+    <div class="form-group">
+      <label>عنوان الفيديو</label>
+      <input type="text" class="video-title-input" value="${v ? escapeHtml(v.title || '') : ''}">
+    </div>
+    <div class="form-group">
+      <label>نوع المصدر</label>
+      <select class="video-source-type" onchange="toggleVideoSource(this)">
+        <option value="link" ${sourceType === 'link' ? 'selected' : ''}>رابط (يوتيوب أو MP4)</option>
+        <option value="upload" ${sourceType === 'upload' ? 'selected' : ''}>رفع ملف (أقل من 100 ميجا)</option>
+      </select>
+    </div>
+    <div class="form-group video-link-group" style="display:${sourceType === 'upload' ? 'none' : 'block'};">
+      <label>الرابط</label>
+      <input type="text" class="video-url-input" value="${escapeHtml(linkUrl)}" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." oninput="onVideoLinkInput(this)">
+      <div class="form-hint" style="font-size:11.5px;color:var(--muted);margin-top:4px;">يمكنك لصق رابط يوتيوب عادي (watch?v=) أو رابط MP4 مباشر</div>
+      <div class="yt-preview">${ytPreviewHtml}</div>
+    </div>
+    <div class="form-group video-upload-group" style="display:${sourceType === 'upload' ? 'block' : 'none'};">
+      <label>ملف الفيديو (حد أقصى 100 ميجا)</label>
+      <input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-matroska,video/*" class="video-file-input" onchange="handleVideoFileSelect(this)">
+      <input type="hidden" class="video-uploaded-url" value="${escapeHtml(uploadUrl)}">
+      <div class="video-file-preview" style="display:${fileName || uploadUrl ? 'block' : 'none'};" data-filename="${escapeHtml(fileName)}">${fileName || (uploadUrl ? 'فيديو مرفوع ✓' : '')}</div>
+      <div class="video-upload-status">${uploadUrl ? '<span style="color:var(--green);">✓ محفوظ مسبقاً</span>' : ''}</div>
+    </div>
+    <div class="form-group">
+      <label>ملاحظات (اختياري)</label>
+      <textarea class="video-notes-input" rows="2">${v && v.notes ? escapeHtml(v.notes) : ''}</textarea>
+    </div>
+  </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+  updateVideoLabels();
+}
+
+function updateVideoLabels() {
+  document.querySelectorAll('#videoItemsContainer .video-item').forEach((item, i) => {
+    const h = item.querySelector('.video-item-header strong');
+    if (h) h.textContent = `فيديو ${i + 1}`;
+  });
+}
+
+window.removeVideoItem = function(btn) { btn.closest('.video-item').remove(); updateVideoLabels(); };
+
+window.toggleVideoSource = function(select) {
+  const item = select.closest('.video-item');
+  item.querySelector('.video-link-group').style.display = select.value === 'link' ? 'block' : 'none';
+  item.querySelector('.video-upload-group').style.display = select.value === 'upload' ? 'block' : 'none';
+};
+
+window.onVideoLinkInput = function(input) {
+  const item = input.closest('.video-item');
+  const preview = item.querySelector('.yt-preview');
+  if (!preview) return;
+  const url = input.value.trim();
+  const ytId = extractYtId(url);
+  if (ytId) {
+    preview.innerHTML = `<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب — جاهز</span>`;
+  } else if (url && /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url)) {
+    preview.innerHTML = `<span class="yt-label" style="color:var(--blue);">🎬 فيديو مباشر (MP4/WebM)</span>`;
+  } else if (url) {
+    preview.innerHTML = `<span class="yt-label" style="color:var(--muted);">🔗 رابط خارجي (سيُفتح في تبويب جديد)</span>`;
+  } else {
+    preview.innerHTML = '';
+  }
+};
+
+window.handleVideoFileSelect = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('video/')) {
+    showToast('الرجاء اختيار ملف فيديو', 'error');
+    input.value = '';
+    return;
+  }
+  const MAX = 100 * 1024 * 1024;
+  if (file.size > MAX) {
+    showToast(`الحد الأقصى 100 ميجا. حجم ملفك: ${(file.size / 1024 / 1024).toFixed(1)} ميجا`, 'error');
+    input.value = '';
+    return;
+  }
+  const item = input.closest('.video-item');
+  const preview = item.querySelector('.video-file-preview');
+  const status = item.querySelector('.video-upload-status');
+  const hiddenUrl = item.querySelector('.video-uploaded-url');
+  preview.style.display = 'block';
+  preview.dataset.filename = file.name;
+  preview.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} ميجا)`;
+  status.style.color = 'var(--accent)';
+  status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الرفع... 0%';
+  try {
+    const url = await uploadVideo(file, (pct) => {
+      status.innerHTML = `<i class="fas fa-spinner fa-spin"></i> جاري الرفع... ${pct}%`;
+    });
+    hiddenUrl.value = url;
+    status.style.color = 'var(--green)';
+    status.innerHTML = '✓ تم الرفع بنجاح — جاهز للحفظ';
+    showToast('تم رفع الفيديو ✓');
   } catch (e) {
-    console.error(e);
-    $('migrateResult').textContent = 'فشل الترحيل: ' + (e.message || e);
-    showToast('فشل الترحيل');
+    console.error('Video upload error:', e);
+    hiddenUrl.value = '';
+    status.style.color = 'var(--red)';
+    status.innerHTML = '❌ ' + (e.message || 'فشل الرفع');
+    showToast(e.message || 'فشل الرفع', 'error');
+  }
+};
+
+window.saveVideos = async function() {
+  const nodeId = document.getElementById('videoModal').dataset.nodeId;
+  const editId = document.getElementById('videoModal').dataset.editId;
+  const title = document.getElementById('videoSectionTitle').value.trim();
+  const access = document.getElementById('videoAccessInput').value;
+  if (!title) { showToast('أدخل عنوان القسم', 'error'); return; }
+  const videos = [];
+  let hasError = false;
+  document.querySelectorAll('#videoItemsContainer .video-item').forEach((item, i) => {
+    const vTitle = item.querySelector('.video-title-input').value.trim();
+    const sourceType = item.querySelector('.video-source-type').value;
+    const linkUrl = item.querySelector('.video-url-input').value.trim();
+    const uploadUrl = item.querySelector('.video-uploaded-url').value.trim();
+    const preview = item.querySelector('.video-file-preview');
+    const fileName = preview && preview.style.display !== 'none' ? (preview.dataset.filename || '') : '';
+    const notes = item.querySelector('.video-notes-input').value.trim();
+    if (!vTitle) return;
+    let url = null;
+    let savedFileName = null;
+    if (sourceType === 'link') {
+      if (!linkUrl) { showToast(`الفيديو ${i + 1}: أدخل الرابط`, 'error'); hasError = true; return; }
+      url = linkUrl;
+    } else {
+      if (!uploadUrl) { showToast(`الفيديو ${i + 1}: ارفع الملف أولاً`, 'error'); hasError = true; return; }
+      url = uploadUrl;
+      savedFileName = fileName || 'فيديو';
+    }
+    videos.push({
+      title: vTitle,
+      sourceType,
+      url,
+      fileName: savedFileName,
+      notes,
+      order: i + 1
+    });
+  });
+  if (hasError) return;
+  if (videos.length === 0) { showToast('أضف فيديو واحد على الأقل بعنوان', 'error'); return; }
+  const siblings = treeData.filter(n => n.parentId === nodeId);
+  const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
+  try {
+    if (editId) await updateDoc(doc(db, 'content_tree', editId), { title, access, videos, updatedAt: serverTimestamp() });
+    else await addDoc(collection(db, 'content_tree'), { parentId: nodeId, type: 'module_video', title, access, videos, order: newOrder, createdAt: serverTimestamp() });
+    openNodes.add(nodeId);
+    showToast('تم الحفظ ✓');
+    closeModal('videoModal');
+    loadAllData();
+  } catch (e) {
+    console.error('saveVideos failed:', e);
+    showToast('خطأ في الحفظ', 'error');
+  }
+};
+  /* ===== Migration (privacy step) ===== */
+import { migrateSensitiveData } from "./shared.js";
+
+/* ===== Users ===== */
+function renderUsers() {
+  const container = document.getElementById('studentsContainer');
+
+  // زر ترحيل البيانات الحساسة (يُشغَّل مرة واحدة بعد لصق قواعد Firestore الجديدة)
+  const migrateHtml = `
+    <div class="migrate-box">
+      <div class="mg-text">
+        <div class="mg-title"><i class="fas fa-shield-alt"></i> ترحيل البيانات الحساسة</div>
+        <div class="mg-sub">ينقل الرقم القومي والبريد والهاتف إلى أماكنها الخاصة. شغّله مرة واحدة فقط، وبعد لصق قواعد Firestore الجديدة.</div>
+        <div class="mg-result" id="migrateResult"></div>
+      </div>
+      <button class="btn-migrate" id="migrateBtn" onclick="runMigration()"><i class="fas fa-database"></i> ترحيل</button>
+    </div>`;
+
+  if (allUsers.length === 0) {
+    container.innerHTML = migrateHtml + `<div class="empty-box"><i class="fas fa-users"></i><h3>لا يوجد مستخدمون</h3></div>`;
+    return;
+  }
+
+  const order = { founder: 0, admin: 1, doctor: 2, ta: 3, student: 4 };
+  const sorted = [...allUsers].sort((a, b) => {
+    const oa = a.badgeType === 'founder' ? 0 : order[a.role] ?? 5;
+    const ob = b.badgeType === 'founder' ? 0 : order[b.role] ?? 5;
+    return oa - ob;
+  });
+
+  container.innerHTML = migrateHtml + sorted.map(u => {
+    const roleKey = u.badgeType === 'founder' ? 'founder' : u.role === 'admin' ? 'admin' : u.role === 'ta' ? 'ta' : u.role === 'doctor' ? 'doctor' : 'student';
+    const roleLabel = roleKey === 'founder' ? 'FOUNDER' : roleKey === 'admin' ? 'ADMIN' : roleKey === 'ta' ? 'TA' : roleKey === 'doctor' ? 'DOCTOR' : 'STUDENT';
+    const roleClass = roleKey === 'founder' ? 'role-founder' : roleKey === 'admin' ? 'role-admin' : roleKey === 'ta' ? 'role-ta' : roleKey === 'doctor' ? 'role-doctor' : 'role-student';
+    let isVerified = false;
+    if (u.isVerified) {
+      try {
+        const until = u.verifiedUntil?.toDate ? u.verifiedUntil.toDate() : (u.verifiedUntil ? new Date(u.verifiedUntil) : null);
+        isVerified = !until || until > new Date();
+      } catch (e) {}
+    }
+    const safeName = escapeHtml(u.name || 'بدون اسم').replace(/'/g, '&#39;');
+    // البريد لم يعد يُعرض في القائمة (يظهر لاحقاً في بطاقة الطالب من getPrivateData)
+    return `<div class="user-card"><div class="user-info"><div class="user-name">${escapeHtml(u.name || 'بدون اسم')}<span class="user-role-chip ${roleClass}">${roleLabel}</span>${isVerified ? '<i class="fas fa-check-circle verified-inline"></i>' : ''}</div></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="action-btn manage" title="سجل التعديلات" onclick="openHistoryModal('${u.id}', '${safeName}')"><i class="fas fa-history"></i></button><button class="action-btn manage" title="الأجهزة" onclick="openDevices('${u.id}', '${safeName}')"><i class="fas fa-mobile-alt"></i></button></div></div>`;
+  }).join('');
+}
+
+window.runMigration = async function() {
+  const btn = document.getElementById('migrateBtn');
+  const result = document.getElementById('migrateResult');
+  if (!currentAdminUid) { showToast('تعذر تحديد حساب المشرف', 'error'); return; }
+  if (!confirm('تشغيل ترحيل البيانات الحساسة الآن؟')) return;
+  btn.disabled = true;
+  result.style.color = 'var(--muted)';
+  result.textContent = 'جاري الترحيل...';
+  try {
+    const r = await migrateSensitiveData(currentAdminUid);
+    result.style.color = r.failed > 0 ? 'var(--red)' : 'var(--green)';
+    result.textContent = `انتهى: ${r.total} مستخدم، نُقل ${r.moved}، تم تخطي ${r.skipped}، فشل ${r.failed}`;
+    showToast('انتهى الترحيل');
+  } catch (e) {
+    console.error('migration failed:', e);
+    result.style.color = 'var(--red)';
+    result.textContent = 'فشل الترحيل: ' + (e.message || 'خطأ غير معروف');
+    showToast('فشل الترحيل', 'error');
   } finally {
     btn.disabled = false;
   }
-}
+};
 
-/* ========== أزرار الشريط العلوي ========== */
-$('btnHome').addEventListener('click', () => goTo('app.html'));
-
-$('btnLogout').addEventListener('click', async () => {
-  try { await signOutUser(); } catch (e) { console.error(e); }
-  goTo('index.html');
-});
-
-/* ========== التحقق من صلاحية الإدارة ========== */
-onAuth(async (user) => {
-  if (!user) {
-    goTo('index.html');
-    return;
-  }
-  if (S.booted) return;
+/* ===== History modal ===== */
+window.openHistoryModal = async function(uid, name) {
+  const modal = document.getElementById('historyModal');
+  const title = document.getElementById('historyModalTitle');
+  const content = document.getElementById('historyContent');
+  title.textContent = `سجل التعديلات${name ? ' — ' + name : ''}`;
+  content.innerHTML = `<p style="text-align:center; padding:30px; color:var(--muted);"><i class="fas fa-spinner fa-spin" style="font-size:20px;"></i><br>جاري التحميل...</p>`;
+  modal.classList.add('active');
   try {
-    const me = await getUserData(user.uid);
-    if (!isAdmin(me)) {
-      $('gate').textContent = 'لا تملك صلاحية الدخول إلى لوحة الإدارة';
-      setTimeout(() => goTo('app.html'), 1500);
+    const history = await getProfileHistory(uid, 100);
+    if (!history || history.length === 0) {
+      content.innerHTML = `<div class="empty-box" style="border:none; background:transparent; padding:30px 20px;"><i class="fas fa-history" style="font-size:40px;"></i><h3>لا يوجد سجل تعديلات</h3><p>لم يقم هذا المستخدم بأي تعديل على بياناته بعد</p></div>`;
       return;
     }
-    S.booted = true;
-    S.uid = user.uid;
-    S.me = me;
-    renderTools();
-    $('gate').classList.add('done');
-    openTab(S.tab);
+    content.innerHTML = history.map(h => {
+      const editedAt = h.editedAt?.toDate ? h.editedAt.toDate() : (h.editedAt ? new Date(h.editedAt) : null);
+      const timeStr = editedAt ? editedAt.toLocaleString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+      const byLabel = h.editedBy === 'self' ? 'بواسطة المستخدم' : h.editedBy === 'admin' ? 'بواسطة الإدارة' : (h.editedBy || '—');
+      let oldVal = h.oldValue === null || h.oldValue === undefined || h.oldValue === '' ? '(فارغ)' : String(h.oldValue);
+      let newVal = h.newValue === null || h.newValue === undefined || h.newValue === '' ? '(فارغ)' : String(h.newValue);
+      if (h.field === 'avatarUrl') { oldVal = h.oldValue ? '(صورة)' : '(بدون صورة)'; newVal = h.newValue ? '(صورة جديدة)' : '(بدون صورة)'; }
+      else if (h.field === 'privacy') { oldVal = h.oldValue ? JSON.stringify(h.oldValue) : '(فارغ)'; newVal = h.newValue ? JSON.stringify(h.newValue) : '(فارغ)'; }
+      const displayOld = oldVal.length > 120 ? oldVal.slice(0, 120) + '…' : oldVal;
+      const displayNew = newVal.length > 120 ? newVal.slice(0, 120) + '…' : newVal;
+      return `<div class="history-item"><div class="hi-field"><i class="fas fa-pen"></i> ${escapeHtml(h.fieldLabel || h.field || '—')}</div><div class="hi-change"><span class="hi-old">${escapeHtml(displayOld)}</span><i class="fas fa-arrow-left hi-arrow"></i><span class="hi-new">${escapeHtml(displayNew)}</span></div><div class="hi-time"><span><i class="fas fa-clock"></i> ${timeStr}</span><span class="hi-by">${escapeHtml(byLabel)}</span></div></div>`;
+    }).join('');
   } catch (e) {
-    console.error(e);
-    $('gate').textContent = 'تعذر التحقق من الصلاحيات، أعد تحميل الصفحة';
+    console.error('openHistoryModal failed:', e);
+    content.innerHTML = `<p style="text-align:center; padding:30px; color:var(--red);"><i class="fas fa-exclamation-triangle" style="font-size:24px; display:block; margin-bottom:8px;"></i>تعذر تحميل السجل. حاول مرة أخرى.</p>`;
   }
-});
-
-/* ---- يتبع في الجزء 3: شجرة المحتوى ---- */
-/* ========== الجزء 3: شجرة المحتوى ========== */
-const TREE = { nodes: new Map(), sortables: [] };
-
-const KINDS = {
-  folder:           { label: 'مجلد',    icon: 'fa-folder' },
-  module_explain:   { label: 'شرح',     icon: 'fa-book-open' },
-  module_video:     { label: 'فيديو',   icon: 'fa-circle-play' },
-  module_questions: { label: 'أسئلة',   icon: 'fa-circle-question' },
-  module_summary:   { label: 'ملخص',    icon: 'fa-note-sticky' },
-  module_terms:     { label: 'مصطلحات', icon: 'fa-spell-check' }
-};
-const MODULE_KINDS = ['module_explain', 'module_video', 'module_questions', 'module_summary', 'module_terms'];
-const MAX_HTML_BYTES = 1024 * 1024;        // الحد الحالي للكود (يُرفع في المرحلة 2)
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 ميجا للفيديو
-
-const SORT_OPTS = {
-  group: 'tree',
-  handle: '.drag',
-  draggable: '.node',
-  animation: 150,
-  fallbackOnBody: true,
-  swapThreshold: 0.65,
-  emptyInsertThreshold: 24,
-  // منع نقل المجلد داخل نفسه
-  onMove: (evt) => !evt.dragged.contains(evt.to),
-  onEnd: (evt) => onMoved(evt)
 };
 
-/* ---- أنماط الشجرة ---- */
-document.head.insertAdjacentHTML('beforeend', `<style>
-.node-list{display:flex;flex-direction:column;gap:6px;min-height:40px;padding:4px;border-radius:10px}
-.node{background:#fff;border:1px solid var(--line);border-radius:10px}
-.node.folder{background:#fbfcff}
-.node-head{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
-.drag{cursor:grab;color:var(--muted);padding:4px 2px;touch-action:none}
-.node-icon{color:var(--primary);width:18px;text-align:center}
-.node.folder>.node-head .node-icon{color:#e67700}
-.node-title{font-weight:700;flex:1;min-width:120px;word-break:break-word}
-.node-actions{display:flex;gap:6px;margin-inline-start:auto}
-.node-children{padding:0 10px 10px 22px}
-.drop-hint{color:var(--muted);font-size:13px;text-align:center;padding:8px;border:1px dashed var(--line);border-radius:8px;pointer-events:none}
-.sortable-ghost{opacity:.4;background:var(--primary-soft)}
-.form-stack{display:flex;flex-direction:column;gap:8px}
-.lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
-.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
-@media (max-width:640px){
-  .node-children{padding-inline-start:12px}
-  .node-actions{width:100%;margin-inline-start:0;justify-content:flex-end}
-}
-</style>`);
-
-/* ---- شريط الأدوات ---- */
-$('contentToolbar').innerHTML = `
-  <button class="btn btn-primary" data-act="add-root"><i class="fa-solid fa-plus"></i> إضافة مجلد رئيسي</button>
-  <button class="btn btn-ghost" data-act="reload"><i class="fa-solid fa-rotate"></i> تحديث</button>
-  <span class="muted">اسحب العناصر لترتيبها أو نقلها بين المجلدات</span>`;
-
-$('contentToolbar').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  if (b.dataset.act === 'add-root') openNodeForm(null, null);
-  if (b.dataset.act === 'reload') loadTree();
-});
-
-/* ---- أزرار العناصر (تفويض الحدث) ---- */
-$('treeRoot').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const id = b.dataset.id;
-  const node = TREE.nodes.get(id);
-  if (b.dataset.act === 'add') openNodeForm(id, null);
-  if (b.dataset.act === 'edit' && node) openNodeForm(node.parentId ?? null, node);
-  if (b.dataset.act === 'delete') deleteNode(id);
-});
-
-/* ---- التحميل والرسم ---- */
-async function loadTree() {
-  $('treeRoot').innerHTML = '<div class="empty">جاري تحميل المحتوى...</div>';
-  try {
-    const snap = await getDocs(collection(db, 'content_tree'));
-    TREE.nodes = new Map();
-    snap.forEach((d) => TREE.nodes.set(d.id, { id: d.id, ...d.data() }));
-    drawTree();
-  } catch (e) {
-    console.error(e);
-    $('treeRoot').innerHTML = '<div class="empty">تعذر تحميل المحتوى</div>';
-  }
-}
-
-function childrenOf(parentId) {
-  const key = parentId ?? null;
-  return [...TREE.nodes.values()]
-    .filter((n) => (n.parentId ?? null) === key)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-}
-
-function renderList(parentId) {
-  const kids = childrenOf(parentId);
-  const key = parentId ?? 'root';
-  const hint = kids.length ? '' : '<div class="drop-hint">لا توجد عناصر، أفلت هنا</div>';
-  return `<div class="node-list" data-parent="${key}">${kids.map(renderNode).join('')}${hint}</div>`;
-}
-
-function renderNode(n) {
-  const info = KINDS[n.kind] || { label: n.kind, icon: 'fa-file' };
-  const isFolder = n.kind === 'folder';
-  const actions = `
-    ${isFolder ? `<button class="btn btn-sm btn-ghost" data-act="add" data-id="${n.id}" title="إضافة داخل المجلد"><i class="fa-solid fa-plus"></i></button>` : ''}
-    <button class="btn btn-sm btn-ghost" data-act="edit" data-id="${n.id}" title="تعديل"><i class="fa-solid fa-pen"></i></button>
-    <button class="btn btn-sm btn-danger" data-act="delete" data-id="${n.id}" title="حذف"><i class="fa-solid fa-trash"></i></button>`;
-  const head = `
-    <div class="node-head">
-      <span class="drag" title="اسحب"><i class="fa-solid fa-grip-vertical"></i></span>
-      <i class="fa-solid ${info.icon} node-icon"></i>
-      <div class="node-title">${esc(n.title)}</div>
-      <span class="chip">${esc(info.label)}</span>
-      <div class="node-actions">${actions}</div>
-    </div>`;
-  if (!isFolder) {
-    return `<div class="node module" data-id="${n.id}" data-kind="${n.kind}">${head}</div>`;
-  }
-  return `<div class="node folder" data-id="${n.id}" data-kind="folder">${head}
-    <div class="node-children">${renderList(n.id)}</div></div>`;
-}
-
-function drawTree() {
-  TREE.sortables.forEach((s) => s.destroy());
-  TREE.sortables = [];
-  const root = $('treeRoot');
-  root.innerHTML = renderList(null);
-  if (typeof Sortable === 'undefined') {
-    showToast('أداة الترتيب لم تُحمَّل، تحقق من الاتصال ثم حدّث الصفحة');
-    return;
-  }
-  root.querySelectorAll('.node-list').forEach((el) => {
-    TREE.sortables.push(Sortable.create(el, SORT_OPTS));
-  });
-}
-
-/* ---- الترتيب والنقل: حفظ كل التغييرات في دفعة واحدة ---- */
-async function onMoved(evt) {
-  const lists = [...new Set([evt.from, evt.to])];
-  const batch = writeBatch(db);
-  const changes = [];
-
-  lists.forEach((listEl) => {
-    const parentId = listEl.dataset.parent === 'root' ? null : listEl.dataset.parent;
-    const items = Array.from(listEl.children).filter((c) => c.classList.contains('node'));
-    items.forEach((item, index) => {
-      const node = TREE.nodes.get(item.dataset.id);
-      if (!node) return;
-      if ((node.order ?? -1) === index && (node.parentId ?? null) === parentId) return;
-      changes.push({ id: node.id, order: index, parentId });
-      batch.update(doc(db, 'content_tree', node.id), {
-        order: index, parentId, updatedAt: serverTimestamp()
-      });
-    });
-  });
-
-  if (!changes.length) return;
-  try {
-    await batch.commit();
-    changes.forEach((c) => {
-      const n = TREE.nodes.get(c.id);
-      if (n) { n.order = c.order; n.parentId = c.parentId; }
-    });
-    showToast('تم حفظ الترتيب');
-  } catch (e) {
-    console.error(e);
-    showToast('تعذر حفظ الترتيب، سيُعاد تحميل المحتوى');
-    loadTree();
-  }
-}
-
-/* ---- نموذج الإضافة والتعديل ---- */
-function openNodeForm(parentId, node) {
-  const isEdit = !!node;
-  const typeOptions = isEdit ? '' : `
-    <label class="lbl">النوع</label>
-    <select class="input" id="nfKind">
-      <option value="folder">مجلد</option>
-      ${MODULE_KINDS.map((k) => `<option value="${k}">${KINDS[k].label}</option>`).join('')}
-    </select>`;
-
-  openModal(`
-    <div class="modal-head">
-      <b>${isEdit ? 'تعديل العنصر' : 'إضافة عنصر'}</b>
-      <button class="btn modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="form-stack">
-      ${typeOptions}
-      <label class="lbl">العنوان</label>
-      <input class="input" id="nfTitle" maxlength="200" value="${esc(node?.title || '')}">
-
-      <div id="nfVideo" class="hidden form-stack">
-        <label class="lbl">مصدر الفيديو</label>
-        <select class="input" id="nfSource">
-          <option value="link">رابط (YouTube أو MP4)</option>
-          <option value="upload">رفع ملف فيديو (حتى 100 ميجا)</option>
-        </select>
-        <input class="input" id="nfVideoUrl" placeholder="https://..." dir="ltr" value="${esc(node?.videoSource === 'link' ? node.videoUrl || '' : '')}">
-        <input class="input" type="file" id="nfVideoFile" accept="video/*">
-      </div>
-
-      <div id="nfHtml" class="hidden form-stack">
-        <label class="lbl">ملف HTML (حتى 1 ميجا)</label>
-        <input class="input" type="file" id="nfHtmlFile" accept=".html,.htm">
-        <p class="muted">${node?.html ? 'يوجد محتوى محفوظ، اختر ملفا جديدا للاستبدال فقط عند الحاجة.' : 'لا يوجد محتوى بعد.'}</p>
-      </div>
-
-      <div class="form-actions">
-        <button class="btn btn-ghost" data-close>إلغاء</button>
-        <button class="btn btn-primary" id="nfSave"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
-      </div>
-    </div>
-  `);
-  wireNodeForm(parentId, node);
-}
-
-function wireNodeForm(parentId, node) {
-  const kindSel = $('nfKind');
-  const srcSel = $('nfSource');
-
-  const applyKind = () => {
-    const k = node ? node.kind : (kindSel ? kindSel.value : 'folder');
-    $('nfVideo').classList.toggle('hidden', k !== 'module_video');
-    $('nfHtml').classList.toggle('hidden', !MODULE_KINDS.includes(k) || k === 'module_video');
-    applySource();
-  };
-
-  const applySource = () => {
-    const isUpload = srcSel && srcSel.value === 'upload';
-    $('nfVideoUrl').classList.toggle('hidden', isUpload);
-    $('nfVideoFile').classList.toggle('hidden', !isUpload);
-  };
-
-  if (srcSel) {
-    if (node?.videoSource === 'upload') srcSel.value = 'upload';
-    srcSel.addEventListener('change', applySource);
-  }
-  if (kindSel) kindSel.addEventListener('change', applyKind);
-  $('nfSave').addEventListener('click', () => saveNode(parentId, node));
-  applyKind();
-}
-
-async function saveNode(parentId, node) {
-  const title = $('nfTitle').value.trim();
-  if (!title) { showToast('اكتب العنوان أولا'); return; }
-
-  const kind = node ? node.kind : $('nfKind').value;
-  const data = { title, kind, updatedAt: serverTimestamp() };
-  const btn = $('nfSave');
-  btn.disabled = true;
-
-  try {
-    if (kind === 'module_video') {
-      const source = $('nfSource').value;
-      const file = $('nfVideoFile').files[0];
-
-      if (source === 'upload' && file) {
-        if (file.size > MAX_VIDEO_BYTES) throw new Error('حجم الفيديو يتجاوز 100 ميجا');
-        showToast('جاري رفع الفيديو...');
-        const r = await uploadVideo(file);
-        data.videoUrl = typeof r === 'string' ? r : (r?.url || r?.secure_url);
-        if (!data.videoUrl) throw new Error('لم يُرجع الرفع رابطا للفيديو');
-        data.videoSource = 'upload';
-      } else if (source === 'upload') {
-        // لا ملف جديد: نُبقي الفيديو المرفوع سابقا إن وُجد
-        if (!node || node.videoSource !== 'upload' || !node.videoUrl) {
-          throw new Error('اختر ملف الفيديو أولا');
-        }
-      } else {
-        const url = $('nfVideoUrl').value.trim();
-        if (!/^https?:\/\//i.test(url)) throw new Error('أدخل رابط فيديو صحيحا يبدأ بـ https://');
-        data.videoUrl = url;
-        data.videoSource = 'link';
-      }
-    }
-
-    if (MODULE_KINDS.includes(kind) && kind !== 'module_video') {
-      const file = $('nfHtmlFile').files[0];
-      if (file) {
-        if (file.size > MAX_HTML_BYTES) throw new Error('حجم الملف يتجاوز 1 ميجا');
-        data.html = await file.text();
-      }
-    }
-
-    if (node) {
-      await updateDoc(doc(db, 'content_tree', node.id), data);
-      showToast('تم حفظ التعديل');
-    } else {
-      const siblings = childrenOf(parentId);
-      const order = siblings.length ? Math.max(...siblings.map((s) => s.order ?? 0)) + 1 : 0;
-      await addDoc(collection(db, 'content_tree'), {
-        ...data,
-        parentId: parentId ?? null,
-        order,
-        createdAt: serverTimestamp()
-      });
-      showToast('تمت الإضافة');
-    }
-
-    closeModal();
-    loadTree();
-  } catch (e) {
-    console.error(e);
-    showToast(e.message || 'تعذر الحفظ');
-    btn.disabled = false;
-  }
-}
-
-/* ---- الحذف: يحذف العنصر وكل ما بداخله ---- */
-function collectSubtree(id) {
-  const out = [id];
-  const stack = [id];
-  while (stack.length) {
-    const cur = stack.pop();
-    for (const n of TREE.nodes.values()) {
-      if ((n.parentId ?? null) === cur) {
-        out.push(n.id);
-        stack.push(n.id);
-      }
-    }
-  }
-  return out;
-}
-
-async function deleteNode(id) {
-  const node = TREE.nodes.get(id);
-  if (!node) return;
-  const ids = collectSubtree(id);
-  const msg = ids.length > 1
-    ? `سيتم حذف "${node.title}" وكل ما بداخله (${ids.length} عنصر). هل أنت متأكد؟`
-    : `حذف "${node.title}"؟`;
-  if (!confirm(msg)) return;
-
-  try {
-    for (let i = 0; i < ids.length; i += 450) {
-      const batch = writeBatch(db);
-      ids.slice(i, i + 450).forEach((x) => batch.delete(doc(db, 'content_tree', x)));
-      await batch.commit();
-    }
-    showToast('تم الحذف');
-    loadTree();
-  } catch (e) {
-    console.error(e);
-    showToast('تعذر الحذف، أعد المحاولة');
-    loadTree();
-  }
-}
-
-LOADERS.content = loadTree;
-  /* ========== الجزء 4: تبويب الطلاب ========== */
-const STU = { users: [], filtered: [], shell: false, loaded: false };
-
-// حقول تظهر في البطاقة بشكل مخصص، فلا تتكرر في قسم "كل البيانات"
-const SHOWN_KEYS = new Set([
-  'name', 'username', 'role', 'badgeType', 'isVerified', 'verifiedUntil', 'createdAt',
-  'university', 'bio', 'followersCount', 'followingCount', 'avatarUrl', 'photoURL'
-]);
-// الحقول الحساسة تُعرض من أماكنها المحمية فقط
-const HIDDEN_KEYS = new Set([...PRIVATE_FIELDS, ...CONTACT_FIELDS, 'uid']);
-
-document.head.insertAdjacentHTML('beforeend', `<style>
-.search-wrap{position:relative;flex:1;min-width:200px}
-.search-wrap>i{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.search-wrap .input{padding-inline-start:36px}
-.sel{width:auto;min-width:140px}
-.row-actions{display:flex;gap:6px;flex-wrap:wrap}
-.avatar-lg{width:56px;height:56px;border-radius:50%;background:var(--primary-soft);color:var(--primary);
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex-shrink:0;overflow:hidden}
-.avatar-lg img{width:100%;height:100%;object-fit:cover}
-.sec-title{font-weight:700;margin:16px 0 4px;color:var(--primary);font-size:14px}
-.hist-item{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line);word-break:break-word}
-</style>`);
-
-/* ---- مساعدات العرض ---- */
-// valueHtml يجب أن يكون نصا مُعقّما مسبقا (بـ esc)
-function row(label, valueHtml, ltr = false) {
-  return `<div class="field-row"><span>${esc(label)}</span>
-    <span style="direction:${ltr ? 'ltr' : 'auto'};text-align:left;word-break:break-word">${valueHtml}</span></div>`;
-}
-
-function maskNat(v) {
-  const s = String(v);
-  return '•'.repeat(Math.max(0, s.length - 4)) + s.slice(-4);
-}
-
-// المستندات الجديدة تُخزن القيمة كما هي، والقديمة قد تكون كائنا فيه value
-const unwrap = (x) => (x && typeof x === 'object' && 'value' in x ? x.value : x);
-
-function fmtValue(v) {
-  if (v === null || v === undefined || v === '') return '—';
-  if (typeof v === 'boolean') return v ? 'نعم' : 'لا';
-  if (typeof v === 'number' || typeof v === 'string') return esc(String(v).slice(0, 300));
-  if (typeof v.toDate === 'function') return esc(fmtDate(v));
-  try {
-    return esc(JSON.stringify(v).slice(0, 300));
-  } catch {
-    return '—';
-  }
-}
-
-/* ---- الهيكل: البحث والفلاتر والجدول ---- */
-function renderStudentsShell() {
-  $('panel-students').innerHTML = `
-    <div class="toolbar">
-      <div class="search-wrap">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input class="input" id="stuSearch" placeholder="ابحث بالاسم أو اسم المستخدم أو الجامعة">
-      </div>
-      <select class="input sel" id="stuRole">
-        <option value="all">كل الأدوار</option>
-        <option value="student">طالب</option>
-        <option value="ta">معيد</option>
-        <option value="doctor">دكتور</option>
-        <option value="admin">مشرف</option>
-        <option value="founder">المؤسس</option>
-      </select>
-      <select class="input sel" id="stuVerified">
-        <option value="all">كل الحسابات</option>
-        <option value="yes">موثّق</option>
-        <option value="no">غير موثّق</option>
-      </select>
-      <select class="input sel" id="stuSort">
-        <option value="name">ترتيب بالاسم</option>
-        <option value="newest">الأحدث تسجيلا</option>
-        <option value="oldest">الأقدم تسجيلا</option>
-        <option value="followers">الأكثر متابعين</option>
-      </select>
-      <button class="btn btn-ghost" id="stuReload"><i class="fa-solid fa-rotate"></i> تحديث</button>
-    </div>
-    <div class="muted" id="stuCount" style="margin-bottom:10px"></div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>الاسم</th><th>الدور</th><th>الجامعة</th><th>التوثيق</th>
-            <th>المتابعون</th><th>التسجيل</th><th>إجراءات</th>
-          </tr>
-        </thead>
-        <tbody id="stuBody"></tbody>
-      </table>
-    </div>`;
-
-  let timer;
-  $('stuSearch').addEventListener('input', () => {
-    clearTimeout(timer);
-    timer = setTimeout(applyStudentFilter, 200);
-  });
-  ['stuRole', 'stuVerified', 'stuSort'].forEach((id) => {
-    $(id).addEventListener('change', applyStudentFilter);
-  });
-  $('stuReload').addEventListener('click', () => loadStudents(true));
-
-  $('stuBody').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-stu]');
-    if (!b) return;
-    if (b.dataset.stu === 'card') openStudentCard(b.dataset.uid);
-    if (b.dataset.stu === 'notify') openNotifyForm(b.dataset.uid);
-  });
-}
-
-/* ---- التحميل ---- */
-async function loadStudents(force = false) {
-  if (!STU.shell) {
-    renderStudentsShell();
-    STU.shell = true;
-  }
-  if (STU.loaded && !force) {
-    applyStudentFilter();
-    return;
-  }
-  $('stuBody').innerHTML = '<tr><td colspan="7" class="empty">جاري تحميل الطلاب...</td></tr>';
-  try {
-    const snap = await getDocs(collection(db, 'users'));
-    STU.users = [];
-    snap.forEach((d) => STU.users.push({ ...d.data(), uid: d.id }));
-    STU.loaded = true;
-    applyStudentFilter();
-  } catch (e) {
-    console.error(e);
-    $('stuBody').innerHTML = '<tr><td colspan="7" class="empty">تعذر تحميل الطلاب</td></tr>';
-  }
-}
-
-/* ---- الفلترة والترتيب ---- */
-function applyStudentFilter() {
-  const q = $('stuSearch').value.trim().toLowerCase();
-  const role = $('stuRole').value;
-  const ver = $('stuVerified').value;
-  const sort = $('stuSort').value;
-
-  const list = STU.users.filter((u) => {
-    if (role === 'founder' && u.badgeType !== 'founder') return false;
-    if (role !== 'all' && role !== 'founder' && (u.role || 'student') !== role) return false;
-    if (ver === 'yes' && !u.isVerified) return false;
-    if (ver === 'no' && u.isVerified) return false;
-    if (!q) return true;
-    const hay = [u.name, u.username, u.university, u.uid]
-      .map((x) => String(x || '').toLowerCase()).join(' ');
-    return hay.includes(q);
-  });
-
-  const ts = (v) => toDate(v)?.getTime() ?? 0;
-  const comparers = {
-    name: (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'),
-    newest: (a, b) => ts(b.createdAt) - ts(a.createdAt),
-    oldest: (a, b) => ts(a.createdAt) - ts(b.createdAt),
-    followers: (a, b) => (b.followersCount || 0) - (a.followersCount || 0)
-  };
-  list.sort(comparers[sort] || comparers.name);
-
-  STU.filtered = list;
-  renderStudentRows();
-}
-
-/* ---- صفوف الجدول ---- */
-function renderStudentRows() {
-  $('stuCount').textContent = `النتائج: ${STU.filtered.length} من ${STU.users.length}`;
-  if (!STU.filtered.length) {
-    $('stuBody').innerHTML = '<tr><td colspan="7" class="empty">لا توجد نتائج مطابقة</td></tr>';
-    return;
-  }
-  $('stuBody').innerHTML = STU.filtered.map((u) => `
-    <tr>
-      <td>
-        <b>${esc(u.name || '—')}</b>
-        ${u.username ? `<div class="muted" dir="ltr" style="text-align:right">@${esc(u.username)}</div>` : ''}
-      </td>
-      <td>${roleChip(u)}</td>
-      <td>${esc(u.university || '—')}</td>
-      <td>${u.isVerified ? '<span class="chip doctor">موثّق</span>' : '<span class="muted">—</span>'}</td>
-      <td>${Number(u.followersCount || 0)}</td>
-      <td>${esc(fmtDate(u.createdAt))}</td>
-      <td>
-        <div class="row-actions">
-          <button class="btn btn-sm btn-ghost" data-stu="card" data-uid="${esc(u.uid)}">
-            <i class="fa-solid fa-id-card"></i> بطاقة
-          </button>
-          <button class="btn btn-sm btn-primary" data-stu="notify" data-uid="${esc(u.uid)}">
-            <i class="fa-solid fa-bell"></i> إشعار
-          </button>
-        </div>
-      </td>
-    </tr>`).join('');
-}
-
-/* ---- بطاقة الطالب ---- */
-async function openStudentCard(uid) {
-  const u = STU.users.find((x) => x.uid === uid);
-  if (!u) { showToast('تعذر فتح البطاقة'); return; }
-
-  openModal(`
-    <div class="modal-head">
-      <b>بطاقة الطالب</b>
-      <button class="btn modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="empty" id="cardLoading">جاري تحميل البيانات...</div>
-    <div id="cardBody" class="hidden"></div>`);
-
-  // قراءة البيانات المحمية والسجل؛ إذا فشل أحدها تظهر البطاقة بباقي البيانات
-  const safe = (p) => Promise.resolve(p).catch((e) => { console.error(e); return null; });
-  const [priv, phone, uniEmail, hist] = await Promise.all([
-    safe(getPrivateData(uid)),
-    safe(getContactValue(uid, 'phone')),
-    safe(getContactValue(uid, 'uniEmail')),
-    safe(getProfileHistory(uid))
-  ]);
-
-  const body = $('cardBody');
-  if (!body) return; // أُغلقت النافذة أثناء التحميل
-
-  const p = priv || {};
-  // إن لم يُنفّذ الترحيل بعد تبقى القيم في مستند الطالب، فنعرضها من هناك
-  const nationalId = p.nationalId ?? u.nationalId ?? null;
-  const email = p.email ?? u.email ?? null;
-  const phoneVal = unwrap(phone) ?? u.phone ?? null;
-  const uniEmailVal = unwrap(uniEmail) ?? u.uniEmail ?? null;
-
-  const av = u.avatarUrl || u.photoURL;
-  const initial = esc((u.name || '?').trim().charAt(0));
-
-  const extra = Object.keys(u)
-    .filter((k) => !SHOWN_KEYS.has(k) && !HIDDEN_KEYS.has(k))
-    .sort()
-    .map((k) => row(k, fmtValue(u[k]), true))
-    .join('');
-
-  const histList = Array.isArray(hist) && hist.length
-    ? hist.slice(0, 10).map((h) => `
-        <div class="hist-item">
-          ${esc(h.fieldLabel || h.field || 'حقل')}:
-          <span class="muted">${esc(String(h.oldValue ?? '—'))}</span> ← ${esc(String(h.newValue ?? '—'))}
-          <span class="muted">· ${esc(fmtDate(h.editedAt))}</span>
-        </div>`).join('')
-    : '<div class="muted">لا توجد تعديلات مسجلة</div>';
-
-  const natRow = nationalId
-    ? `<div class="field-row">
-         <span>رقم الهوية</span>
-         <span style="direction:ltr;display:flex;gap:8px;align-items:center">
-           <span id="natVal">${esc(maskNat(nationalId))}</span>
-           <button class="btn btn-sm btn-ghost" id="btnNat" data-state="closed">إظهار</button>
-         </span>
-       </div>`
-    : row('رقم الهوية', '—');
-
-  body.innerHTML = `
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">
-      <div class="avatar-lg">${av ? `<img src="${esc(av)}" alt="">` : initial}</div>
-      <div style="min-width:0">
-        <div style="font-weight:800;font-size:17px;word-break:break-word">${esc(u.name || '—')}</div>
-        ${u.username ? `<div class="muted" dir="ltr" style="text-align:right">@${esc(u.username)}</div>` : ''}
-        <div style="margin-top:4px">${roleChip(u)} ${u.isVerified ? '<span class="chip doctor">موثّق</span>' : ''}</div>
-      </div>
-    </div>
-
-    <div class="sec-title">الحساب</div>
-    ${row('معرّف الحساب', esc(uid), true)}
-    ${row('الجامعة', esc(u.university || '—'))}
-    ${row('التوثيق', u.isVerified ? 'نعم' : 'لا')}
-    ${row('صلاحية التوثيق حتى', esc(fmtDate(u.verifiedUntil)))}
-    ${row('تاريخ التسجيل', esc(fmtDate(u.createdAt)))}
-    ${row('المتابِعون', esc(String(u.followersCount ?? 0)))}
-    ${row('المتابَعون', esc(String(u.followingCount ?? 0)))}
-    ${row('النبذة', esc(u.bio || '—'))}
-
-    <div class="sec-title">التواصل والبيانات المحمية</div>
-    ${row('البريد الشخصي', esc(email || '—'), true)}
-    ${row('بريد الجامعة', esc(uniEmailVal || '—'), true)}
-    ${row('الهاتف', esc(phoneVal || '—'), true)}
-    ${natRow}
-
-    <div class="sec-title">كل البيانات المخزنة</div>
-    ${extra || '<div class="muted">لا توجد حقول إضافية</div>'}
-
-    <div class="sec-title">سجل التعديلات</div>
-    ${histList}
-
-    <div class="form-actions">
-      <button class="btn btn-primary" id="btnCardNotify"><i class="fa-solid fa-bell"></i> إرسال إشعار</button>
-    </div>`;
-
-  $('cardLoading').classList.add('hidden');
-  body.classList.remove('hidden');
-
-  const btnNat = body.querySelector('#btnNat');
-  if (btnNat) {
-    btnNat.addEventListener('click', () => {
-      const open = btnNat.dataset.state !== 'open';
-      body.querySelector('#natVal').textContent = open ? String(nationalId) : maskNat(nationalId);
-      btnNat.textContent = open ? 'إخفاء' : 'إظهار';
-      btnNat.dataset.state = open ? 'open' : 'closed';
-    });
-  }
-  body.querySelector('#btnCardNotify').addEventListener('click', () => openNotifyForm(uid));
-}
-
-/* ---- إرسال إشعار مخصص لطالب واحد ---- */
-function openNotifyForm(uid) {
-  const u = STU.users.find((x) => x.uid === uid);
-  openModal(`
-    <div class="modal-head">
-      <b>إشعار إلى ${esc(u?.name || 'الطالب')}</b>
-      <button class="btn modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="form-stack">
-      <label class="lbl">العنوان (اختياري)</label>
-      <input class="input" id="ntTitle" maxlength="200" placeholder="مثال: تنبيه بخصوص المحتوى">
-      <label class="lbl">نص الإشعار</label>
-      <textarea class="input" id="ntBody" rows="5" maxlength="1000" placeholder="اكتب الرسالة التي ستصل للطالب"></textarea>
-      <div class="muted" id="ntCount">0 / 1000</div>
-      <div class="form-actions">
-        <button class="btn btn-ghost" data-close>إلغاء</button>
-        <button class="btn btn-primary" id="ntSend"><i class="fa-solid fa-paper-plane"></i> إرسال</button>
-      </div>
-    </div>`);
-
-  $('ntBody').addEventListener('input', (e) => {
-    $('ntCount').textContent = `${e.target.value.length} / 1000`;
-  });
-  $('ntSend').addEventListener('click', (e) => sendStudentNotice(uid, e.currentTarget));
-}
-
-async function sendStudentNotice(uid, btn) {
-  const title = $('ntTitle').value.trim() || 'إشعار من إدارة ClearNote';
-  const message = $('ntBody').value.trim();
-  if (!message) { showToast('اكتب نص الإشعار أولا'); return; }
-
-  btn.disabled = true;
-  try {
-    await addDoc(collection(db, 'notifications', uid, 'items'), {
-      title,
-      message,
-      type: 'admin_message',
-      read: false,
-      createdAt: serverTimestamp()
-    });
-    closeModal();
-    showToast('تم إرسال الإشعار');
-  } catch (e) {
-    console.error(e);
-    showToast('تعذر إرسال الإشعار');
-    btn.disabled = false;
-  }
-}
-
-LOADERS.students = () => loadStudents();
-  /* ========== الجزء 5: تبويب الطلبات ========== */
-const REQ = { subs: [], verifs: [], devices: [], users: new Map(), shell: false };
-
-document.head.insertAdjacentHTML('beforeend', `<style>
-.req-group{margin-bottom:20px}
-.req-group-title{font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.req-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;
-  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.req-info{min-width:0;flex:1 1 240px}
-.req-title{font-weight:700;word-break:break-word}
-.req-meta{font-size:13px;color:var(--muted);word-break:break-word}
-.req-actions{display:flex;gap:6px;flex-wrap:wrap}
-.dev-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
-</style>`);
-
-/* ---- المساعدات ---- */
-const userName = (uid) => {
-  const u = REQ.users.get(uid);
-  return u?.name || (u?.username ? '@' + u.username : String(uid).slice(0, 8));
-};
-
-const findById = (list, id) => list.find((x) => x.id === id);
-
-function sortNewest(list) {
-  return list.sort((a, b) => (toDate(b.createdAt)?.getTime() ?? 0) - (toDate(a.createdAt)?.getTime() ?? 0));
-}
-
-// إشعار داخل التطبيق للطالب؛ فشله لا يُفشل الإجراء الأصلي
-async function notifyUser(uid, title, message) {
-  try {
-    await addDoc(collection(db, 'notifications', uid, 'items'), {
-      title, message, type: 'admin_message', read: false, createdAt: serverTimestamp()
-    });
-  } catch (e) {
-    console.error('تعذر إرسال الإشعار', e);
-  }
-}
-
-/* ---- الهيكل ---- */
-function renderRequestsShell() {
-  $('panel-requests').innerHTML = `
-    <div class="toolbar">
-      <button class="btn btn-ghost" id="reqReload"><i class="fa-solid fa-rotate"></i> تحديث</button>
-      <span class="muted" id="reqSummary"></span>
-    </div>
-    <div id="reqBody"></div>`;
-  $('reqReload').addEventListener('click', loadRequests);
-  $('reqBody').addEventListener('click', onRequestAction);
-}
-
-/* ---- التحميل ---- */
-async function loadRequests() {
-  if (!REQ.shell) {
-    renderRequestsShell();
-    REQ.shell = true;
-  }
-  $('reqBody').innerHTML = '<div class="empty">جاري تحميل الطلبات...</div>';
-  try {
-    const [subSnap, verSnap, usersSnap] = await Promise.all([
-      getDocs(query(collection(db, 'subscription_requests'), where('status', '==', 'pending'))),
-      getDocs(query(collection(db, 'verification_requests'), where('status', '==', 'pending'))),
-      getDocs(collection(db, 'users'))
-    ]);
-    REQ.users = new Map();
-    usersSnap.forEach((d) => REQ.users.set(d.id, d.data()));
-    REQ.subs = sortNewest(subSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    REQ.verifs = sortNewest(verSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    REQ.devices = sortNewest(await loadPendingDevices([...REQ.users.keys()]));
-    renderRequests();
-  } catch (e) {
-    console.error(e);
-    $('reqBody').innerHTML = '<div class="empty">تعذر تحميل الطلبات</div>';
-  }
-}
-
-// قراءة الأجهزة المعلّقة لكل مستخدم؛ الفشل في مستخدم واحد لا يوقف الباقي
-async function loadPendingDevices(uids) {
-  const results = await Promise.allSettled(uids.map((uid) =>
-    getDocs(query(collection(db, 'devices', uid, 'list'), where('status', '==', 'pending')))
-      .then((snap) => snap.docs.map((d) => ({ id: d.id, uid, ...d.data() })))
-  ));
-  const failed = results.filter((r) => r.status === 'rejected').length;
-  if (failed) console.warn(`تعذر قراءة أجهزة ${failed} مستخدم`);
-  return results.filter((r) => r.status === 'fulfilled').flatMap((r) => r.value);
-}
-
-/* ---- العرض ---- */
-function renderRequests() {
-  const total = REQ.subs.length + REQ.verifs.length + REQ.devices.length;
-  const badge = $('badgeRequests');
-  badge.textContent = total;
-  badge.classList.toggle('hidden', total === 0);
-  $('reqSummary').textContent = `طلبات معلّقة: ${total}`;
-
-  $('reqBody').innerHTML =
-    reqGroup('طلبات الاشتراك', 'fa-credit-card', REQ.subs.length,
-      REQ.subs.map(subCard).join(''), 'لا توجد طلبات اشتراك معلّقة') +
-    reqGroup('طلبات التوثيق', 'fa-certificate', REQ.verifs.length,
-      REQ.verifs.map(verifCard).join(''), 'لا توجد طلبات توثيق معلّقة') +
-    reqGroup('طلبات الأجهزة', 'fa-mobile-screen', REQ.devices.length,
-      REQ.devices.map(deviceCard).join(''), 'لا توجد أجهزة بانتظار الموافقة');
-}
-
-function reqGroup(title, icon, count, body, emptyText) {
-  return `<div class="req-group">
-    <div class="req-group-title"><i class="fa-solid ${icon}"></i> ${esc(title)} <span class="chip">${count}</span></div>
-    ${count ? body : `<div class="muted" style="padding:8px 2px">${esc(emptyText)}</div>`}
-  </div>`;
-}
-
-function reqCard(info, actions) {
-  return `<div class="req-card">
-    <div class="req-info">${info}</div>
-    <div class="req-actions">${actions}</div>
-  </div>`;
-}
-
-function subCard(r) {
-  const who = r.name || userName(r.uid);
-  return reqCard(`
-      <div class="req-title">${esc(who)}</div>
-      <div class="req-meta">الخطة: ${esc(String(r.plan || r.planId || '—'))} · المبلغ: ${esc(String(r.amount ?? '—'))} · ${esc(fmtDate(r.createdAt))}</div>
-      ${r.note ? `<div class="req-meta">ملاحظة: ${esc(String(r.note))}</div>` : ''}`,
-    `<button class="btn btn-sm btn-primary" data-req="sub-ok" data-id="${esc(r.id)}"><i class="fa-solid fa-check"></i> قبول</button>
-     <button class="btn btn-sm btn-danger" data-req="sub-no" data-id="${esc(r.id)}"><i class="fa-solid fa-xmark"></i> رفض</button>`);
-}
-
-function verifCard(r) {
-  const who = r.name || userName(r.uid);
-  const days = Number(r.days ?? r.durationDays ?? 0);
-  return reqCard(`
-      <div class="req-title">${esc(who)}</div>
-      <div class="req-meta">الخطة: ${esc(String(r.plan || '—'))} · المدة: ${days ? days + ' يوم' : '—'} · ${esc(fmtDate(r.createdAt))}</div>
-      ${r.university ? `<div class="req-meta">الجامعة: ${esc(String(r.university))}</div>` : ''}`,
-    `<button class="btn btn-sm btn-primary" data-req="ver-ok" data-id="${esc(r.id)}"><i class="fa-solid fa-check"></i> قبول</button>
-     <button class="btn btn-sm btn-danger" data-req="ver-no" data-id="${esc(r.id)}"><i class="fa-solid fa-xmark"></i> رفض</button>`);
-}
-
-function deviceCard(d) {
-  return reqCard(`
-      <div class="req-title">${esc(userName(d.uid))}</div>
-      <div class="req-meta">الجهاز: ${esc(d.deviceName || d.model || 'غير معروف')} · أول ظهور: ${esc(fmtDate(d.createdAt || d.firstSeen))}</div>`,
-    `<button class="btn btn-sm btn-primary" data-req="dev-ok" data-id="${esc(d.id)}" data-uid="${esc(d.uid)}"><i class="fa-solid fa-check"></i> قبول</button>
-     <button class="btn btn-sm btn-danger" data-req="dev-no" data-id="${esc(d.id)}" data-uid="${esc(d.uid)}"><i class="fa-solid fa-ban"></i> رفض وحظر</button>
-     <button class="btn btn-sm btn-ghost" data-req="dev-all" data-uid="${esc(d.uid)}"><i class="fa-solid fa-mobile"></i> كل أجهزته</button>`);
-}
-
-/* ---- الإجراءات ---- */
-async function onRequestAction(e) {
-  const b = e.target.closest('[data-req]');
-  if (!b) return;
-  const act = b.dataset.req;
-  const id = b.dataset.id;
-  const uid = b.dataset.uid;
-
-  if (act === 'dev-all') {
-    openUserDevices(uid);
-    return;
-  }
-
-  b.disabled = true;
-  let done = false;
-  try {
-    if (act === 'sub-ok') done = await approveSub(findById(REQ.subs, id));
-    else if (act === 'sub-no') done = await rejectRequest('subscription_requests', findById(REQ.subs, id));
-    else if (act === 'ver-ok') done = await approveVerification(findById(REQ.verifs, id));
-    else if (act === 'ver-no') done = await rejectRequest('verification_requests', findById(REQ.verifs, id));
-    else if (act === 'dev-ok') done = await setDeviceStatus(uid, id, 'approved');
-    else if (act === 'dev-no') done = await setDeviceStatus(uid, id, 'rejected');
-  } catch (err) {
-    console.error(err);
-    showToast('تعذر تنفيذ الإجراء، التفاصيل في Console');
-  } finally {
-    b.disabled = false;
-  }
-  if (done) loadRequests();
-}
-
-async function approveSub(r) {
-  if (!r) return false;
-  if (!confirm(`تفعيل اشتراك ${r.name || userName(r.uid)}؟`)) return false;
-  await activateSubscription(r.uid, r.plan ?? r.planId);
-  await updateDoc(doc(db, 'subscription_requests', r.id), {
-    status: 'approved', reviewedAt: serverTimestamp(), reviewedBy: S.uid
-  });
-  await notifyUser(r.uid, 'تم تفعيل اشتراكك', 'تم قبول طلب الاشتراك، ويمكنك الآن الاستفادة من المحتوى.');
-  showToast('تم تفعيل الاشتراك');
-  return true;
-}
-
-async function approveVerification(r) {
-  if (!r) return false;
-  if (!confirm(`منح التوثيق لـ ${r.name || userName(r.uid)}؟`)) return false;
-  const days = Number(r.days ?? r.durationDays ?? 30) || 30;
-  const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-
-  // تحديث الحساب وحالة الطلب في دفعة واحدة حتى لا يبقى أحدهما دون الآخر
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'users', r.uid), {
-    isVerified: true, verifiedAt: serverTimestamp(), verifiedUntil: until
-  });
-  batch.update(doc(db, 'verification_requests', r.id), {
-    status: 'approved', reviewedAt: serverTimestamp(), reviewedBy: S.uid
-  });
-  await batch.commit();
-
-  await notifyUser(r.uid, 'تم توثيق حسابك', `تم منح توثيق حسابك لمدة ${days} يوم.`);
-  showToast('تم التوثيق');
-  return true;
-}
-
-// رفض طلب اشتراك أو توثيق مع سبب يظهر للطالب
-async function rejectRequest(col, r) {
-  if (!r) return false;
-  const reason = prompt('سبب الرفض (يظهر للطالب):', '');
-  if (reason === null) return false;
-  const cleanReason = reason.trim();
-  await updateDoc(doc(db, col, r.id), {
-    status: 'rejected', rejectReason: cleanReason, reviewedAt: serverTimestamp(), reviewedBy: S.uid
-  });
-  const label = col === 'subscription_requests' ? 'طلب الاشتراك' : 'طلب التوثيق';
-  await notifyUser(r.uid, `تم رفض ${label}`, `سبب الرفض: ${cleanReason || 'لم يُذكر'}`);
-  showToast('تم الرفض');
-  return true;
-}
-
-// تغيير حالة جهاز: قبول أو رفض وحظر
-async function setDeviceStatus(uid, fp, status) {
-  const question = status === 'approved' ? 'قبول هذا الجهاز؟' : 'رفض هذا الجهاز وحظره؟';
-  if (!confirm(question)) return false;
-  await updateDoc(doc(db, 'devices', uid, 'list', fp), {
-    status,
-    blocked: status === 'rejected',
-    statusAt: serverTimestamp(),
-    statusBy: S.uid
-  });
-  showToast(status === 'approved' ? 'تم قبول الجهاز' : 'تم حظر الجهاز');
-  return true;
-}
-
-async function deleteDevice(uid, fp) {
-  if (!confirm('حذف هذا الجهاز من قائمة الطالب؟')) return false;
-  await deleteDoc(doc(db, 'devices', uid, 'list', fp));
-  showToast('تم حذف الجهاز');
-  return true;
-}
-
-/* ---- كل أجهزة الطالب ---- */
-async function openUserDevices(uid) {
-  openModal(`
-    <div class="modal-head">
-      <b>أجهزة ${esc(userName(uid))}</b>
-      <button class="btn modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="udBody" data-uid="${esc(uid)}"><div class="empty">جاري التحميل...</div></div>`);
-
+/* ===== Devices ===== */
+window.openDevices = async function(uid, name) {
+  document.getElementById('deviceList').innerHTML = '<p style="text-align:center;">جاري التحميل...</p>';
+  document.getElementById('deviceModal').classList.add('active');
   try {
     const snap = await getDocs(collection(db, 'devices', uid, 'list'));
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderUserDevices(uid, list);
+    const devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (devices.length === 0) { document.getElementById('deviceList').innerHTML = '<p style="text-align:center;">لا يوجد أجهزة.</p>'; return; }
+    document.getElementById('deviceList').innerHTML = devices.map(dev => `
+      <div style="background:#fafbfc; border:1px solid var(--line); padding:10px; border-radius:8px; margin-bottom:8px;">
+        <div style="font-size:11px; color:var(--muted); direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(dev.userAgent || '')}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span style="font-weight:800; font-size:11.5px; color:${dev.status === 'approved' ? 'var(--green)' : dev.status === 'blocked' ? 'var(--red)' : 'var(--accent)'};">${dev.status === 'approved' ? 'متوافق' : dev.status === 'blocked' ? 'محظور' : 'قيد الانتظار'}</span>
+          <div style="display:flex; gap:4px;">
+            ${dev.status === 'pending' ? `<button class="action-btn" style="background:var(--green); color:#fff; border:none;" onclick="updateDevice('${uid}', '${dev.id}', 'approved')"><i class="fas fa-check"></i></button>` : ''}
+            ${dev.status === 'approved' ? `<button class="action-btn" style="background:#fbeaea; color:var(--red); border-color:#fbeaea;" onclick="updateDevice('${uid}', '${dev.id}', 'blocked')"><i class="fas fa-ban"></i></button>` : ''}
+            <button class="action-btn danger" onclick="deleteDevice('${uid}', '${dev.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) { document.getElementById('deviceList').innerHTML = '<p style="text-align:center;color:var(--red)">حدث خطأ</p>'; }
+};
+
+window.updateDevice = async function(uid, devId, status) {
+  try {
+    await updateDoc(doc(db, 'devices', uid, 'list', devId), { status });
+    if (status === 'approved') await createNotification(uid, 'device_approved', '✅ تمت الموافقة على جهازك', 'يمكنك الدخول الآن', 'app.html').catch(() => {});
+    else if (status === 'blocked') await createNotification(uid, 'device_blocked', '🚫 تم حظر جهازك', 'تم حظر هذا الجهاز', 'app.html').catch(() => {});
+    showToast('تم');
+    openDevices(uid, '');
+  } catch (e) { showToast('خطأ', 'error'); }
+};
+
+window.deleteDevice = async function(uid, devId) {
+  if (!confirm('حذف؟')) return;
+  await deleteDoc(doc(db, 'devices', uid, 'list', devId));
+  showToast('تم');
+  openDevices(uid, '');
+};
+  /* =========================================================
+   الجزء 5 من 8: تبويب الطلبات (اشتراكات، توثيق، أجهزة)
+   ========================================================= */
+
+// ---------- حالة الفلاتر ----------
+let reqTypeFilter = "all";     // all | subscription | verification | device
+let reqStatusFilter = "all";   // all | pending | approved | rejected
+
+const REQ_ROLE_RANK = { founder: 5, admin: 4, doctor: 3, ta: 2, student: 1 };
+const REQ_ROLE_LABELS = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
+const REQ_STATUS_LABELS = { pending: "قيد الانتظار", approved: "مقبول", rejected: "مرفوض" };
+const REQ_TYPE_LABELS = { all: "الكل", subscription: "الاشتراكات", verification: "التوثيق", device: "الأجهزة" };
+const REQ_TYPE_ICONS = { all: "fa-layer-group", subscription: "fa-crown", verification: "fa-certificate", device: "fa-mobile-screen" };
+
+// ---------- قراءة القوائم المحملة من الجزء الثاني (بأمان) ----------
+const reqSubs    = () => (typeof allSubRequests !== "undefined" && Array.isArray(allSubRequests)) ? allSubRequests : [];
+const reqVerifs  = () => (typeof allVerifications !== "undefined" && Array.isArray(allVerifications)) ? allVerifications : [];
+const reqDevices = () => (typeof allDevices !== "undefined" && Array.isArray(allDevices)) ? allDevices : [];
+const reqUsers   = () => (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
+
+function reqUserOf(uid) {
+  return reqUsers().find(u => (u.uid || u.id) === uid) || null;
+}
+
+function reqToMillis(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v.seconds === "number") return v.seconds * 1000;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "number") return v;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function reqFormatDate(v) {
+  const ms = reqToMillis(v);
+  if (!ms) return "—";
+  return new Intl.DateTimeFormat("ar-EG", {
+    timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
+  }).format(new Date(ms));
+}
+
+// الأجهزة: pending و approved كما هي، وأي حالة أخرى (blocked) تُعرض مرفوضة
+function reqDeviceStatus(s) {
+  if (s === "pending") return "pending";
+  if (s === "approved") return "approved";
+  return "rejected";
+}
+
+// ---------- بناء القائمة الموحدة ----------
+function buildUnifiedRequests() {
+  const items = [];
+
+  reqSubs().forEach(r => {
+    const user = reqUserOf(r.uid);
+    items.push({
+      kind: "subscription",
+      id: r.id,
+      uid: r.uid,
+      subjectId: r.subjectId || "",
+      status: r.status || "pending",
+      userName: r.userName || user?.name || "مستخدم",
+      role: user?.role || "student",
+      verified: !!user?.isVerified,
+      title: r.subjectName || "اشتراك في مادة",
+      details: `<span>المادة: ${escapeHtml(r.subjectName || r.subjectId || "—")}</span>`,
+      notes: r.notes || "",
+      rejectReason: "",
+      date: r.createdAt || r.requestedAt || null
+    });
+  });
+
+  reqVerifs().forEach(r => {
+    const user = reqUserOf(r.uid);
+    const isFree = r.type === "free";
+    items.push({
+      kind: "verification",
+      id: r.id,
+      uid: r.uid,
+      type: r.type || "paid",
+      durationDays: r.durationDays || 0,
+      status: r.status || "pending",
+      userName: r.userName || user?.name || "مستخدم",
+      role: r.role || user?.role || "student",
+      verified: !!user?.isVerified,
+      title: "طلب توثيق الحساب",
+      details: [
+        `<span>النوع: ${isFree ? "مجاني" : "مدفوع"}</span>`,
+        r.plan ? `<span>الخطة: ${escapeHtml(String(r.plan))}</span>` : "",
+        (!isFree && r.price != null) ? `<span>السعر: ${escapeHtml(String(r.price))}</span>` : "",
+        r.durationDays ? `<span>المدة: ${escapeHtml(String(r.durationDays))} يوم</span>` : ""
+      ].join(""),
+      notes: r.notes || "",
+      rejectReason: r.rejectReason || "",
+      date: r.createdAt || null
+    });
+  });
+
+  reqDevices().forEach(d => {
+    const user = reqUserOf(d.uid);
+    items.push({
+      kind: "device",
+      id: d.id,
+      uid: d.uid,
+      status: reqDeviceStatus(d.status),
+      userName: user?.name || "مستخدم",
+      role: user?.role || "student",
+      verified: !!user?.isVerified,
+      title: "جهاز يطلب الدخول إلى الحساب",
+      details: [
+        `<span>معرّف الجهاز: ${escapeHtml(String(d.deviceId || d.id || "—").slice(0, 16))}</span>`,
+        d.userAgent ? `<span class="rq-ua">${escapeHtml(String(d.userAgent).slice(0, 140))}</span>` : ""
+      ].join(""),
+      notes: "",
+      rejectReason: "",
+      date: d.createdAt || d.firstSeen || d.lastSeen || null
+    });
+  });
+
+  // الترتيب: قيد الانتظار أولاً، ثم الموثّقون، ثم الدور، ثم الأحدث
+  items.sort((a, b) => {
+    const pa = a.status === "pending" ? 0 : 1;
+    const pb = b.status === "pending" ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    const va = a.verified ? 0 : 1;
+    const vb = b.verified ? 0 : 1;
+    if (va !== vb) return va - vb;
+    const ra = REQ_ROLE_RANK[a.role] || 0;
+    const rb = REQ_ROLE_RANK[b.role] || 0;
+    if (ra !== rb) return rb - ra;
+    return reqToMillis(b.date) - reqToMillis(a.date);
+  });
+
+  return items;
+}
+
+function reqPassesFilters(it) {
+  if (reqTypeFilter !== "all" && it.kind !== reqTypeFilter) return false;
+  if (reqStatusFilter !== "all" && it.status !== reqStatusFilter) return false;
+  return true;
+}
+
+// ---------- واجهة ----------
+function ensureRequestStyles() {
+  if (document.getElementById("rq-styles")) return;
+  const s = document.createElement("style");
+  s.id = "rq-styles";
+  s.textContent = `
+    .rq-toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+    .rq-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .rq-sum-item{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08))}
+    .rq-sum-item strong{display:block;font-size:22px;color:var(--navy,#152741)}
+    .rq-sum-item span{font-size:12px;color:var(--text-muted,#6b7280)}
+    .rq-filters{display:flex;flex-wrap:wrap;gap:8px}
+    .rq-chip{border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:var(--text,#1f2937);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+    .rq-chip.active{background:var(--navy,#152741);color:#fff;border-color:var(--navy,#152741)}
+    .rq-count{background:rgba(0,0,0,.08);border-radius:999px;padding:1px 7px;font-size:11px}
+    .rq-chip.active .rq-count{background:rgba(255,255,255,.2)}
+    .rq-list{display:flex;flex-direction:column;gap:12px}
+    .rq-card{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:14px 16px;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));border-inline-start:4px solid #cbd5e1}
+    .rq-card.status-pending{border-inline-start-color:var(--accent,#a8741a)}
+    .rq-card.status-approved{border-inline-start-color:var(--green,#1f6b45)}
+    .rq-card.status-rejected,.rq-card.status-blocked{border-inline-start-color:var(--red,#b91c1c)}
+    .rq-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .rq-card-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+    .rq-card-title strong{font-size:15px;color:var(--navy,#152741)}
+    .rq-status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+    .rq-status-pending{background:#fff4df;color:#8a5a0b}
+    .rq-status-approved{background:#e3f4ea;color:var(--green,#1f6b45)}
+    .rq-status-rejected{background:#fde8e8;color:var(--red,#b91c1c)}
+    .rq-card-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12.5px;color:var(--text-muted,#6b7280)}
+    .rq-card-meta i{margin-inline-end:5px;color:var(--accent,#a8741a)}
+    .rq-verified{color:var(--blue,#2563eb)}
+    .rq-details{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--text,#1f2937)}
+    .rq-details span{background:var(--bg,#f4f6f8);border-radius:8px;padding:4px 9px;max-width:100%}
+    .rq-ua{direction:ltr;text-align:left;word-break:break-all;font-size:12px}
+    .rq-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .rq-btn{border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;font-family:var(--font-ar,'Cairo'),sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .rq-approve{background:var(--green,#1f6b45);color:#fff}
+    .rq-reject{background:#fde8e8;color:var(--red,#b91c1c)}
+    .rq-empty{text-align:center;padding:40px 16px;color:var(--text-muted,#6b7280)}
+    .rq-empty i{font-size:34px;color:#cbd5e1;margin-bottom:8px;display:block}
+    @media (max-width:520px){.rq-summary{grid-template-columns:repeat(3,1fr);gap:8px}.rq-sum-item strong{font-size:18px}}
+  `;
+  document.head.appendChild(s);
+}
+
+function reqToolbarHTML(all) {
+  const typeCount = { all: all.length, subscription: 0, verification: 0, device: 0 };
+  const statusCount = { all: all.length, pending: 0, approved: 0, rejected: 0 };
+  all.forEach(it => {
+    typeCount[it.kind]++;
+    if (statusCount[it.status] !== undefined) statusCount[it.status]++;
+  });
+
+  const summary = `
+    <div class="rq-summary">
+      <div class="rq-sum-item"><strong>${statusCount.pending}</strong><span>بانتظار المراجعة</span></div>
+      <div class="rq-sum-item"><strong>${statusCount.approved}</strong><span>مقبولة</span></div>
+      <div class="rq-sum-item"><strong>${statusCount.rejected}</strong><span>مرفوضة</span></div>
+    </div>`;
+
+  const typeChips = ["all", "subscription", "verification", "device"].map(k => `
+    <button class="rq-chip ${reqTypeFilter === k ? "active" : ""}" data-type-filter="${k}">
+      <i class="fas ${REQ_TYPE_ICONS[k]}"></i>${REQ_TYPE_LABELS[k]}<span class="rq-count">${typeCount[k]}</span>
+    </button>`).join("");
+
+  const statusChips = [
+    ["all", "الكل"], ["pending", "قيد الانتظار"], ["approved", "مقبول"], ["rejected", "مرفوض"]
+  ].map(([k, label]) => `
+    <button class="rq-chip ${reqStatusFilter === k ? "active" : ""}" data-status-filter="${k}">
+      ${label}<span class="rq-count">${statusCount[k]}</span>
+    </button>`).join("");
+
+  return `
+    <div class="rq-toolbar">
+      ${summary}
+      <div class="rq-filters">${typeChips}</div>
+      <div class="rq-filters">${statusChips}</div>
+    </div>`;
+}
+
+function reqChipHTML(it) {
+  if (it.kind === "subscription") return `<span class="vchip vchip-sub"><i class="fas fa-crown"></i> اشتراك</span>`;
+  if (it.kind === "device") return `<span class="vchip vchip-device"><i class="fas fa-mobile-screen"></i> جهاز</span>`;
+  return it.type === "free"
+    ? `<span class="vchip vchip-free"><i class="fas fa-certificate"></i> توثيق مجاني</span>`
+    : `<span class="vchip vchip-paid"><i class="fas fa-certificate"></i> توثيق مدفوع</span>`;
+}
+
+function reqActionsHTML(it) {
+  if (it.status !== "pending") return "";
+  const id = escapeHtml(it.id);
+  const uid = escapeHtml(it.uid);
+
+  if (it.kind === "subscription") {
+    return `
+      <div class="rq-actions">
+        <button class="rq-btn rq-approve" data-act="approveSub" data-req="${id}" data-uid="${uid}" data-sub="${escapeHtml(it.subjectId)}"><i class="fas fa-check"></i> قبول</button>
+        <button class="rq-btn rq-reject" data-act="rejectSub" data-req="${id}"><i class="fas fa-xmark"></i> رفض</button>
+      </div>`;
+  }
+  if (it.kind === "verification") {
+    const days = it.type === "free" ? "" : (it.durationDays || 30);
+    return `
+      <div class="rq-actions">
+        <button class="rq-btn rq-approve" data-act="approveVerification" data-req="${id}" data-uid="${uid}" data-days="${days}"><i class="fas fa-check"></i> توثيق</button>
+        <button class="rq-btn rq-reject" data-act="rejectVerificationPrompt" data-req="${id}" data-uid="${uid}"><i class="fas fa-xmark"></i> رفض</button>
+      </div>`;
+  }
+  // device
+  return `
+    <div class="rq-actions">
+      <button class="rq-btn rq-approve" data-act="approveDevice" data-uid="${uid}" data-dev="${id}"><i class="fas fa-check"></i> سماح</button>
+      <button class="rq-btn rq-reject" data-act="rejectDevicePrompt" data-uid="${uid}" data-dev="${id}"><i class="fas fa-ban"></i> حظر</button>
+    </div>`;
+}
+
+function reqCardHTML(it) {
+  const notes = it.notes ? `<div class="req-notes">${escapeHtml(it.notes)}</div>` : "";
+  const reason = (it.status === "rejected" && it.rejectReason)
+    ? `<div class="req-notes">سبب الرفض: ${escapeHtml(it.rejectReason)}</div>` : "";
+
+  return `
+    <article class="unified-req-card rq-card status-${it.status}" data-req-id="${escapeHtml(it.id)}" data-req-uid="${escapeHtml(it.uid)}">
+      <header class="rq-card-head">
+        <div class="rq-card-title">${reqChipHTML(it)}<strong>${escapeHtml(it.title)}</strong></div>
+        <span class="rq-status rq-status-${it.status}">${REQ_STATUS_LABELS[it.status] || escapeHtml(it.status)}</span>
+      </header>
+      <div class="rq-card-meta">
+        <span><i class="fas fa-user"></i>${escapeHtml(it.userName)}</span>
+        <span><i class="fas fa-user-tag"></i>${REQ_ROLE_LABELS[it.role] || "Student"}</span>
+        ${it.verified ? `<span class="rq-verified"><i class="fas fa-circle-check"></i>موثّق</span>` : ""}
+        <span><i class="far fa-clock"></i>${reqFormatDate(it.date)}</span>
+      </div>
+      ${it.details ? `<div class="rq-details">${it.details}</div>` : ""}
+      ${notes}
+      ${reason}
+      ${reqActionsHTML(it)}
+    </article>`;
+}
+
+function renderRequests() {
+  ensureRequestStyles();
+  const box = document.getElementById("requestsContainer");
+  if (!box) return;
+
+  const all = buildUnifiedRequests();
+  const shown = all.filter(reqPassesFilters);
+
+  const list = shown.length
+    ? `<div class="rq-list">${shown.map(reqCardHTML).join("")}</div>`
+    : `<div class="rq-empty"><i class="fas fa-inbox"></i><p>لا توجد طلبات تطابق الفلتر الحالي</p></div>`;
+
+  box.innerHTML = reqToolbarHTML(all) + list;
+}
+
+function setReqTypeFilter(t) {
+  reqTypeFilter = t;
+  renderRequests();
+}
+
+function setReqStatusFilter(s) {
+  reqStatusFilter = s;
+  renderRequests();
+}
+
+// ---------- أدوات مساعدة للإجراءات ----------
+const reqBusy = new Set();
+
+async function guarded(key, fn) {
+  if (reqBusy.has(key)) return;
+  reqBusy.add(key);
+  try {
+    await fn();
   } catch (e) {
     console.error(e);
-    const body = $('udBody');
-    if (body) body.innerHTML = '<div class="empty">تعذر تحميل الأجهزة</div>';
+    showToast("تعذّر تنفيذ الإجراء: " + (e.message || e));
+  } finally {
+    reqBusy.delete(key);
   }
 }
 
-const DEVICE_LABELS = { pending: 'بانتظار الموافقة', approved: 'مقبول', rejected: 'مرفوض', blocked: 'محظور' };
+function patchLocal(list, id, patch) {
+  const row = list.find(x => x.id === id);
+  if (row) Object.assign(row, patch);
+}
 
-function renderUserDevices(uid, list) {
-  const body = $('udBody');
-  if (!body) return;
-  if (!list.length) {
-    body.innerHTML = '<div class="empty">لا توجد أجهزة مسجلة لهذا الطالب</div>';
+function patchDevice(uid, devId, patch) {
+  const d = reqDevices().find(x => x.id === devId && x.uid === uid);
+  if (d) Object.assign(d, patch);
+}
+
+function patchUser(uid, patch) {
+  const u = reqUserOf(uid);
+  if (u) Object.assign(u, patch);
+}
+
+async function notifyUser(uid, type, title, message) {
+  if (!uid) return;
+  try {
+    await addDoc(collection(db, "notifications", uid, "items"), {
+      type, title, message, read: false, createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    console.warn("تعذّر إرسال الإشعار:", e);
+  }
+}
+
+function afterReqChange() {
+  renderRequests();
+  if (typeof updateAllBadges === "function") updateAllBadges();
+  if (typeof renderUsers === "function") renderUsers();
+}
+
+// ---------- الاشتراكات ----------
+async function approveSub(reqId, uid, subId) {
+  return guarded("sub:" + reqId, async () => {
+    if (!confirm("تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟")) return;
+    await activateSubscription(uid, subId);
+    await updateDoc(doc(db, "subscription_requests", reqId), {
+      status: "approved", reviewedAt: serverTimestamp()
+    });
+    patchLocal(reqSubs(), reqId, { status: "approved" });
+    await notifyUser(uid, "subscription_approved", "تم تفعيل اشتراكك", "تم تفعيل الاشتراك لمدة 30 يوم");
+    showToast("تم تفعيل الاشتراك");
+    afterReqChange();
+  });
+}
+
+async function rejectSub(reqId) {
+  return guarded("sub:" + reqId, async () => {
+    const r = reqSubs().find(x => x.id === reqId);
+    if (!r) return;
+    if (!confirm("رفض طلب الاشتراك؟")) return;
+    await updateDoc(doc(db, "subscription_requests", reqId), {
+      status: "rejected", reviewedAt: serverTimestamp()
+    });
+    patchLocal(reqSubs(), reqId, { status: "rejected" });
+    await notifyUser(r.uid, "subscription_rejected", "تعذّر تفعيل الاشتراك", "لم تتم الموافقة على طلب الاشتراك.");
+    showToast("تم رفض الطلب");
+    afterReqChange();
+  });
+}
+
+// ---------- التوثيق ----------
+// durationDays: رقم للحسابات المدفوعة، و null للتوثيق المجاني (بلا تاريخ انتهاء)
+async function approveVerification(reqId, uid, durationDays) {
+  return guarded("ver:" + reqId, async () => {
+    if (!confirm("تأكيد توثيق هذا الحساب؟")) return;
+    const verifiedUntil = durationDays ? new Date(Date.now() + durationDays * 86400000) : null;
+
+    await updateDoc(doc(db, "verification_requests", reqId), {
+      status: "approved", reviewedAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, "users", uid), {
+      isVerified: true, verifiedAt: serverTimestamp(), verifiedUntil
+    });
+    patchLocal(reqVerifs(), reqId, { status: "approved" });
+    patchUser(uid, { isVerified: true });
+
+    await notifyUser(
+      uid, "verification_approved", "تم توثيق حسابك",
+      durationDays ? `تم توثيق حسابك لمدة ${durationDays} يوم` : "تم توثيق حسابك"
+    );
+    showToast("تم توثيق الحساب");
+    afterReqChange();
+  });
+}
+
+async function rejectVerificationPrompt(reqId, uid) {
+  return guarded("ver:" + reqId, async () => {
+    const input = prompt("سبب رفض التوثيق:", "لم يتم التحقق من الهوية");
+    if (input === null) return;
+    const reason = input.trim() || "لم يتم التحقق من الهوية";
+
+    await updateDoc(doc(db, "verification_requests", reqId), {
+      status: "rejected", rejectReason: reason.slice(0, 300), reviewedAt: serverTimestamp()
+    });
+    patchLocal(reqVerifs(), reqId, { status: "rejected", rejectReason: reason });
+
+    await notifyUser(uid, "verification_rejected", "لم يتم توثيق حسابك", `سبب الرفض: ${reason}`);
+    showToast("تم رفض طلب التوثيق");
+    afterReqChange();
+  });
+}
+
+// ---------- الأجهزة ----------
+async function approveDevice(uid, devId) {
+  return guarded("dev:" + devId, async () => {
+    await updateDoc(doc(db, "devices", uid, "list", devId), { status: "approved" });
+    patchDevice(uid, devId, { status: "approved" });
+    await notifyUser(uid, "device_approved", "تم اعتماد جهازك", "تم اعتماد الجهاز الجديد للدخول إلى حسابك.");
+    showToast("تم اعتماد الجهاز");
+    afterReqChange();
+  });
+}
+
+async function rejectDevicePrompt(uid, devId) {
+  return guarded("dev:" + devId, async () => {
+    if (!confirm("حظر هذا الجهاز؟")) return;
+    await updateDoc(doc(db, "devices", uid, "list", devId), { status: "blocked" });
+    patchDevice(uid, devId, { status: "blocked" });
+    await notifyUser(uid, "device_blocked", "تم حظر جهاز", "تم حظر أحد الأجهزة المرتبطة بحسابك.");
+    showToast("تم حظر الجهاز");
+    afterReqChange();
+  });
+}
+
+// ---------- ربط الأحداث (مرة واحدة) ----------
+const reqActions = {
+  approveSub: d => approveSub(d.req, d.uid, d.sub),
+  rejectSub: d => rejectSub(d.req),
+  approveVerification: d => approveVerification(d.req, d.uid, d.days ? Number(d.days) : null),
+  rejectVerificationPrompt: d => rejectVerificationPrompt(d.req, d.uid),
+  approveDevice: d => approveDevice(d.uid, d.dev),
+  rejectDevicePrompt: d => rejectDevicePrompt(d.uid, d.dev)
+};
+
+function bindRequestsEvents() {
+  const box = document.getElementById("requestsContainer");
+  if (!box || box.dataset.bound === "1") return;
+  box.dataset.bound = "1";
+  box.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act],[data-type-filter],[data-status-filter]");
+    if (!el) return;
+    const d = el.dataset;
+    if (d.typeFilter !== undefined) return setReqTypeFilter(d.typeFilter);
+    if (d.statusFilter !== undefined) return setReqStatusFilter(d.statusFilter);
+    const fn = reqActions[d.act];
+    if (fn) fn(d);
+  });
+}
+
+bindRequestsEvents();
+
+// الدوال المستخدمة من الأجزاء الأخرى
+Object.assign(window, {
+  renderRequests,
+  setReqTypeFilter,
+  setReqStatusFilter,
+  approveSub,
+  rejectSub,
+  approveVerification,
+  rejectVerificationPrompt,
+  approveDevice,
+  rejectDevicePrompt
+});
+  /* =========================================================
+   الجزء 6 من 8: تبويب المرصد (تحليلات الدخول والمذاكرة)
+   ========================================================= */
+
+// ---------- ثوابت ----------
+const MR_TZ = "Africa/Cairo";
+const MR_DAY = 86400000;
+const MR_HOUR = 3600000;
+const MR_MAX_COMPARE = 5;
+const MR_MAX_RANGE_DAYS = 366;
+
+const MR_PERIODS = [
+  { key: "hour",   label: "آخر ساعة",  icon: "fa-bolt" },
+  { key: "today",  label: "اليوم",      icon: "fa-sun" },
+  { key: "week",   label: "آخر أسبوع",  icon: "fa-calendar-week" },
+  { key: "month",  label: "آخر شهر",    icon: "fa-calendar-days" },
+  { key: "pick",   label: "شهر محدد",   icon: "fa-calendar" },
+  { key: "custom", label: "مدة مخصصة",  icon: "fa-sliders" }
+];
+
+const MR_ROLE = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
+const MR_HOUR_LABELS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+
+const MR_FUTURE = [
+  { icon: "fa-rotate-left",      t: "العودة بعد أسبوع وشهر",  d: "نسبة الطلاب الذين عادوا بعد أسبوع أو شهر من أول دخول." },
+  { icon: "fa-user-clock",       t: "الطلاب غير النشطين",     d: "من لم يدخل منذ 7 أيام، مع زر لإرسال إشعار شخصي." },
+  { icon: "fa-code-compare",     t: "مقارنة الفترات",          d: "هذا الأسبوع مقابل السابق مع نسبة التغيّر." },
+  { icon: "fa-route",            t: "مصادر الدخول",            d: "من البحث، أو من رابط مشارك، أو من دعوة." },
+  { icon: "fa-arrow-trend-down", t: "الملفات الأقل فتحاً",     d: "محتوى يحتاج مراجعة أو تحسيناً." },
+  { icon: "fa-tower-broadcast",  t: "المتصلون الآن",           d: "عدد الطلاب المتصلين لحظياً أثناء الدراسة." }
+];
+
+// ---------- الحالة ----------
+const mrState = {
+  inited: false,
+  period: "today",
+  month: "",            // YYYY-MM
+  from: "",             // YYYY-MM-DD
+  to: "",               // YYYY-MM-DD
+  scopeMode: "all",     // all | selected
+  selected: [],         // uids
+  search: "",
+  loading: false,
+  error: "",
+  data: null,
+  reqId: 0
+};
+
+// ---------- أدوات الوقت (توقيت القاهرة) ----------
+function mrCairoOffset(date) {
+  const p = {};
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: MR_TZ, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  }).formatToParts(date).forEach(x => { p[x.type] = x.value; });
+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return asUtc - (date.getTime() - date.getMilliseconds());
+}
+
+function mrCairoYMD(date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: MR_TZ, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const g = t => +parts.find(x => x.type === t).value;
+  return { y: g("year"), m0: g("month") - 1, d: g("day") };
+}
+
+// بداية يوم بتوقيت القاهرة للتاريخ المعطى (الشهر m0 من 0)
+function mrCairoMidnight(y, m0, d, refDate) {
+  return Date.UTC(y, m0, d) - mrCairoOffset(refDate);
+}
+
+function mrYMD(t) {
+  return `${t.y}-${String(t.m0 + 1).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
+}
+
+function mrParseDay(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
+  if (!m) return null;
+  return mrCairoMidnight(+m[1], +m[2] - 1, +m[3], new Date());
+}
+
+function mrTodayCairo() {
+  return mrCairoYMD(new Date());
+}
+
+function mrInitDefaults() {
+  if (mrState.inited) return;
+  mrState.inited = true;
+  const now = new Date();
+  const t = mrCairoYMD(now);
+  mrState.month = `${t.y}-${String(t.m0 + 1).padStart(2, "0")}`;
+  mrState.to = mrYMD(t);
+  mrState.from = mrYMD(mrCairoYMD(new Date(Date.now() - 6 * MR_DAY)));
+}
+
+function mrRange() {
+  const now = Date.now();
+  const nowD = new Date(now);
+  const today = mrCairoYMD(nowD);
+  let from, to;
+
+  switch (mrState.period) {
+    case "hour":
+      from = now - MR_HOUR; to = now; break;
+    case "today":
+      from = mrCairoMidnight(today.y, today.m0, today.d, nowD); to = now; break;
+    case "week":
+      from = now - 7 * MR_DAY; to = now; break;
+    case "month":
+      from = now - 30 * MR_DAY; to = now; break;
+    case "pick": {
+      const m = /^(\d{4})-(\d{2})$/.exec(mrState.month || "");
+      if (!m) return { error: "اختر الشهر المطلوب" };
+      from = mrCairoMidnight(+m[1], +m[2] - 1, 1, nowD);
+      if (from > now) return { error: "هذا الشهر لم يبدأ بعد" };
+      to = Math.min(mrCairoMidnight(+m[1], +m[2], 1, nowD), now);
+      break;
+    }
+    case "custom": {
+      const a = mrParseDay(mrState.from);
+      const b = mrParseDay(mrState.to);
+      if (a === null || b === null) return { error: "اختر تاريخ البداية والنهاية" };
+      if (b < a) return { error: "تاريخ النهاية قبل تاريخ البداية" };
+      from = a;
+      to = Math.min(b + MR_DAY, now);
+      if (from > now) return { error: "التاريخ المختار لم يبدأ بعد" };
+      break;
+    }
+    default:
+      return { error: "فترة غير معروفة" };
+  }
+
+  if (to - from > MR_MAX_RANGE_DAYS * MR_DAY) return { error: "أقصى مدة للعرض 12 شهراً" };
+  return { from, to };
+}
+
+// ---------- تنسيق ----------
+function mrNum(v) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+  return new Intl.NumberFormat("ar-EG").format(Number(v));
+}
+
+function mrMin(m) {
+  if (m === null || m === undefined || Number.isNaN(Number(m))) return "—";
+  const total = Math.round(Number(m));
+  const h = Math.floor(total / 60);
+  const mm = total % 60;
+  return h ? `${mrNum(h)} س ${mrNum(mm)} د` : `${mrNum(mm)} د`;
+}
+
+function mrFmtDate(ms) {
+  if (!ms) return "—";
+  return new Intl.DateTimeFormat("ar-EG", {
+    timeZone: MR_TZ, dateStyle: "medium", timeStyle: "short"
+  }).format(new Date(ms));
+}
+
+function mrTime(ms) {
+  return mrFmtDate(typeof ms === "number" ? ms : (ms && ms.seconds ? ms.seconds * 1000 : 0));
+}
+
+function mrEmpty(icon, title, text) {
+  return `
+    <div class="mr-empty">
+      <i class="fas ${icon}"></i>
+      <strong>${escapeHtml(title)}</strong>
+      <span>${escapeHtml(text)}</span>
+    </div>`;
+}
+
+function mrUsers() {
+  return (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
+}
+
+function mrUid(u) {
+  return u.uid || u.id;
+}
+
+function mrSourceReady() {
+  return !!(window.MarsadSource && typeof window.MarsadSource.summary === "function");
+}
+
+// ---------- الأنماط ----------
+function ensureMarsadStyles() {
+  if (document.getElementById("mr-styles")) return;
+  const s = document.createElement("style");
+  s.id = "mr-styles";
+  s.textContent = `
+    .mr-wrap{display:flex;flex-direction:column;gap:16px;font-family:var(--font-ar,'Cairo'),sans-serif;color:var(--text,#1f2937)}
+    .mr-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,#152741 0%,#2a3f5f 100%);color:#fff;box-shadow:0 10px 30px rgba(21,39,65,.25)}
+    .mr-hero::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(168,116,26,.45),transparent 70%)}
+    .mr-hero-ic{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#a8741a,#d69a3d);display:grid;place-items:center;font-size:22px;flex-shrink:0;position:relative;z-index:1}
+    .mr-hero-txt{position:relative;z-index:1;min-width:0}
+    .mr-hero h2{margin:0 0 4px;font-size:22px;font-weight:800}
+    .mr-hero p{margin:0;font-size:13px;opacity:.85;line-height:1.7}
+    .mr-hero-badge{margin-inline-start:auto;position:relative;z-index:1;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+    .mr-panel{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:18px;padding:16px;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));min-width:0}
+    .mr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .mr-panel-head h3{margin:0;font-size:15px;color:var(--navy,#152741);display:flex;align-items:center;gap:8px}
+    .mr-panel-head h3 i{color:var(--accent,#a8741a)}
+    .mr-sub{font-size:12px;color:var(--text-muted,#6b7280)}
+    .mr-label{font-size:13px;font-weight:700;color:var(--navy,#152741);display:flex;align-items:center;gap:8px}
+    .mr-label i{color:var(--accent,#a8741a)}
+    .mr-toolbar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .mr-range{font-size:12.5px;color:var(--text-muted,#6b7280)}
+    .mr-err{color:var(--red,#b91c1c);font-weight:600}
+    .mr-periods{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    .mr-periods::-webkit-scrollbar{display:none}
+    .mr-period{flex:0 0 auto;border:1px solid var(--line,#e5e7eb);background:var(--bg,#f4f6f8);color:var(--text,#1f2937);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;font-family:var(--font-ar,'Cairo'),sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .mr-period i{color:var(--accent,#a8741a)}
+    .mr-period.active{background:linear-gradient(135deg,#152741,#2a3f5f);color:#fff;border-color:#152741}
+    .mr-period.active i{color:#f3c677}
+    .mr-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .mr-inline label{font-size:12.5px;color:var(--text-muted,#6b7280)}
+    .mr-inline input{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:13px;background:#fff;color:var(--text,#1f2937)}
+    .mr-apply{border:none;border-radius:10px;padding:9px 14px;background:var(--accent,#a8741a);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;gap:6px;align-items:center}
+    .mr-scope-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .mr-seg{display:inline-flex;background:var(--bg,#f4f6f8);border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:3px;gap:3px}
+    .mr-seg button{border:none;background:transparent;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;color:var(--text-muted,#6b7280);cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;gap:6px;align-items:center}
+    .mr-seg button.active{background:#fff;color:var(--navy,#152741);box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08))}
+    .mr-seg button.active i{color:var(--accent,#a8741a)}
+    .mr-scope-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .mr-search{position:relative;flex:1;min-width:180px;max-width:360px}
+    .mr-search i{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:13px}
+    .mr-search input{width:100%;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:9px 12px;padding-inline-start:36px;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:13px;background:#fff;box-sizing:border-box}
+    .mr-scope-count{font-size:12.5px;color:var(--text-muted,#6b7280);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .mr-scope-count strong{color:var(--navy,#152741);font-size:15px}
+    .mr-link{border:none;background:none;color:var(--accent,#a8741a);font-weight:700;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:12.5px;padding:0}
+    .mr-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:260px;overflow:auto;padding:2px}
+    .mr-chip{display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);background:var(--bg,#f4f6f8);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:start;font-family:var(--font-ar,'Cairo'),sans-serif;color:var(--text,#1f2937);min-width:0}
+    .mr-chip.on{border-color:var(--accent,#a8741a);background:#fbf5ea;box-shadow:0 0 0 2px rgba(168,116,26,.15)}
+    .mr-chip-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+    .mr-chip-txt strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mr-chip-txt small{font-size:11px;color:var(--text-muted,#6b7280)}
+    .mr-chip .fa-circle-check{color:var(--accent,#a8741a)}
+    .mr-av{width:32px;height:32px;border-radius:50%;background:var(--navy,#152741);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+    .mr-hint{font-size:12.5px;color:var(--text-muted,#6b7280);display:flex;gap:8px;align-items:flex-start;line-height:1.7;margin:0}
+    .mr-hint i{color:var(--accent,#a8741a);margin-top:3px}
+    .mr-status{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.8;display:flex;gap:10px;align-items:flex-start}
+    .mr-status i{margin-top:4px}
+    .mr-status.info{background:#fff7e6;border:1px solid #f1dcae;color:#7a5410}
+    .mr-status.error{background:#fde8e8;border:1px solid #f5c2c2;color:#8a1c1c}
+    .mr-status.ok{background:#eef4fb;border:1px solid #d3e2f3;color:#274a6e}
+    .mr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+    .mr-kpi{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:14px;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));position:relative;overflow:hidden;min-width:0}
+    .mr-kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--tone,#152741)}
+    .mr-kpi.tone-navy{--tone:#152741}
+    .mr-kpi.tone-gold{--tone:#a8741a}
+    .mr-kpi.tone-green{--tone:#1f6b45}
+    .mr-kpi.tone-blue{--tone:#2563eb}
+    .mr-kpi.tone-purple{--tone:#7c3aed}
+    .mr-kpi-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .mr-kpi-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tone,#152741) 12%,transparent);color:var(--tone,#152741)}
+    .mr-kpi-val{font-size:24px;font-weight:800;color:var(--navy,#152741);margin-top:10px;line-height:1.2}
+    .mr-kpi-lbl{font-size:12px;color:var(--text-muted,#6b7280);margin-top:4px}
+    .mr-delta{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap}
+    .mr-delta.up{background:#e3f4ea;color:var(--green,#1f6b45)}
+    .mr-delta.down{background:#fde8e8;color:var(--red,#b91c1c)}
+    .mr-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:900px){.mr-grid-2{grid-template-columns:1fr 1fr}}
+    .mr-svg{width:100%;height:auto;display:block}
+    .mr-svg text{font-size:11px;fill:#6b7280;font-family:'Cairo',sans-serif}
+    .mr-svg .mr-grid{stroke:#e5e7eb;stroke-dasharray:4 4}
+    .mr-svg .mr-bar-rect{fill:#152741;transition:fill .2s}
+    .mr-svg .mr-bar-rect:hover{fill:#a8741a}
+    .mr-svg .mr-line{fill:none;stroke:#152741;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .mr-svg .mr-dot{fill:#a8741a;stroke:#fff;stroke-width:2}
+    .mr-table-wrap{overflow-x:auto;border:1px solid var(--line,#e5e7eb);border-radius:12px}
+    .mr-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+    .mr-table th{background:var(--bg,#f4f6f8);color:var(--navy,#152741);font-weight:700;text-align:start;padding:10px 12px;font-size:12.5px;white-space:nowrap}
+    .mr-table td{padding:10px 12px;border-top:1px solid #f0f2f5;vertical-align:middle}
+    .mr-table tr:hover td{background:#fbfbfd}
+    .mr-path{font-size:12px;color:var(--text-muted,#6b7280);direction:ltr;text-align:start;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mr-mini{height:6px;background:#f0f2f5;border-radius:999px;overflow:hidden;min-width:90px;margin-bottom:4px}
+    .mr-mini span{display:block;height:100%;background:linear-gradient(90deg,#152741,#a8741a);border-radius:999px}
+    .mr-empty{border:1.5px dashed var(--line,#e5e7eb);border-radius:14px;padding:26px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-muted,#6b7280)}
+    .mr-empty i{font-size:26px;color:#cbd5e1}
+    .mr-empty strong{color:var(--navy,#152741);font-size:14px}
+    .mr-empty span{font-size:12.5px;line-height:1.7;max-width:360px}
+    .mr-future{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+    .mr-future-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;background:var(--bg,#f4f6f8)}
+    .mr-future-item>span{width:36px;height:36px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--accent,#a8741a);flex-shrink:0;border:1px solid var(--line,#e5e7eb)}
+    .mr-future-item .mr-future-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+    .mr-future-item strong{font-size:13px;color:var(--navy,#152741)}
+    .mr-future-item small{font-size:12px;color:var(--text-muted,#6b7280);line-height:1.6}
+    .mr-future-item em{font-style:normal;font-size:11px;font-weight:700;color:#8a5a0b;background:#fff4df;border-radius:999px;padding:2px 8px;align-self:flex-start;white-space:nowrap}
+    @media (max-width:520px){
+      .mr-hero{padding:14px}
+      .mr-hero h2{font-size:19px}
+      .mr-hero-badge{display:none}
+      .mr-kpi-val{font-size:20px}
+    }
+    @media (prefers-reduced-motion:reduce){.mr-svg .mr-bar-rect{transition:none}}
+  `;
+  document.head.appendChild(s);
+}
+
+// ---------- الرسوم البيانية (SVG بلا مكتبات) ----------
+function mrBarSvg(values, labels) {
+  const W = 480, H = 200, P = 26;
+  const n = values.length;
+  const max = Math.max(1, ...values);
+  const slot = (W - P * 2) / n;
+
+  const bars = values.map((v, i) => {
+    const h = Math.max(0, Math.round((v / max) * (H - P * 2)));
+    const x = P + i * slot + slot * 0.18;
+    return `<rect x="${x.toFixed(1)}" y="${H - P - h}" width="${(slot * 0.64).toFixed(1)}" height="${h}" rx="4" class="mr-bar-rect"><title>${labels[i]}: ${mrNum(v)}</title></rect>`;
+  }).join("");
+
+  const ticks = labels.map((l, i) => i % 3 === 0
+    ? `<text x="${(P + i * slot + slot / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(l)}</text>`
+    : "").join("");
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط ساعات الدخول">
+      <line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" class="mr-grid"/>
+      ${bars}${ticks}
+    </svg>`;
+}
+
+function mrLineSvg(points) {
+  const W = 600, H = 200, P = 28;
+  const n = points.length;
+  const vals = points.map(p => Number(p.value) || 0);
+  const max = Math.max(1, ...vals);
+  const x = i => (n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1));
+  const y = v => H - P - (v / max) * (H - P * 2);
+
+  const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join(" ");
+  const area = `${line} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z`;
+
+  const grid = [0, 0.5, 1].map(f => {
+    const gy = (H - P - f * (H - P * 2)).toFixed(1);
+    return `<line x1="${P}" x2="${W - P}" y1="${gy}" y2="${gy}" class="mr-grid"/>`;
+  }).join("");
+
+  const dots = points.map((p, i) =>
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3.5" class="mr-dot"><title>${escapeHtml(String(p.label))}: ${mrNum(vals[i])}</title></circle>`
+  ).join("");
+
+  const step = Math.max(1, Math.ceil(n / 6));
+  const labels = points.map((p, i) => i % step === 0
+    ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(p.label))}</text>`
+    : "").join("");
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط الدخول عبر الزمن">
+      <defs>
+        <linearGradient id="mrAreaG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a8741a" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#a8741a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      <path d="${area}" fill="url(#mrAreaG)"/>
+      <path d="${line}" class="mr-line"/>
+      ${dots}${labels}
+    </svg>`;
+}
+
+// ---------- الواجهة: الهيكل ----------
+function mrShellHTML() {
+  return `
+    <div class="mr-wrap" dir="rtl">
+      <section class="mr-hero">
+        <div class="mr-hero-ic"><i class="fas fa-satellite-dish"></i></div>
+        <div class="mr-hero-txt">
+          <h2>المرصد</h2>
+          <p>متابعة دخول الطلاب ومذاكرتهم على المنصة: لحظياً ويومياً وشهرياً، لكل الحسابات أو لحسابات محددة للمقارنة.</p>
+        </div>
+        <span class="mr-hero-badge">تحليلات</span>
+      </section>
+
+      <section class="mr-panel" id="mrToolbar"></section>
+      <section class="mr-panel" id="mrScope"></section>
+      <div id="mrResults"></div>
+
+      <section class="mr-panel">
+        <header class="mr-panel-head">
+          <h3><i class="fas fa-wand-magic-sparkles"></i> مميزات قادمة للمرصد</h3>
+          <span class="mr-sub">تُفعَّل تدريجياً بعد تجهيز جمع البيانات</span>
+        </header>
+        <div class="mr-future">
+          ${MR_FUTURE.map(f => `
+            <article class="mr-future-item">
+              <span><i class="fas ${f.icon}"></i></span>
+              <div class="mr-future-txt">
+                <strong>${escapeHtml(f.t)}</strong>
+                <small>${escapeHtml(f.d)}</small>
+              </div>
+              <em>قريباً</em>
+            </article>`).join("")}
+        </div>
+      </section>
+    </div>`;
+}
+
+// ---------- الواجهة: شريط الفترة ----------
+function mrRangeText() {
+  const r = mrRange();
+  if (r.error) return "—";
+  return `${mrFmtDate(r.from)}  ←  ${mrFmtDate(r.to)}`;
+}
+
+function mrPaintToolbar() {
+  const el = document.getElementById("mrToolbar");
+  if (!el) return;
+  const today = mrYMD(mrTodayCairo());
+  const todayMonth = today.slice(0, 7);
+
+  const btns = MR_PERIODS.map(p => `
+    <button type="button" class="mr-period ${mrState.period === p.key ? "active" : ""}" data-mr-period="${p.key}">
+      <i class="fas ${p.icon}"></i>${escapeHtml(p.label)}
+    </button>`).join("");
+
+  let extra = "";
+  if (mrState.period === "pick") {
+    extra = `
+      <div class="mr-inline">
+        <label for="mrMonth">اختر الشهر</label>
+        <input type="month" id="mrMonth" value="${escapeHtml(mrState.month)}" max="${todayMonth}">
+      </div>`;
+  } else if (mrState.period === "custom") {
+    extra = `
+      <div class="mr-inline">
+        <label for="mrFrom">من</label>
+        <input type="date" id="mrFrom" value="${escapeHtml(mrState.from)}" max="${today}">
+        <label for="mrTo">إلى</label>
+        <input type="date" id="mrTo" value="${escapeHtml(mrState.to)}" max="${today}">
+        <button type="button" class="mr-apply" data-mr-apply><i class="fas fa-magnifying-glass-chart"></i> عرض</button>
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="mr-toolbar-head">
+      <span class="mr-label"><i class="fas fa-clock"></i> الفترة الزمنية</span>
+      <span class="mr-range">${mrRangeText()}</span>
+    </div>
+    <div class="mr-periods">${btns}</div>
+    ${extra}`;
+}
+
+// ---------- الواجهة: نطاق الحسابات ----------
+function mrUsersFiltered() {
+  const q = mrState.search.trim().toLowerCase();
+  return mrUsers()
+    .filter(u => {
+      if (!q) return true;
+      return (u.name || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q);
+    })
+    .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+}
+
+function mrPaintScope() {
+  const el = document.getElementById("mrScope");
+  if (!el) return;
+  const selectedMode = mrState.scopeMode === "selected";
+
+  el.innerHTML = `
+    <div class="mr-scope-head">
+      <span class="mr-label"><i class="fas fa-users"></i> نطاق التحليل</span>
+      <div class="mr-seg">
+        <button type="button" class="${!selectedMode ? "active" : ""}" data-mr-scope-mode="all"><i class="fas fa-earth-asia"></i> كل الحسابات</button>
+        <button type="button" class="${selectedMode ? "active" : ""}" data-mr-scope-mode="selected"><i class="fas fa-user-check"></i> حسابات محددة</button>
+      </div>
+    </div>
+    ${selectedMode ? `
+      <div class="mr-scope-tools">
+        <div class="mr-search">
+          <i class="fas fa-magnifying-glass"></i>
+          <input id="mrSearch" type="search" placeholder="ابحث باسم الطالب أو معرّف الحساب" value="${escapeHtml(mrState.search)}">
+        </div>
+        <div class="mr-scope-count">
+          <strong>${mrState.selected.length}</strong> من ${MR_MAX_COMPARE} للمقارنة
+          ${mrState.selected.length ? `<button type="button" class="mr-link" data-mr-clear-sel>إلغاء التحديد</button>` : ""}
+        </div>
+      </div>
+      <div id="mrScopeList" class="mr-chips"></div>`
+      : `<p class="mr-hint"><i class="fas fa-circle-info"></i> التحليل يشمل جميع الحسابات. اختر "حسابات محددة" لعرض عدة طلاب جنباً إلى جنب للمقارنة.</p>`}`;
+
+  if (selectedMode) mrPaintScopeList();
+}
+
+function mrPaintScopeList() {
+  const list = document.getElementById("mrScopeList");
+  if (!list) return;
+  const users = mrUsersFiltered();
+
+  if (!users.length) {
+    list.innerHTML = `<p class="mr-hint"><i class="fas fa-circle-info"></i> لا توجد حسابات مطابقة للبحث</p>`;
     return;
   }
-  body.innerHTML = list.map((d) => {
-    const st = d.blocked ? 'blocked' : (d.status || 'pending');
-    return `<div class="dev-row">
-      <div style="min-width:0">
-        <div style="font-weight:700;word-break:break-word">${esc(d.deviceName || d.model || 'جهاز')}</div>
-        <div class="muted">${esc(DEVICE_LABELS[st] || st)} · آخر ظهور: ${esc(fmtDate(d.lastSeen))}</div>
+
+  list.innerHTML = users.slice(0, 200).map(u => {
+    const uid = mrUid(u);
+    const on = mrState.selected.includes(uid);
+    const name = (u.name || "مستخدم").trim();
+    return `
+      <button type="button" class="mr-chip ${on ? "on" : ""}" data-mr-uid="${escapeHtml(uid)}" aria-pressed="${on}">
+        <span class="mr-av">${escapeHtml(name.charAt(0) || "?")}</span>
+        <span class="mr-chip-txt">
+          <strong>${escapeHtml(name)}</strong>
+          <small>${escapeHtml(MR_ROLE[u.role] || "Student")}</small>
+        </span>
+        ${on ? `<i class="fas fa-circle-check"></i>` : ""}
+      </button>`;
+  }).join("");
+}
+
+// ---------- الواجهة: النتائج ----------
+function mrStatusHTML(ready) {
+  if (mrState.error) {
+    return `<div class="mr-status error"><i class="fas fa-circle-exclamation"></i><span>${escapeHtml(mrState.error)}</span></div>`;
+  }
+  if (!ready) {
+    return `<div class="mr-status info"><i class="fas fa-plug-circle-exclamation"></i><span>مصدر بيانات المرصد لم يُفعَّل بعد. لا تُعرض أي أرقام تجريبية، والخانات تنتظر البيانات الحقيقية فور تفعيل تسجيل الجلسات.</span></div>`;
+  }
+  if (mrState.loading) {
+    return `<div class="mr-status ok"><i class="fas fa-spinner fa-spin"></i><span>جارٍ تحميل البيانات…</span></div>`;
+  }
+  if (!mrState.data) {
+    return `<div class="mr-status ok"><i class="fas fa-circle-info"></i><span>لا توجد جلسات مسجلة في هذه الفترة لهذا النطاق.</span></div>`;
+  }
+  return "";
+}
+
+function mrDeltaHTML(v) {
+  if (typeof v !== "number" || Number.isNaN(v)) return "";
+  const up = v >= 0;
+  return `<span class="mr-delta ${up ? "up" : "down"}" title="مقارنة بالفترة السابقة"><i class="fas fa-arrow-${up ? "up" : "down"}"></i> ${mrNum(Math.abs(v))}%</span>`;
+}
+
+function mrKpisHTML(d) {
+  const k = d?.kpis || {};
+  const items = [
+    { icon: "fa-right-to-bracket", tone: "navy",   label: "عدد مرات الدخول",   value: mrNum(k.entries),                 delta: k.entriesDelta },
+    { icon: "fa-user-graduate",    tone: "gold",   label: "طلاب نشطون",        value: mrNum(k.activeStudents) },
+    { icon: "fa-hourglass-half",   tone: "green",  label: "ساعات المذاكرة",    value: mrMin(k.studyMinutes) },
+    { icon: "fa-stopwatch",        tone: "blue",   label: "متوسط مدة الجلسة",  value: mrMin(k.avgSessionMinutes) },
+    { icon: "fa-file-lines",       tone: "purple", label: "ملفات مفتوحة",      value: mrNum(k.filesOpened) }
+  ];
+  return items.map(it => `
+    <article class="mr-kpi tone-${it.tone}">
+      <div class="mr-kpi-top">
+        <span class="mr-kpi-ic"><i class="fas ${it.icon}"></i></span>
+        ${mrDeltaHTML(it.delta)}
       </div>
-      <div class="req-actions">
-        ${st !== 'approved' ? `<button class="btn btn-sm btn-primary" data-dev="ok" data-id="${esc(d.id)}">قبول</button>` : ''}
-        ${st !== 'rejected' && st !== 'blocked' ? `<button class="btn btn-sm btn-danger" data-dev="no" data-id="${esc(d.id)}">حظر</button>` : ''}
-        <button class="btn btn-sm btn-ghost" data-dev="del" data-id="${esc(d.id)}"><i class="fa-solid fa-trash"></i></button>
+      <div class="mr-kpi-val">${it.value}</div>
+      <div class="mr-kpi-lbl">${escapeHtml(it.label)}</div>
+    </article>`).join("");
+}
+
+function mrFilesHTML(d) {
+  const rows = d?.topFiles || [];
+  if (!rows.length) {
+    return mrEmpty("fa-folder-open", "لا توجد ملفات مفتوحة بعد", "ستظهر هنا الملفات الأكثر فتحاً ومذاكرةً مرتبةً بحسب وقت المذاكرة.");
+  }
+  const max = Math.max(1, ...rows.map(r => Number(r.minutes) || 0));
+  return `
+    <div class="mr-table-wrap">
+      <table class="mr-table">
+        <thead>
+          <tr><th>#</th><th>الملف</th><th>المسار</th><th>مرات الفتح</th><th>وقت المذاكرة</th></tr>
+        </thead>
+        <tbody>
+          ${rows.slice(0, 50).map((r, i) => `
+            <tr>
+              <td>${mrNum(i + 1)}</td>
+              <td><strong>${escapeHtml(r.title || "—")}</strong></td>
+              <td class="mr-path">${escapeHtml(r.path || "—")}</td>
+              <td>${mrNum(r.opens)}</td>
+              <td>
+                <div class="mr-mini"><span style="width:${Math.round(((Number(r.minutes) || 0) / max) * 100)}%"></span></div>
+                <small>${mrMin(r.minutes)}</small>
+              </td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function mrStudentsHTML(d) {
+  const rows = d?.students || [];
+  if (!rows.length) {
+    return mrEmpty("fa-user-group", "لا توجد بيانات للطلاب في هذه الفترة", "ستظهر هنا مقارنة الطلاب: عدد الدخول، ساعات المذاكرة، متوسط الجلسة، وآخر دخول.");
+  }
+  return `
+    <div class="mr-table-wrap">
+      <table class="mr-table">
+        <thead>
+          <tr><th>الطالب</th><th>الدور</th><th>الدخول</th><th>ساعات المذاكرة</th><th>متوسط الجلسة</th><th>آخر دخول</th></tr>
+        </thead>
+        <tbody>
+          ${rows.slice(0, 200).map(s => `
+            <tr>
+              <td><strong>${escapeHtml(s.name || "مستخدم")}</strong></td>
+              <td>${escapeHtml(MR_ROLE[s.role] || "Student")}</td>
+              <td>${mrNum(s.entries)}</td>
+              <td>${mrMin(s.studyMinutes)}</td>
+              <td>${mrMin(s.avgSessionMinutes)}</td>
+              <td>${mrTime(s.lastSeen)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function mrPaintResults() {
+  const el = document.getElementById("mrResults");
+  if (!el) return;
+
+  const ready = mrSourceReady();
+  const d = mrState.data;
+  const hoursReady = !!(d && Array.isArray(d.hours) && d.hours.length === 24 && d.hours.some(v => v > 0));
+  const dailyReady = !!(d && Array.isArray(d.daily) && d.daily.length > 0);
+  const scopeNote = mrState.scopeMode === "selected"
+    ? `مقارنة ${mrNum(mrState.selected.length)} حساب`
+    : "جميع الحسابات";
+
+  el.innerHTML = `
+    <div class="mr-wrap" style="gap:12px">
+      ${mrStatusHTML(ready)}
+      <div class="mr-kpis">${mrKpisHTML(d)}</div>
+
+      <div class="mr-grid-2">
+        <section class="mr-panel">
+          <header class="mr-panel-head">
+            <h3><i class="fas fa-clock"></i> ساعات الدخول</h3>
+            <span class="mr-sub">توزيع الجلسات على ساعات اليوم بتوقيت القاهرة</span>
+          </header>
+          ${hoursReady
+            ? mrBarSvg(d.hours, MR_HOUR_LABELS)
+            : mrEmpty("fa-chart-column", "لا توجد جلسات بعد", "ستظهر ساعات الدخول هنا فور تسجيل الجلسات.")}
+        </section>
+
+        <section class="mr-panel">
+          <header class="mr-panel-head">
+            <h3><i class="fas fa-chart-line"></i> الدخول عبر الزمن</h3>
+            <span class="mr-sub">عدد الجلسات في كل يوم من الفترة</span>
+          </header>
+          ${dailyReady
+            ? mrLineSvg(d.daily)
+            : mrEmpty("fa-chart-line", "لا يوجد اتجاه زمني بعد", "سيظهر منحنى الدخول اليومي عند توفر البيانات.")}
+        </section>
+      </div>
+
+      <div class="mr-grid-2">
+        <section class="mr-panel">
+          <header class="mr-panel-head">
+            <h3><i class="fas fa-book-open"></i> أكثر الملفات مذاكرة</h3>
+            <span class="mr-sub">مرتبة بحسب وقت المذاكرة</span>
+          </header>
+          ${mrFilesHTML(d)}
+        </section>
+
+        <section class="mr-panel">
+          <header class="mr-panel-head">
+            <h3><i class="fas fa-ranking-star"></i> ${escapeHtml(scopeNote)}</h3>
+            <span class="mr-sub">الدخول والمذاكرة لكل طالب</span>
+          </header>
+          ${mrStudentsHTML(d)}
+        </section>
       </div>
     </div>`;
-  }).join('');
-  body.dataset.uid = uid;
 }
 
-// أزرار قائمة الأجهزة داخل النافذة المنبثقة
-$('modalBox').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-dev]');
-  if (!b) return;
-  const uid = $('udBody')?.dataset.uid;
-  if (!uid) return;
-  const id = b.dataset.id;
-  const act = b.dataset.dev;
-
-  b.disabled = true;
-  let ok = false;
-  try {
-    if (act === 'ok') ok = await setDeviceStatus(uid, id, 'approved');
-    else if (act === 'no') ok = await setDeviceStatus(uid, id, 'rejected');
-    else if (act === 'del') ok = await deleteDevice(uid, id);
-  } catch (err) {
-    console.error(err);
-    showToast('تعذر تنفيذ الإجراء، التفاصيل في Console');
-  } finally {
-    b.disabled = false;
-  }
-  if (ok) {
-    openUserDevices(uid);
-    loadRequests();
-  }
-});
-
-LOADERS.requests = loadRequests;
-  /* ========== الجزء 6: الأدوات (فحص النظام وقائمة التحقق) ========== */
-let toolsExtraReady = false;
-
-// يُضاف محتوى الأدوات بعد بطاقة الترحيل، ويُنشأ مرة واحدة فقط
-function renderToolsExtra() {
-  if (toolsExtraReady) return;
-  toolsExtraReady = true;
-  $('panel-tools').insertAdjacentHTML('beforeend', `
-    <div class="card" style="margin-bottom:14px">
-      <div class="section-title"><i class="fa-solid fa-stethoscope"></i> فحص النظام</div>
-      <p class="muted" style="margin-bottom:12px">
-        يتحقق من الاتصال بقاعدة البيانات وتحميل الأدوات الأساسية، ويعرض أرقاما سريعة. الفحص خفيف ولا يقرأ بيانات الطلاب.
-      </p>
-      <button class="btn btn-ghost" id="btnHealth"><i class="fa-solid fa-heart-pulse"></i> تشغيل الفحص</button>
-      <div id="healthResult" class="table-wrap hidden" style="margin-top:12px"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title"><i class="fa-solid fa-clipboard-check"></i> قائمة التحقق بعد التحديث</div>
-      <ul class="muted" style="padding-inline-start:18px;line-height:2">
-        <li>لصق قواعد Firestore الجديدة قبل أي ترحيل</li>
-        <li>تنفيذ الترحيل مرة واحدة فقط، ثم التحقق من الأرقام الظاهرة</li>
-        <li>اختبار المحادثة بين حسابين جديدين، وهو الاختبار الأهم</li>
-        <li>التأكد من أن البريد يظهر في بطاقة الطالب فقط، وليس في القائمة</li>
-      </ul>
-    </div>`);
-  $('btnHealth').addEventListener('click', runHealthCheck);
+function mrPaintAll() {
+  mrPaintToolbar();
+  mrPaintResults();
 }
 
-async function runHealthCheck() {
-  const btn = $('btnHealth');
-  const box = $('healthResult');
-  btn.disabled = true;
-  box.classList.remove('hidden');
-  box.innerHTML = '<div class="empty">جاري الفحص...</div>';
+// ---------- جلب البيانات ----------
+// عقد المصدر (يُضاف في المرحلة الرابعة داخل shared.js عبر window.MarsadSource):
+// summary({ from, to, uids }) => Promise<{
+//   kpis: { entries, entriesDelta, activeStudents, studyMinutes, avgSessionMinutes, filesOpened },
+//   hours: [24 أرقام],
+//   daily: [{ label, value }],
+//   topFiles: [{ title, path, opens, minutes }],
+//   students: [{ name, role, entries, studyMinutes, avgSessionMinutes, lastSeen }]
+// }>
+// uids = null يعني كل الحسابات.
+async function mrLoad() {
+  const id = ++mrState.reqId;
+  const r = mrRange();
 
-  const rows = [];
+  mrState.error = r.error || "";
+  if (!mrState.error && mrState.scopeMode === "selected" && !mrState.selected.length) {
+    mrState.error = "اختر حساباً واحداً على الأقل للمقارنة";
+  }
+  mrState.data = null;
+  mrState.loading = false;
 
-  // 1) الاتصال بقاعدة البيانات: قراءة مستند واحد فقط
+  if (mrState.error || !mrSourceReady()) {
+    mrPaintAll();
+    return;
+  }
+
+  mrState.loading = true;
+  mrPaintAll();
+
   try {
-    await getDocs(query(collection(db, 'content_tree'), limit(1)));
-    rows.push(['الاتصال بقاعدة البيانات', 'متصل', 'doctor']);
+    const res = await window.MarsadSource.summary({
+      from: r.from,
+      to: r.to,
+      uids: mrState.scopeMode === "selected" ? [...mrState.selected] : null
+    });
+    if (id !== mrState.reqId) return;
+    mrState.data = res || null;
   } catch (e) {
     console.error(e);
-    rows.push(['الاتصال بقاعدة البيانات', 'فشل، راجع Console', 'admin']);
+    if (id !== mrState.reqId) return;
+    mrState.error = "تعذّر تحميل بيانات المرصد: " + (e.message || e);
+  } finally {
+    if (id === mrState.reqId) {
+      mrState.loading = false;
+      mrPaintAll();
+    }
   }
-
-  // 2) أداة الترتيب
-  rows.push(['أداة السحب والترتيب (SortableJS)',
-    typeof Sortable !== 'undefined' ? 'جاهزة' : 'غير محملة',
-    typeof Sortable !== 'undefined' ? 'doctor' : 'admin']);
-
-  // 3) الحساب والصلاحية
-  rows.push(['الحساب الحالي', S.me?.name || S.me?.username || '—', 'student']);
-  rows.push(['صلاحية الدخول', isAdmin(S.me) ? 'مشرف' : 'غير مشرف', isAdmin(S.me) ? 'doctor' : 'admin']);
-
-  // 4) حالة البيانات المحمّلة في الجلسة الحالية
-  rows.push(['عناصر شجرة المحتوى في الذاكرة',
-    TREE.nodes.size ? String(TREE.nodes.size) : 'لم تُحمّل بعد', 'student']);
-  rows.push(['طلبات معلّقة معروفة في الذاكرة',
-    REQ.subs?.length || REQ.verifs?.length || REQ.devices?.length
-      ? String((REQ.subs?.length || 0) + (REQ.verifs?.length || 0) + (REQ.devices?.length || 0))
-      : 'لم تُحمّل بعد', 'student']);
-
-  box.innerHTML = `<table><tbody>${rows.map(([k, v, cls]) => `
-    <tr>
-      <td>${esc(k)}</td>
-      <td><span class="chip ${cls}">${esc(v)}</span></td>
-    </tr>`).join('')}</tbody></table>`;
-  btn.disabled = false;
 }
 
-LOADERS.tools = () => renderToolsExtra();
-</script>
+// ---------- الأحداث (تُربط مرة واحدة) ----------
+function mrBindEvents(box) {
+  if (box.dataset.mrBound === "1") return;
+  box.dataset.mrBound = "1";
+
+  box.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-mr-period],[data-mr-scope-mode],[data-mr-uid],[data-mr-apply],[data-mr-clear-sel]");
+    if (!t) return;
+    const d = t.dataset;
+
+    if (d.mrPeriod !== undefined) {
+      mrState.period = d.mrPeriod;
+      mrPaintToolbar();
+      mrLoad();
+      return;
+    }
+
+    if (d.mrScopeMode !== undefined) {
+      mrState.scopeMode = d.mrScopeMode;
+      mrPaintScope();
+      mrLoad();
+      return;
+    }
+
+    if (d.mrUid !== undefined) {
+      const uid = d.mrUid;
+      const i = mrState.selected.indexOf(uid);
+      if (i >= 0) {
+        mrState.selected.splice(i, 1);
+      } else if (mrState.selected.length >= MR_MAX_COMPARE) {
+        showToast(`الحد الأقصى ${MR_MAX_COMPARE} حسابات للمقارنة`);
+        return;
+      } else {
+        mrState.selected.push(uid);
+      }
+      mrPaintScope();
+      mrLoad();
+      return;
+    }
+
+    if (d.mrApply !== undefined) {
+      mrState.from = document.getElementById("mrFrom")?.value || "";
+      mrState.to = document.getElementById("mrTo")?.value || "";
+      mrLoad();
+      return;
+    }
+
+    if (d.mrClearSel !== undefined) {
+      mrState.selected = [];
+      mrPaintScope();
+      mrLoad();
+    }
+  });
+
+  box.addEventListener("input", (e) => {
+    if (e.target.id === "mrSearch") {
+      mrState.search = e.target.value;
+      mrPaintScopeList();
+    }
+  });
+
+  box.addEventListener("change", (e) => {
+    if (e.target.id === "mrMonth") {
+      mrState.month = e.target.value || mrState.month;
+      mrLoad();
+    }
+  });
+}
+
+// ---------- نقطة الدخول (يستدعيها switchTab) ----------
+function renderAnalyticsTab() {
+  ensureMarsadStyles();
+  const box = document.getElementById("analyticsContainer");
+  if (!box) return;
+
+  mrInitDefaults();
+
+  if (!box.dataset.mrReady) {
+    box.innerHTML = mrShellHTML();
+    box.dataset.mrReady = "1";
+    mrBindEvents(box);
+  }
+
+  mrPaintScope();   // تحديث قائمة الحسابات إن تغيّرت
+  mrLoad();         // يرسم الأدوات والنتائج
+}
+
+Object.assign(window, {
+  renderAnalyticsTab,
+  marsadReload: mrLoad
+});
+window.renderAnalyticsTab = renderAnalyticsTab;
+  /* =========================================================
+   الجزء 7 من 8: الإشعارات وإغلاق النوافذ
+   ========================================================= */
+
+const NT_TYPES = {
+  new_subscription_request: { icon: "fa-crown",          tone: "gold",   label: "طلب اشتراك" },
+  new_verification_request: { icon: "fa-certificate",    tone: "blue",   label: "طلب توثيق" },
+  new_device:               { icon: "fa-mobile-screen",  tone: "purple", label: "جهاز جديد" },
+  new_student:              { icon: "fa-user-plus",      tone: "green",  label: "طالب جديد" },
+  new_report:               { icon: "fa-flag",           tone: "red",    label: "بلاغ" }
+};
+const NT_DEFAULT = { icon: "fa-bell", tone: "navy", label: "إشعار" };
+const NT_MODAL_IDS = ["deviceModal", "historyModal", "nodeModal", "manageModal", "codeModal", "videoModal"];
+
+// ---------- أدوات ----------
+function ntItems() {
+  return (typeof adminNotifs !== "undefined" && Array.isArray(adminNotifs)) ? adminNotifs : [];
+}
+
+function ntMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v.seconds === "number") return v.seconds * 1000;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "number") return v;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function ntFmt(v) {
+  const ms = ntMs(v);
+  if (!ms) return "";
+  return new Intl.DateTimeFormat("ar-EG", {
+    timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
+  }).format(new Date(ms));
+}
+
+function ntNum(n) {
+  return new Intl.NumberFormat("ar-EG").format(Number(n) || 0);
+}
+
+function ntUnreadCount() {
+  return ntItems().filter(n => !n.read).length;
+}
+
+// ---------- الأنماط ----------
+function ensureNotifStyles() {
+  if (document.getElementById("nt-styles")) return;
+  const s = document.createElement("style");
+  s.id = "nt-styles";
+  s.textContent = `
+    .nt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line,#e5e7eb);position:sticky;top:0;background:var(--card,#fff);z-index:1}
+    .nt-head strong{font-size:15px;color:var(--navy,#152741);margin-inline-end:8px}
+    .nt-head span{font-size:12px;color:var(--text-muted,#6b7280)}
+    .nt-all{border:none;background:#fff4df;color:#8a5a0b;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+    .nt-list{display:flex;flex-direction:column}
+    .nt-item{position:relative;display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;border:none;background:transparent;padding:12px 14px;border-bottom:1px solid #f0f2f5;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;color:var(--text,#1f2937);box-sizing:border-box}
+    .nt-item:hover{background:#fbfbfd}
+    .nt-item.unread{background:#fdf9f1}
+    .nt-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;color:#fff;background:var(--navy,#152741)}
+    .nt-ic.tone-gold{background:#a8741a}
+    .nt-ic.tone-blue{background:#2563eb}
+    .nt-ic.tone-purple{background:#7c3aed}
+    .nt-ic.tone-green{background:#1f6b45}
+    .nt-ic.tone-red{background:#b91c1c}
+    .nt-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+    .nt-txt strong{font-size:13.5px;color:var(--navy,#152741);line-height:1.5;overflow-wrap:anywhere}
+    .nt-txt small{font-size:12.5px;color:var(--text,#1f2937);line-height:1.6;overflow-wrap:anywhere}
+    .nt-txt em{font-style:normal;font-size:11px;color:var(--text-muted,#6b7280)}
+    .nt-dot{width:8px;height:8px;border-radius:50%;background:#b91c1c;margin-top:6px;flex-shrink:0}
+    .nt-empty{text-align:center;padding:36px 16px;color:var(--text-muted,#6b7280)}
+    .nt-empty i{font-size:30px;color:#cbd5e1;display:block;margin-bottom:8px}
+    .nt-highlight{animation:ntPulse 2.4s ease-out 1;outline:2px solid #a8741a;outline-offset:3px}
+    @keyframes ntPulse{0%{box-shadow:0 0 0 0 rgba(168,116,26,.5)}70%{box-shadow:0 0 0 14px rgba(168,116,26,0)}100%{box-shadow:none}}
+    @media (prefers-reduced-motion:reduce){.nt-highlight{animation:none}}
+  `;
+  document.head.appendChild(s);
+}
+
+// ---------- العداد ----------
+function renderNotifBadges() {
+  const dot = document.getElementById("notifDot");
+  const n = ntUnreadCount();
+  if (dot) {
+    dot.textContent = n > 99 ? "99+" : String(n);
+    dot.style.display = n > 0 ? "" : "none";
+    dot.title = n ? `${ntNum(n)} إشعار غير مقروء` : "لا توجد إشعارات جديدة";
+  }
+}
+
+// ---------- اللوحة ----------
+function ntItemHTML(n) {
+  const info = NT_TYPES[n.type] || NT_DEFAULT;
+  return `
+    <button type="button" class="nt-item ${n.read ? "" : "unread"}" data-nt-open="${escapeHtml(n.id)}">
+      <span class="nt-ic tone-${info.tone}"><i class="fas ${info.icon}"></i></span>
+      <span class="nt-txt">
+        <strong>${escapeHtml(n.title || info.label)}</strong>
+        ${n.message ? `<small>${escapeHtml(n.message)}</small>` : ""}
+        <em>${escapeHtml(info.label)}${ntFmt(n.createdAt) ? " · " + escapeHtml(ntFmt(n.createdAt)) : ""}</em>
+      </span>
+      ${n.read ? "" : `<span class="nt-dot"></span>`}
+    </button>`;
+}
+
+function renderNotifPanel() {
+  const body = document.getElementById("notifBody");
+  if (!body) return;
+  ensureNotifStyles();
+
+  const items = ntItems()
+    .slice()
+    .sort((a, b) => ntMs(b.createdAt) - ntMs(a.createdAt))
+    .slice(0, 100);
+  const unread = items.filter(n => !n.read).length;
+
+  const head = `
+    <div class="nt-head">
+      <div>
+        <strong>الإشعارات</strong>
+        <span>${unread ? `${ntNum(unread)} غير مقروء` : "الكل مقروء"}</span>
+      </div>
+      ${unread ? `<button type="button" class="nt-all" data-nt-all><i class="fas fa-check-double"></i> تعليم الكل كمقروء</button>` : ""}
+    </div>`;
+
+  const list = items.length
+    ? items.map(ntItemHTML).join("")
+    : `<div class="nt-empty"><i class="fas fa-bell-slash"></i><p>لا توجد إشعارات</p></div>`;
+
+  body.innerHTML = head + `<div class="nt-list">${list}</div>`;
+}
+
+function openNotifPanel() {
+  ensureNotifStyles();
+  renderNotifPanel();
+  document.getElementById("notifPanel")?.classList.add("active");
+  document.getElementById("notifOverlay")?.classList.add("active");
+}
+
+function closeNotifPanel() {
+  document.getElementById("notifPanel")?.classList.remove("active");
+  document.getElementById("notifOverlay")?.classList.remove("active");
+}
+
+// ---------- القراءة ----------
+async function ntMarkRead(n) {
+  if (n.read) return;
+  n.read = true;
+  renderNotifBadges();
+  renderNotifPanel();
+  try {
+    await markAdminNotificationRead(n.id);
+  } catch (e) {
+    console.warn("تعذّر تعليم الإشعار كمقروء:", e);
+    n.read = false;
+    renderNotifBadges();
+  }
+}
+
+async function markAllRead() {
+  const items = ntItems();
+  const unread = items.filter(n => !n.read);
+  if (!unread.length) {
+    showToast("لا توجد إشعارات غير مقروءة");
+    return;
+  }
+  unread.forEach(n => { n.read = true; });
+  renderNotifBadges();
+  renderNotifPanel();
+  try {
+    await markAllAdminNotificationsRead(items);
+    showToast("تم تعليم الكل كمقروء");
+  } catch (e) {
+    console.error(e);
+    showToast("تعذّر تحديث الإشعارات");
+  }
+}
+
+// ---------- الإبراز والانتقال ----------
+// يبحث داخل حاوية عن أول عنصر يطابق أحد الأزواج (سمة، قيمة) ويبرزه
+function ntHighlightFirst(containerId, pairs) {
+  const box = document.getElementById(containerId);
+  if (!box) return false;
+  for (const [attr, value] of pairs) {
+    if (!value) continue;
+    const el = [...box.querySelectorAll(`[${attr}]`)]
+      .find(x => x.getAttribute(attr) === String(value));
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("nt-highlight");
+      setTimeout(() => el.classList.remove("nt-highlight"), 2600);
+      return true;
+    }
+  }
+  return false;
+}
+
+function highlightRequest(reqId) {
+  return ntHighlightFirst("requestsContainer", [["data-req-id", reqId]]);
+}
+
+function highlightByUid(uid) {
+  return ntHighlightFirst("requestsContainer", [["data-req-uid", uid]]);
+}
+
+function ntGoRequests(type, pairs) {
+  switchTab("requests");
+  if (typeof setReqStatusFilter === "function") setReqStatusFilter("all");
+  if (typeof setReqTypeFilter === "function") setReqTypeFilter(type);
+  setTimeout(() => ntHighlightFirst("requestsContainer", pairs), 80);
+}
+
+function ntGoStudents(uid) {
+  switchTab("students");
+  setTimeout(() => ntHighlightFirst("studentsContainer", [["data-uid", uid], ["data-user-id", uid]]), 80);
+}
+
+async function handleNotif(id) {
+  const n = ntItems().find(x => x.id === id);
+  if (!n) return;
+
+  await ntMarkRead(n);
+  closeNotifPanel();
+
+  const meta = n.meta || {};
+  const reqId = meta.reqId || meta.requestId || "";
+  const uid = meta.uid || "";
+
+  try {
+    switch (n.type) {
+      case "new_subscription_request":
+        return ntGoRequests("subscription", [["data-req-id", reqId], ["data-req-uid", uid]]);
+
+      case "new_verification_request":
+        return ntGoRequests("verification", [["data-req-id", reqId], ["data-req-uid", uid]]);
+
+      case "new_device":
+        return ntGoRequests("device", [
+          ["data-req-id", meta.deviceId],
+          ["data-req-id", meta.docId],
+          ["data-req-uid", uid]
+        ]);
+
+      case "new_student":
+        return ntGoStudents(uid);
+
+      case "new_report":
+        showToast("شاشة البلاغات لم تُفعَّل بعد، وستُضاف لاحقاً");
+        return;
+
+      default:
+        return ntGoRequests("all", [["data-req-id", reqId], ["data-req-uid", uid]]);
+    }
+  } catch (e) {
+    console.error(e);
+    showToast("تعذّر فتح الإشعار");
+  }
+}
+
+// ---------- إغلاق النوافذ ----------
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove("active");
+}
+
+// ---------- ربط الأحداث (مرة واحدة) ----------
+function bindNotifEvents() {
+  const body = document.getElementById("notifBody");
+  if (body && body.dataset.ntBound !== "1") {
+    body.dataset.ntBound = "1";
+    body.addEventListener("click", (e) => {
+      const open = e.target.closest("[data-nt-open]");
+      if (open) return handleNotif(open.dataset.ntOpen);
+      if (e.target.closest("[data-nt-all]")) return markAllRead();
+    });
+  }
+
+  const overlay = document.getElementById("notifOverlay");
+  if (overlay && overlay.dataset.ntBound !== "1") {
+    overlay.dataset.ntBound = "1";
+    overlay.addEventListener("click", closeNotifPanel);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (document.getElementById("notifPanel")?.classList.contains("active")) {
+      closeNotifPanel();
+      return;
+    }
+    NT_MODAL_IDS.forEach(id => closeModal(id));
+  });
+}
+
+// ---------- التشغيل ----------
+ensureNotifStyles();
+bindNotifEvents();
+renderNotifBadges();
+
+Object.assign(window, {
+  renderNotifBadges,
+  renderNotifPanel,
+  handleNotif,
+  markAllRead,
+  openNotifPanel,
+  closeNotifPanel,
+  closeModal,
+  highlightRequest,
+  highlightByUid
+});
+  </script>
+
 </body>
 </html>
