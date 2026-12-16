@@ -748,7 +748,7 @@ function addVideoItemWithData(v) {
   const fileName = v && v.sourceType === 'upload' ? (v.fileName || '') : '';
   const ytId = extractYtId(linkUrl);
   const ytPreviewHtml = ytId
-    ? `<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب</span>`
+    ? `<img src=`https://img.youtube.com/vi/${ytId}/mqdefault.jpg` alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب</span>`
     : (linkUrl ? `<span class="yt-label" style="color:var(--muted);">🔗 رابط خارجي</span>` : '');
 
   const html = `
@@ -812,7 +812,7 @@ window.onVideoLinkInput = function(input) {
   const url = input.value.trim();
   const ytId = extractYtId(url);
   if (ytId) {
-    preview.innerHTML = `<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب — جاهز</span>`;
+    preview.innerHTML = `<img src=`https://img.youtube.com/vi/${ytId}/mqdefault.jpg` alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب — جاهز</span>`;
   } else if (url && /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url)) {
     preview.innerHTML = `<span class="yt-label" style="color:var(--blue);">🎬 فيديو مباشر (MP4/WebM)</span>`;
   } else if (url) {
