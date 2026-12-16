@@ -2250,770 +2250,877 @@ Object.assign(window, {
   approveDevice,
   rejectDevicePrompt
 });
- /* =========================================================
-   الجزء 6 من 7: تبويب المرصد (تحليلات الدخول والمذاكرة)
-   ========================================================= */
-// ---------- ثوابت ----------
+/* ===================================================================
+   الجزء 6 من 7 — المرصد (التحليلات)
+   =================================================================== */
+
 const MR_TZ = "Africa/Cairo";
-const MR_DAY = 86400000;
-const MR_HOUR = 3600000;
+const MR_HOUR = 60 * 60 * 1000;
+const MR_DAY = 24 * MR_HOUR;
 const MR_MAX_COMPARE = 5;
 const MR_MAX_RANGE_DAYS = 366;
+
 const MR_PERIODS = [
-  { key: "hour",   label: "آخر ساعة",  icon: "fa-bolt" },
-  { key: "today",  label: "اليوم",      icon: "fa-sun" },
-  { key: "week",   label: "آخر أسبوع",  icon: "fa-calendar-week" },
-  { key: "month",  label: "آخر شهر",    icon: "fa-calendar-days" },
-  { key: "pick",   label: "شهر محدد",   icon: "fa-calendar" },
-  { key: "custom", label: "مدة مخصصة",  icon: "fa-sliders" }
+  { key: "hour", label: "آخر ساعة" },
+  { key: "today", label: "اليوم" },
+  { key: "week", label: "آخر 7 أيام" },
+  { key: "month", label: "آخر 30 يوماً" },
+  { key: "pick", label: "شهر محدد" },
+  { key: "custom", label: "فترة مخصصة" }
 ];
-const MR_ROLE = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
-const MR_HOUR_LABELS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+
+const MR_ROLE = { founder: "FOUNDER", admin: "ADMIN", doctor: "DOCTOR", ta: "TA", student: "STUDENT" };
+
 const MR_FUTURE = [
-  { icon: "fa-rotate-left",      t: "العودة بعد أسبوع وشهر",  d: "نسبة الطلاب الذين عادوا بعد أسبوع أو شهر من أول دخول." },
-  { icon: "fa-user-clock",       t: "الطلاب غير النشطين",     d: "من لم يدخل منذ 7 أيام، مع زر لإرسال إشعار شخصي." },
-  { icon: "fa-code-compare",     t: "مقارنة الفترات",          d: "هذا الأسبوع مقابل السابق مع نسبة التغيّر." },
-  { icon: "fa-route",            t: "مصادر الدخول",            d: "من البحث، أو من رابط مشارك، أو من دعوة." },
-  { icon: "fa-arrow-trend-down", t: "الملفات الأقل فتحاً",     d: "محتوى يحتاج مراجعة أو تحسيناً." },
-  { icon: "fa-tower-broadcast",  t: "المتصلون الآن",           d: "عدد الطلاب المتصلين لحظياً أثناء الدراسة." }
+  { icon: "fa-rotate-left", title: "عودة الطلاب", text: "نسبة من عادوا بعد 7 أيام و30 يوماً من آخر دخول." },
+  { icon: "fa-user-clock", title: "الطلاب غير النشطين", text: "من لم يدخل منذ 7 أيام، مع زر إشعار شخصي." },
+  { icon: "fa-scale-balanced", title: "مقارنة الفترات", text: "نسبة التغير بين فترتين متتاليتين." },
+  { icon: "fa-route", title: "مصادر الوصول", text: "البحث، أو الرابط المشترك، أو الدعوة." },
+  { icon: "fa-file-circle-question", title: "الملفات الأقل فتحاً", text: "لمراجعة المحتوى الذي لا يصل إلى الطلاب." },
+  { icon: "fa-circle-dot", title: "المتصلون الآن", text: "مؤجَّل إلى مرحلة لاحقة." }
 ];
-// ---------- الحالة ----------
+
 const mrState = {
   inited: false,
   period: "today",
-  month: "",            // YYYY-MM
-  from: "",             // YYYY-MM-DD
-  to: "",               // YYYY-MM-DD
-  scopeMode: "all",     // all | selected
-  selected: [],         // uids
-  search: "",
+  month: "",
+  from: "",
+  to: "",
+  scopeMode: "all",
+  selected: [],
+  scopeSearch: "",
+  tableSearch: "",
+  sort: "entries",
+  reqId: 0,
   loading: false,
   error: "",
+  rangeLabel: "",
   data: null,
-  reqId: 0
+  windows: null
 };
-// ---------- أدوات الوقت (توقيت القاهرة) ----------
-function mrCairoOffset(date) {
-  const p = {};
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: MR_TZ, hourCycle: "h23",
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit"
-  }).formatToParts(date).forEach(x => { p[x.type] = x.value; });
-  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
-  return asUtc - (date.getTime() - date.getMilliseconds());
-}
-function mrCairoYMD(date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: MR_TZ, year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(date);
-  const g = t => +parts.find(x => x.type === t).value;
-  return { y: g("year"), m0: g("month") - 1, d: g("day") };
-}
-// بداية يوم بتوقيت القاهرة للتاريخ المعطى (الشهر m0 من 0)
-function mrCairoMidnight(y, m0, d, refDate) {
-  return Date.UTC(y, m0, d) - mrCairoOffset(refDate);
-}
-function mrYMD(t) {
-  return `${t.y}-${String(t.m0 + 1).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
-}
-function mrParseDay(str) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
-  if (!m) return null;
-  return mrCairoMidnight(+m[1], +m[2] - 1, +m[3], new Date());
-}
-function mrTodayCairo() {
-  return mrCairoYMD(new Date());
-}
-function mrInitDefaults() {
-  if (mrState.inited) return;
-  mrState.inited = true;
-  const now = new Date();
-  const t = mrCairoYMD(now);
-  mrState.month = `${t.y}-${String(t.m0 + 1).padStart(2, "0")}`;
-  mrState.to = mrYMD(t);
-  mrState.from = mrYMD(mrCairoYMD(new Date(Date.now() - 6 * MR_DAY)));
-}
-function mrRange() {
-  const now = Date.now();
-  const nowD = new Date(now);
-  const today = mrCairoYMD(nowD);
-  let from, to;
-  switch (mrState.period) {
-    case "hour":
-      from = now - MR_HOUR; to = now; break;
-    case "today":
-      from = mrCairoMidnight(today.y, today.m0, today.d, nowD); to = now; break;
-    case "week":
-      from = now - 7 * MR_DAY; to = now; break;
-    case "month":
-      from = now - 30 * MR_DAY; to = now; break;
-    case "pick": {
-      const m = /^(\d{4})-(\d{2})$/.exec(mrState.month || "");
-      if (!m) return { error: "اختر الشهر المطلوب" };
-      from = mrCairoMidnight(+m[1], +m[2] - 1, 1, nowD);
-      if (from > now) return { error: "هذا الشهر لم يبدأ بعد" };
-      to = Math.min(mrCairoMidnight(+m[1], +m[2], 1, nowD), now);
-      break;
-    }
-    case "custom": {
-      const a = mrParseDay(mrState.from);
-      const b = mrParseDay(mrState.to);
-      if (a === null || b === null) return { error: "اختر تاريخ البداية والنهاية" };
-      if (b < a) return { error: "تاريخ النهاية قبل تاريخ البداية" };
-      from = a;
-      to = Math.min(b + MR_DAY, now);
-      if (from > now) return { error: "التاريخ المختار لم يبدأ بعد" };
-      break;
-    }
-    default:
-      return { error: "فترة غير معروفة" };
-  }
-  if (to - from > MR_MAX_RANGE_DAYS * MR_DAY) return { error: "أقصى مدة للعرض 12 شهراً" };
-  return { from, to };
-}
-// ---------- تنسيق ----------
-function mrNum(v) {
-  if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-  return new Intl.NumberFormat("ar-EG").format(Number(v));
-}
-function mrMin(m) {
-  if (m === null || m === undefined || Number.isNaN(Number(m))) return "—";
-  const total = Math.round(Number(m));
-  const h = Math.floor(total / 60);
-  const mm = total % 60;
-  return h ? `${mrNum(h)} س ${mrNum(mm)} د` : `${mrNum(mm)} د`;
-}
-function mrFmtDate(ms) {
-  if (!ms) return "—";
-  return new Intl.DateTimeFormat("ar-EG", {
-    timeZone: MR_TZ, dateStyle: "medium", timeStyle: "short"
-  }).format(new Date(ms));
-}
-function mrTime(ms) {
-  return mrFmtDate(typeof ms === "number" ? ms : (ms && ms.seconds ? ms.seconds * 1000 : 0));
-}
-function mrEmpty(icon, title, text) {
-  return `
-    <div class="mr-empty">
-      <i class="fas ${icon}"></i>
-      <strong>${escapeHtml(title)}</strong>
-      <span>${escapeHtml(text)}</span>
-    </div>`;
-}
-function mrUsers() {
-  return (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
-}
-function mrUid(u) {
-  return u.uid || u.id;
-}
+
+/* ---------- أدوات الوقت (توقيت القاهرة) ---------- */
+
 function mrSourceReady() {
   return !!(window.MarsadSource && typeof window.MarsadSource.summary === "function");
 }
-// ---------- الأنماط ----------
+
+function mrParts(ms) {
+  const f = new Intl.DateTimeFormat("en-US", {
+    timeZone: MR_TZ,
+    hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+  const o = {};
+  f.formatToParts(new Date(ms)).forEach(function (x) { o[x.type] = x.value; });
+  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };
+}
+
+function mrTzOffset(ms) {
+  const base = Math.floor(ms / 1000) * 1000;
+  const p = mrParts(base);
+  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - base;
+}
+
+function mrYMD(ms) {
+  const p = mrParts(ms);
+  return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+}
+
+function mrMidnight(ymd) {
+  const guess = Date.parse(ymd + "T00:00:00Z");
+  return guess - mrTzOffset(guess);
+}
+
+function mrAddDays(ymd, n) {
+  const t = Date.parse(ymd + "T00:00:00Z") + n * MR_DAY;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+function mrValidDay(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+}
+
+function mrValidMonth(s) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+}
+
+function mrInitDefaults() {
+  const today = mrYMD(Date.now());
+  mrState.month = today.slice(0, 7);
+  mrState.to = today;
+  mrState.from = mrAddDays(today, -6);
+  mrState.inited = true;
+}
+
+function mrRange() {
+  const now = Date.now();
+  const today = mrYMD(now);
+  const p = mrState.period;
+
+  if (p === "hour") return { from: now - MR_HOUR, to: now, label: "آخر ساعة" };
+  if (p === "today") return { from: mrMidnight(today), to: now, label: "اليوم" };
+  if (p === "week") return { from: now - 7 * MR_DAY, to: now, label: "آخر 7 أيام" };
+  if (p === "month") return { from: now - 30 * MR_DAY, to: now, label: "آخر 30 يوماً" };
+
+  if (p === "pick") {
+    const m = mrState.month;
+    if (!m) return { error: "اختر الشهر المطلوب" };
+    if (!mrValidMonth(m)) return { error: "صيغة الشهر غير صحيحة" };
+    const y = +m.slice(0, 4);
+    const mo = +m.slice(5, 7);
+    const nextY = mo === 12 ? y + 1 : y;
+    const nextM = mo === 12 ? 1 : mo + 1;
+    const start = mrMidnight(m + "-01");
+    const nextStart = mrMidnight(nextY + "-" + String(nextM).padStart(2, "0") + "-01");
+    if (start > now) return { error: "هذا الشهر لم يبدأ بعد" };
+    return { from: start, to: Math.min(nextStart, now), label: "شهر " + m };
+  }
+
+  const f = mrState.from;
+  const t = mrState.to;
+  if (!f || !t) return { error: "اختر تاريخ البداية والنهاية" };
+  if (!mrValidDay(f) || !mrValidDay(t)) return { error: "صيغة التاريخ غير صحيحة" };
+  if (t < f) return { error: "تاريخ النهاية قبل تاريخ البداية" };
+  const days = (Date.parse(t + "T00:00:00Z") - Date.parse(f + "T00:00:00Z")) / MR_DAY + 1;
+  if (days > MR_MAX_RANGE_DAYS) return { error: "أقصى مدة للعرض 12 شهراً" };
+  const from = mrMidnight(f);
+  if (from > now) return { error: "التاريخ المختار لم يبدأ بعد" };
+  return { from: from, to: Math.min(mrMidnight(mrAddDays(t, 1)), now), label: f + " — " + t };
+}
+
+/* ---------- تنسيق ---------- */
+
+function mrNum(n) {
+  return Number(n || 0).toLocaleString("ar-EG");
+}
+
+function mrMin(m) {
+  const v = Math.round(Number(m || 0));
+  if (v < 60) return mrNum(v) + " د";
+  return mrNum(Math.floor(v / 60)) + " س " + mrNum(v % 60) + " د";
+}
+
+function mrTime(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("ar-EG", {
+    timeZone: MR_TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+  });
+}
+
+function mrToMs(v) {
+  if (!v) return 0;
+  if (typeof v === "number") return v;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (v.seconds) return v.seconds * 1000;
+  const t = Date.parse(v);
+  return isNaN(t) ? 0 : t;
+}
+
+function mrName(u) {
+  return String(u.name || u.username || "بدون اسم");
+}
+
+function mrUid(u) {
+  return String(u.id || u.uid || "");
+}
+
+function mrAllUsers() {
+  return (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
+}
+
+function mrNotice(text, warn, title) {
+  return '<div class="mr-notice' + (warn ? ' warn' : '') + '"><b>' + escapeHtml(title || (warn ? "تنبيه" : "ملاحظة")) + '</b>' + escapeHtml(text) + '</div>';
+}
+
+function mrEmptyBox(msg) {
+  return '<div class="mr-empty">' + escapeHtml(msg) + '</div>';
+}
+
+function mrCard(icon, title, body, tools) {
+  return '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid ' + icon + '"></i> ' + escapeHtml(title) + '</h3>'
+    + (tools ? '<div class="mr-tools">' + tools + '</div>' : '')
+    + '</div>' + body + '</div>';
+}
+
+/* ---------- الأنماط (تُحقن مرة واحدة) ---------- */
+
 function ensureMarsadStyles() {
   if (document.getElementById("mr-styles")) return;
+  const css = [
+    '.mr-wrap{display:flex;flex-direction:column;gap:var(--sp-4);font-family:var(--font-ar)}',
+    '.mr-stack{display:flex;flex-direction:column;gap:var(--sp-4)}',
+    '.mr-hero{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:#fff;border-radius:var(--r-lg);padding:var(--sp-5);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;position:relative;overflow:hidden;box-shadow:var(--sh-md)}',
+    '.mr-hero::after{content:"";position:absolute;left:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(168,116,26,.35),transparent 70%)}',
+    '.mr-hero h2{margin:0;font-size:1.4rem;font-weight:800;color:#fff}',
+    '.mr-hero p{margin:4px 0 0;font-size:.85rem;opacity:.85}',
+    '.mr-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:var(--r-full);font-size:.8rem;font-weight:700;color:#f5d58a}',
+    '.mr-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4);box-shadow:var(--sh-sm)}',
+    '.mr-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}',
+    '.mr-chip{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:7px 14px;border-radius:var(--r-full);font:700 .82rem var(--font-ar);cursor:pointer;transition:.2s}',
+    '.mr-chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}',
+    '.mr-fields{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-3);align-items:flex-end}',
+    '.mr-field{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1}',
+    '.mr-field label{font-size:.75rem;color:var(--text-muted);font-weight:700}',
+    '.mr-field input{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font:600 .85rem var(--font-ar);background:#fff;color:var(--text);max-width:100%}',
+    '.mr-btn{border:none;background:var(--accent);color:#fff;padding:9px 16px;border-radius:var(--r-sm);font:700 .85rem var(--font-ar);cursor:pointer}',
+    '.mr-btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}',
+    '.mr-notice{padding:var(--sp-4);border-radius:var(--r-md);background:#fff8e6;border:1px solid #f1d58a;color:#7a5410;font-size:.9rem;line-height:1.7}',
+    '.mr-notice.warn{background:#fdecec;border-color:#f5c2c2;color:#8a1c1c}',
+    '.mr-notice b{display:block;margin-bottom:4px}',
+    '.mr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sp-3)}',
+    '.mr-kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4);position:relative;overflow:hidden;box-shadow:var(--sh-sm)}',
+    '.mr-kpi::before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),#e6b85c)}',
+    '.mr-kpi .k-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(21,39,65,.07);color:var(--navy);margin-bottom:8px}',
+    '.mr-kpi .k-val{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.2}',
+    '.mr-kpi .k-lbl{font-size:.78rem;color:var(--text-muted);font-weight:600;margin-top:2px}',
+    '.mr-kpi .k-d{font-size:.72rem;font-weight:700;margin-top:6px}',
+    '.mr-kpi .k-d.up{color:var(--green)}',
+    '.mr-kpi .k-d.down{color:var(--red)}',
+    '.mr-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--sp-2)}',
+    '.mr-mini{background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-md);padding:10px 12px;text-align:center}',
+    '.mr-mini b{display:block;font-size:1.15rem;color:var(--navy)}',
+    '.mr-mini span{font-size:.72rem;color:var(--text-muted);font-weight:600}',
+    '.mr-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--sp-4)}',
+    '.mr-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4);box-shadow:var(--sh-sm);min-width:0}',
+    '.mr-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-3)}',
+    '.mr-card-head h3{margin:0;font-size:.98rem;color:var(--navy);display:flex;align-items:center;gap:8px;font-weight:800}',
+    '.mr-card-head h3 i{color:var(--accent)}',
+    '.mr-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+    '.mr-tools input,.mr-tools select{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 10px;font:600 .8rem var(--font-ar);background:#fff;color:var(--text)}',
+    '.mr-svg{width:100%;height:auto;display:block}',
+    '.mr-grid{stroke:var(--line-soft);stroke-width:1}',
+    '.mr-bar{fill:var(--navy-light);opacity:.85;transition:.2s}',
+    '.mr-bar:hover{opacity:1}',
+    '.mr-bar.hi{fill:var(--accent);opacity:1}',
+    '.mr-axis{font-size:10px;fill:var(--text-muted);font-family:Cairo,sans-serif}',
+    '.mr-area{fill:rgba(168,116,26,.14)}',
+    '.mr-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}',
+    '.mr-dot{fill:var(--accent);stroke:#fff;stroke-width:2}',
+    '.mr-table-wrap{overflow-x:auto;border-radius:var(--r-md)}',
+    '.mr-table{width:100%;border-collapse:collapse;font-size:.85rem}',
+    '.mr-table th{background:var(--navy);color:#fff;font-weight:700;padding:9px 10px;text-align:right;white-space:nowrap}',
+    '.mr-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);color:var(--text)}',
+    '.mr-table tr:hover td{background:#fbf8f1}',
+    '.mr-small{font-size:.72rem;color:var(--text-muted)}',
+    '.mr-badge{display:inline-block;padding:2px 8px;border-radius:var(--r-full);font-size:.7rem;font-weight:700;background:rgba(21,39,65,.08);color:var(--navy)}',
+    '.mr-on{display:inline-block;padding:2px 8px;border-radius:var(--r-full);font-size:.7rem;font-weight:700;background:#e3f3ea;color:var(--green)}',
+    '.mr-off{display:inline-block;padding:2px 8px;border-radius:var(--r-full);font-size:.7rem;font-weight:700;background:#fdecec;color:var(--red)}',
+    '.mr-soon{display:inline-block;background:var(--accent);color:#fff;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:var(--r-full)}',
+    '.mr-future{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--sp-3)}',
+    '.mr-fut{background:var(--card);border:1px dashed #d8c28f;border-radius:var(--r-lg);padding:var(--sp-4)}',
+    '.mr-fut i{color:var(--accent);font-size:1.1rem}',
+    '.mr-fut h4{margin:8px 0 4px;font-size:.92rem;color:var(--navy)}',
+    '.mr-fut p{margin:0;font-size:.8rem;color:var(--text-muted);line-height:1.6}',
+    '.mr-scope-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:260px;overflow:auto;margin-top:var(--sp-3)}',
+    '.mr-pick{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;background:#fff;cursor:pointer;font:600 .8rem var(--font-ar);color:var(--text);text-align:right}',
+    '.mr-pick.on{border-color:var(--accent);background:#fbf5e6}',
+    '.mr-pick .box{width:16px;height:16px;border-radius:4px;border:2px solid var(--line);flex:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}',
+    '.mr-pick.on .box{background:var(--accent);border-color:var(--accent)}',
+    '.mr-row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+    '.mr-link{background:none;border:none;color:var(--navy);font:700 .8rem var(--font-ar);cursor:pointer;text-decoration:underline}',
+    '.mr-empty{text-align:center;color:var(--text-muted);padding:var(--sp-5);font-size:.9rem}',
+    '@media (max-width:600px){.mr-kpi .k-val{font-size:1.25rem}.mr-grid2{grid-template-columns:1fr}}'
+  ].join("\n");
   const s = document.createElement("style");
   s.id = "mr-styles";
-  s.textContent = `
-    .mr-wrap{display:flex;flex-direction:column;gap:16px;font-family:var(--font-ar,'Cairo'),sans-serif;color:var(--text,#1f2937)}
-    .mr-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,#152741 0%,#2a3f5f 100%);color:#fff;box-shadow:0 10px 30px rgba(21,39,65,.25)}
-    .mr-hero::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(168,116,26,.45),transparent 70%)}
-    .mr-hero-ic{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#a8741a,#d69a3d);display:grid;place-items:center;font-size:22px;flex-shrink:0;position:relative;z-index:1}
-    .mr-hero-txt{position:relative;z-index:1;min-width:0}
-    .mr-hero h2{margin:0 0 4px;font-size:22px;font-weight:800}
-    .mr-hero p{margin:0;font-size:13px;opacity:.85;line-height:1.7}
-    .mr-hero-badge{margin-inline-start:auto;position:relative;z-index:1;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
-    .mr-panel{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:18px;padding:16px;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));min-width:0}
-    .mr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    .mr-panel-head h3{margin:0;font-size:15px;color:var(--navy,#152741);display:flex;align-items:center;gap:8px}
-    .mr-panel-head h3 i{color:var(--accent,#a8741a)}
-    .mr-sub{font-size:12px;color:var(--text-muted,#6b7280)}
-    .mr-label{font-size:13px;font-weight:700;color:var(--navy,#152741);display:flex;align-items:center;gap:8px}
-    .mr-label i{color:var(--accent,#a8741a)}
-    .mr-toolbar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    .mr-range{font-size:12.5px;color:var(--text-muted,#6b7280)}
-    .mr-periods{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-    .mr-periods::-webkit-scrollbar{display:none}
-    .mr-period{flex:0 0 auto;border:1px solid var(--line,#e5e7eb);background:var(--bg,#f4f6f8);color:var(--text,#1f2937);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;font-family:var(--font-ar,'Cairo'),sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-    .mr-period i{color:var(--accent,#a8741a)}
-    .mr-period.active{background:linear-gradient(135deg,#152741,#2a3f5f);color:#fff;border-color:#152741}
-    .mr-period.active i{color:#f3c677}
-    .mr-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .mr-inline label{font-size:12.5px;color:var(--text-muted,#6b7280)}
-    .mr-inline input{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:13px;background:#fff;color:var(--text,#1f2937)}
-    .mr-apply{border:none;border-radius:10px;padding:9px 14px;background:var(--accent,#a8741a);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;gap:6px;align-items:center}
-    .mr-scope-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .mr-seg{display:inline-flex;background:var(--bg,#f4f6f8);border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:3px;gap:3px}
-    .mr-seg button{border:none;background:transparent;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;color:var(--text-muted,#6b7280);cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;display:inline-flex;gap:6px;align-items:center}
-    .mr-seg button.active{background:#fff;color:var(--navy,#152741);box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08))}
-    .mr-seg button.active i{color:var(--accent,#a8741a)}
-    .mr-scope-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
-    .mr-search{position:relative;flex:1;min-width:180px;max-width:360px}
-    .mr-search i{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:13px}
-    .mr-search input{width:100%;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:9px 12px;padding-inline-start:36px;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:13px;background:#fff;box-sizing:border-box}
-    .mr-scope-count{font-size:12.5px;color:var(--text-muted,#6b7280);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .mr-scope-count strong{color:var(--navy,#152741);font-size:15px}
-    .mr-link{border:none;background:none;color:var(--accent,#a8741a);font-weight:700;cursor:pointer;font-family:var(--font-ar,'Cairo'),sans-serif;font-size:12.5px;padding:0}
-    .mr-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:260px;overflow:auto;padding:2px}
-    .mr-chip{display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);background:var(--bg,#f4f6f8);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:start;font-family:var(--font-ar,'Cairo'),sans-serif;color:var(--text,#1f2937);min-width:0}
-    .mr-chip.on{border-color:var(--accent,#a8741a);background:#fbf5ea;box-shadow:0 0 0 2px rgba(168,116,26,.15)}
-    .mr-chip-txt{display:flex;flex-direction:column;min-width:0;flex:1}
-    .mr-chip-txt strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mr-chip-txt small{font-size:11px;color:var(--text-muted,#6b7280)}
-    .mr-chip .fa-circle-check{color:var(--accent,#a8741a)}
-    .mr-av{width:32px;height:32px;border-radius:50%;background:var(--navy,#152741);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
-    .mr-hint{font-size:12.5px;color:var(--text-muted,#6b7280);display:flex;gap:8px;align-items:flex-start;line-height:1.7;margin:0}
-    .mr-hint i{color:var(--accent,#a8741a);margin-top:3px}
-    .mr-status{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.8;display:flex;gap:10px;align-items:flex-start}
-    .mr-status i{margin-top:4px}
-    .mr-status.info{background:#fff7e6;border:1px solid #f1dcae;color:#7a5410}
-    .mr-status.error{background:#fde8e8;border:1px solid #f5c2c2;color:#8a1c1c}
-    .mr-status.ok{background:#eef4fb;border:1px solid #d3e2f3;color:#274a6e}
-    .mr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-    .mr-kpi{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:14px;box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));position:relative;overflow:hidden;min-width:0}
-    .mr-kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--tone,#152741)}
-    .mr-kpi.tone-navy{--tone:#152741}
-    .mr-kpi.tone-gold{--tone:#a8741a}
-    .mr-kpi.tone-green{--tone:#1f6b45}
-    .mr-kpi.tone-blue{--tone:#2563eb}
-    .mr-kpi.tone-purple{--tone:#7c3aed}
-    .mr-kpi-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-    .mr-kpi-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tone,#152741) 12%,transparent);color:var(--tone,#152741)}
-    .mr-kpi-val{font-size:24px;font-weight:800;color:var(--navy,#152741);margin-top:10px;line-height:1.2}
-    .mr-kpi-lbl{font-size:12px;color:var(--text-muted,#6b7280);margin-top:4px}
-    .mr-delta{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap}
-    .mr-delta.up{background:#e3f4ea;color:var(--green,#1f6b45)}
-    .mr-delta.down{background:#fde8e8;color:var(--red,#b91c1c)}
-    .mr-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
-    @media (min-width:900px){.mr-grid-2{grid-template-columns:1fr 1fr}}
-    .mr-svg{width:100%;height:auto;display:block}
-    .mr-svg text{font-size:11px;fill:#6b7280;font-family:'Cairo',sans-serif}
-    .mr-svg .mr-grid{stroke:#e5e7eb;stroke-dasharray:4 4}
-    .mr-svg .mr-bar-rect{fill:#152741;transition:fill .2s}
-    .mr-svg .mr-bar-rect:hover{fill:#a8741a}
-    .mr-svg .mr-line{fill:none;stroke:#152741;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-    .mr-svg .mr-dot{fill:#a8741a;stroke:#fff;stroke-width:2}
-    .mr-table-wrap{overflow-x:auto;border:1px solid var(--line,#e5e7eb);border-radius:12px}
-    .mr-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-    .mr-table th{background:var(--bg,#f4f6f8);color:var(--navy,#152741);font-weight:700;text-align:start;padding:10px 12px;font-size:12.5px;white-space:nowrap}
-    .mr-table td{padding:10px 12px;border-top:1px solid #f0f2f5;vertical-align:middle}
-    .mr-table tr:hover td{background:#fbfbfd}
-    .mr-path{font-size:12px;color:var(--text-muted,#6b7280);direction:ltr;text-align:start;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .mr-mini{height:6px;background:#f0f2f5;border-radius:999px;overflow:hidden;min-width:90px;margin-bottom:4px}
-    .mr-mini span{display:block;height:100%;background:linear-gradient(90deg,#152741,#a8741a);border-radius:999px}
-    .mr-empty{border:1.5px dashed var(--line,#e5e7eb);border-radius:14px;padding:26px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-muted,#6b7280)}
-    .mr-empty i{font-size:26px;color:#cbd5e1}
-    .mr-empty strong{color:var(--navy,#152741);font-size:14px}
-    .mr-empty span{font-size:12.5px;line-height:1.7;max-width:360px}
-    .mr-future{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-    .mr-future-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;background:var(--bg,#f4f6f8)}
-    .mr-future-item>span{width:36px;height:36px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--accent,#a8741a);flex-shrink:0;border:1px solid var(--line,#e5e7eb)}
-    .mr-future-item .mr-future-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-    .mr-future-item strong{font-size:13px;color:var(--navy,#152741)}
-    .mr-future-item small{font-size:12px;color:var(--text-muted,#6b7280);line-height:1.6}
-    .mr-future-item em{font-style:normal;font-size:11px;font-weight:700;color:#8a5a0b;background:#fff4df;border-radius:999px;padding:2px 8px;align-self:flex-start;white-space:nowrap}
-    @media (max-width:520px){
-      .mr-hero{padding:14px}
-      .mr-hero h2{font-size:19px}
-      .mr-hero-badge{display:none}
-      .mr-kpi-val{font-size:20px}
-    }
-    @media (prefers-reduced-motion:reduce){.mr-svg .mr-bar-rect{transition:none}}
-  `;
+  s.textContent = css;
   document.head.appendChild(s);
 }
-// ---------- الرسوم البيانية (SVG بلا مكتبات) ----------
-// ملاحظة: كل قيمة داخل SVG تُحسب أولاً في متغير، ثم تُكتب في النص،
-// حتى لا يبقى أي رمز ${} حرفياً داخل السمات.
-function mrBarSvg(values, labels) {
-  const W = 480;
-  const H = 200;
-  const P = 26;
+
+/* ---------- الرسوم (SVG) ---------- */
+
+function mrSvgOpen(W, H, label) {
+  return '<svg class="mr-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(label) + '">';
+}
+
+function mrGridSvg(W, H, padL, padR, padT, innerH, max) {
+  let s = "";
+  for (let g = 0; g <= 3; g++) {
+    const y = (padT + innerH * g / 3).toFixed(1);
+    const val = Math.round(max * (1 - g / 3));
+    s += '<line class="mr-grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '"></line>';
+    s += '<text class="mr-axis" x="' + (padL - 6) + '" y="' + (Number(y) + 3) + '" text-anchor="end">' + mrNum(val) + '</text>';
+  }
+  return s;
+}
+
+function mrBarSvg(values, labels, opts) {
+  opts = opts || {};
+  const W = 600, H = 210, padL = 34, padR = 10, padT = 12, padB = 26;
   const n = values.length;
-  const max = Math.max(1, ...values);
-  const slot = (W - P * 2) / n;
-  const baseY = H - P;
-  const bars = values.map((v, i) => {
-    const h = Math.max(0, Math.round((v / max) * (H - P * 2)));
-    const x = (P + i * slot + slot * 0.18).toFixed(1);
-    const w = (slot * 0.64).toFixed(1);
-    const y = baseY - h;
-    const tip = escapeHtml(String(labels[i])) + ": " + mrNum(v);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" class="mr-bar-rect"><title>${tip}</title></rect>`;
-  }).join("");
-  const ticks = labels.map((l, i) => {
-    if (i % 3 !== 0) return "";
-    const tx = (P + i * slot + slot / 2).toFixed(1);
-    return `<text x="${tx}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(l))}</text>`;
-  }).join("");
-  const axisY = baseY;
-  const x1 = P;
-  const x2 = W - P;
-  const viewBox = `0 0 ${W} ${H}`;
-  return `<svg viewBox="${viewBox}" class="mr-svg" role="img" aria-label="مخطط ساعات الدخول">` +
-    `<line x1="${x1}" x2="${x2}" y1="${axisY}" y2="${axisY}" class="mr-grid"/>` +
-    bars + ticks +
-    `</svg>`;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const bottom = padT + innerH;
+  const bw = innerW / Math.max(n, 1);
+  let max = 1;
+  values.forEach(function (v) { if (Number(v) > max) max = Number(v); });
+
+  let s = mrSvgOpen(W, H, opts.label || "رسم بياني") + mrGridSvg(W, H, padL, padR, padT, innerH, max);
+  for (let i = 0; i < n; i++) {
+    const v = Number(values[i]) || 0;
+    const h = innerH * v / max;
+    const x = padL + i * bw + bw * 0.18;
+    const w = bw * 0.64;
+    const lbl = labels[i] === undefined ? "" : String(labels[i]);
+    const cls = (v === max && v > 0) ? "mr-bar hi" : "mr-bar";
+    s += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + (bottom - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"><title>' + escapeHtml(lbl) + ': ' + mrNum(v) + '</title></rect>';
+    if (lbl && (n <= 12 || i % 3 === 0)) {
+      s += '<text class="mr-axis" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(lbl) + '</text>';
+    }
+  }
+  return s + '</svg>';
 }
-function mrLineSvg(points) {
-  const W = 600;
-  const H = 200;
-  const P = 28;
-  const n = points.length;
-  const vals = points.map(p => Number(p.value) || 0);
-  const max = Math.max(1, ...vals);
-  const xOf = i => (n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1));
-  const yOf = v => H - P - (v / max) * (H - P * 2);
-  const pts = vals.map((v, i) => xOf(i).toFixed(1) + "," + yOf(v).toFixed(1));
-  const linePath = "M" + pts.join(" L");
-  const areaPath = linePath +
-    " L" + xOf(n - 1).toFixed(1) + "," + (H - P) +
-    " L" + xOf(0).toFixed(1) + "," + (H - P) + " Z";
-  const grid = [0, 0.5, 1].map(f => {
-    const gy = (H - P - f * (H - P * 2)).toFixed(1);
-    return `<line x1="${P}" x2="${W - P}" y1="${gy}" y2="${gy}" class="mr-grid"/>`;
-  }).join("");
-  const dots = vals.map((v, i) => {
-    const cx = xOf(i).toFixed(1);
-    const cy = yOf(v).toFixed(1);
-    const tip = escapeHtml(String(points[i].label)) + ": " + mrNum(v);
-    return `<circle cx="${cx}" cy="${cy}" r="3.5" class="mr-dot"><title>${tip}</title></circle>`;
-  }).join("");
-  const step = Math.max(1, Math.ceil(n / 6));
-  const labels = points.map((p, i) => {
-    if (i % step !== 0) return "";
-    return `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(p.label))}</text>`;
-  }).join("");
-  const defs = `<defs><linearGradient id="mrAreaG" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="#a8741a" stop-opacity=".35"/>` +
-    `<stop offset="1" stop-color="#a8741a" stop-opacity="0"/>` +
-    `</linearGradient></defs>`;
-  const viewBox = `0 0 ${W} ${H}`;
-  return `<svg viewBox="${viewBox}" class="mr-svg" role="img" aria-label="مخطط الدخول عبر الزمن">` +
-    defs + grid +
-    `<path d="${areaPath}" fill="url(#mrAreaG)"/>` +
-    `<path d="${linePath}" class="mr-line"/>` +
-    dots + labels +
-    `</svg>`;
+
+function mrLineSvg(values, labels) {
+  const W = 600, H = 210, padL = 34, padR = 12, padT = 14, padB = 26;
+  const n = values.length;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const bottom = padT + innerH;
+  let max = 1;
+  values.forEach(function (v) { if (Number(v) > max) max = Number(v); });
+
+  const pts = values.map(function (v, i) {
+    const x = n === 1 ? padL + innerW / 2 : padL + innerW * i / (n - 1);
+    const y = bottom - innerH * (Number(v) || 0) / max;
+    return { x: x, y: y };
+  });
+
+  let s = mrSvgOpen(W, H, "منحنى الدخول") + mrGridSvg(W, H, padL, padR, padT, innerH, max);
+  if (n > 0) {
+    let line = "M" + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
+    for (let i = 1; i < n; i++) {
+      line += " L" + pts[i].x.toFixed(1) + " " + pts[i].y.toFixed(1);
+    }
+    const area = line + " L" + pts[n - 1].x.toFixed(1) + " " + bottom + " L" + pts[0].x.toFixed(1) + " " + bottom + " Z";
+    s += '<path class="mr-area" d="' + area + '"></path>';
+    s += '<path class="mr-line" d="' + line + '"></path>';
+
+    const step = Math.max(1, Math.ceil(n / 7));
+    for (let i = 0; i < n; i++) {
+      const lbl = labels[i] === undefined ? "" : String(labels[i]);
+      s += '<circle class="mr-dot" cx="' + pts[i].x.toFixed(1) + '" cy="' + pts[i].y.toFixed(1) + '" r="3.2"><title>' + escapeHtml(lbl) + ': ' + mrNum(values[i]) + '</title></circle>';
+      if (i % step === 0 || i === n - 1) {
+        s += '<text class="mr-axis" x="' + pts[i].x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(lbl) + '</text>';
+      }
+    }
+  }
+  return s + '</svg>';
 }
-// ---------- الواجهة: الهيكل ----------
+
+/* ---------- المؤشرات والجداول ---------- */
+
+function mrKpisHTML(k) {
+  const v = function (x, f) { return (x === null || x === undefined) ? "—" : f(x); };
+  const delta = k ? k.entriesDelta : null;
+  let dHtml = "";
+  if (typeof delta === "number") {
+    const up = delta >= 0;
+    dHtml = '<div class="k-d ' + (up ? 'up' : 'down') + '"><i class="fa-solid ' + (up ? 'fa-arrow-up' : 'fa-arrow-down') + '"></i> '
+      + mrNum(Math.abs(Math.round(delta))) + '% عن الفترة السابقة</div>';
+  }
+  const items = [
+    ["fa-right-to-bracket", v(k ? k.entries : null, mrNum), "دخول الطلاب", dHtml],
+    ["fa-users", v(k ? k.activeStudents : null, mrNum), "طلاب نشطون", ""],
+    ["fa-clock", v(k ? k.studyMinutes : null, mrMin), "وقت المذاكرة", ""],
+    ["fa-hourglass-half", v(k ? k.avgSessionMinutes : null, mrMin), "متوسط الجلسة", ""],
+    ["fa-file-lines", v(k ? k.filesOpened : null, mrNum), "ملفات مفتوحة", ""]
+  ];
+  return items.map(function (it) {
+    return '<div class="mr-kpi"><div class="k-ico"><i class="fa-solid ' + it[0] + '"></i></div>'
+      + '<div class="k-val">' + it[1] + '</div><div class="k-lbl">' + it[2] + '</div>' + it[3] + '</div>';
+  }).join("");
+}
+
+function mrFilesHTML(files) {
+  let h = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>'
+    + '<th>#</th><th>الملف</th><th>المسار</th><th>عدد الفتحات</th><th>وقت الدراسة</th>'
+    + '</tr></thead><tbody>';
+  files.forEach(function (f, i) {
+    h += '<tr><td>' + (i + 1) + '</td>'
+      + '<td><b>' + escapeHtml(f.title || "—") + '</b></td>'
+      + '<td class="mr-small">' + escapeHtml(f.path || "") + '</td>'
+      + '<td>' + mrNum(f.opens) + '</td>'
+      + '<td>' + mrMin(f.minutes) + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function mrStudentRows() {
+  const d = mrState.data;
+  let rows = (d && Array.isArray(d.students)) ? d.students.slice() : [];
+  const q = mrState.tableSearch.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter(function (s) {
+      return String(s.name || "").toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  const sorters = {
+    entries: function (a, b) { return (b.entries || 0) - (a.entries || 0); },
+    study: function (a, b) { return (b.studyMinutes || 0) - (a.studyMinutes || 0); },
+    last: function (a, b) { return mrToMs(b.lastSeen) - mrToMs(a.lastSeen); },
+    name: function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ar"); }
+  };
+  rows.sort(sorters[mrState.sort] || sorters.entries);
+  return rows;
+}
+
+function mrStudentsHTML(rows) {
+  if (!rows.length) return mrEmptyBox("لا توجد نتائج مطابقة للبحث أو الفترة");
+  let h = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>'
+    + '<th>#</th><th>الطالب</th><th>الدور</th><th>عدد الدخول</th><th>وقت المذاكرة</th>'
+    + '<th>متوسط الجلسة</th><th>آخر ظهور</th><th>الحالة</th><th></th>'
+    + '</tr></thead><tbody>';
+  rows.forEach(function (s, i) {
+    const ms = mrToMs(s.lastSeen);
+    const active = ms > 0 && (Date.now() - ms) < 7 * MR_DAY;
+    const uid = String(s.uid || s.id || "");
+    h += '<tr>'
+      + '<td>' + (i + 1) + '</td>'
+      + '<td><b>' + escapeHtml(s.name || "—") + '</b></td>'
+      + '<td><span class="mr-badge">' + escapeHtml(MR_ROLE[s.role] || s.role || "STUDENT") + '</span></td>'
+      + '<td>' + mrNum(s.entries) + '</td>'
+      + '<td>' + mrMin(s.studyMinutes) + '</td>'
+      + '<td>' + mrMin(s.avgSessionMinutes) + '</td>'
+      + '<td>' + mrTime(ms) + '</td>'
+      + '<td>' + (active ? '<span class="mr-on">نشط</span>' : '<span class="mr-off">غير نشط</span>') + '</td>'
+      + '<td>' + (uid ? '<button class="mr-link" data-mr-open="' + escapeHtml(uid) + '">الملف والإشعار</button>' : '') + '</td>'
+      + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function mrFutureHTML() {
+  return MR_FUTURE.map(function (f) {
+    return '<div class="mr-fut"><i class="fa-solid ' + f.icon + '"></i>'
+      + '<h4>' + escapeHtml(f.title) + ' <span class="mr-soon">قريباً</span></h4>'
+      + '<p>' + escapeHtml(f.text) + '</p></div>';
+  }).join("");
+}
+
+/* ---------- الرسم الكامل للصفحة ---------- */
+
 function mrShellHTML() {
-  return `
-    <div class="mr-wrap" dir="rtl">
-      <section class="mr-hero">
-        <div class="mr-hero-ic"><i class="fas fa-satellite-dish"></i></div>
-        <div class="mr-hero-txt">
-          <h2>المرصد</h2>
-          <p>متابعة دخول الطلاب ومذاكرتهم على المنصة: لحظياً ويومياً وشهرياً، لكل الحسابات أو لحسابات محددة للمقارنة.</p>
-        </div>
-        <span class="mr-hero-badge">تحليلات</span>
-      </section>
-      <section class="mr-panel" id="mrToolbar"></section>
-      <section class="mr-panel" id="mrScope"></section>
-      <div id="mrResults"></div>
-      <section class="mr-panel">
-        <header class="mr-panel-head">
-          <h3><i class="fas fa-wand-magic-sparkles"></i> مميزات قادمة للمرصد</h3>
-          <span class="mr-sub">تُفعَّل تدريجياً بعد تجهيز جمع البيانات</span>
-        </header>
-        <div class="mr-future">
-          ${MR_FUTURE.map(f => `
-            <article class="mr-future-item">
-              <span><i class="fas ${f.icon}"></i></span>
-              <div class="mr-future-txt">
-                <strong>${escapeHtml(f.t)}</strong>
-                <small>${escapeHtml(f.d)}</small>
-              </div>
-              <em>قريباً</em>
-            </article>`).join("")}
-        </div>
-      </section>
-    </div>`;
+  return '<div class="mr-wrap">'
+    + '<div class="mr-hero"><div><h2><i class="fa-solid fa-chart-column"></i> المرصد</h2>'
+    + '<p>تحليل نشاط الطلاب من السجلات الفعلية المحفوظة فقط</p></div>'
+    + '<div class="mr-tag" id="mrRangeText"></div></div>'
+    + '<div class="mr-panel" id="mrToolbar"></div>'
+    + '<div id="mrWindowsBox"></div>'
+    + '<div class="mr-panel" id="mrScope"></div>'
+    + '<div id="mrResults"></div>'
+    + '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid fa-wand-magic-sparkles"></i> ميزات قادمة</h3></div>'
+    + '<div class="mr-future">' + mrFutureHTML() + '</div></div>'
+    + '</div>';
 }
-// ---------- الواجهة: شريط الفترة ----------
-function mrRangeText() {
-  const r = mrRange();
-  if (r.error) return "—";
-  return `${mrFmtDate(r.from)}  ←  ${mrFmtDate(r.to)}`;
-}
+
 function mrPaintToolbar() {
   const el = document.getElementById("mrToolbar");
   if (!el) return;
-  const todayStr = mrYMD(mrTodayCairo());
-  const todayMonth = todayStr.slice(0, 7);
-  const btns = MR_PERIODS.map(p => `
-    <button type="button" class="mr-period ${mrState.period === p.key ? "active" : ""}" data-mr-period="${p.key}">
-      <i class="fas ${p.icon}"></i>${escapeHtml(p.label)}
-    </button>`).join("");
-  let extra = "";
-  if (mrState.period === "pick") {
-    const monthVal = escapeHtml(mrState.month);
-    extra = `
-      <div class="mr-inline">
-        <label for="mrMonth">اختر الشهر</label>
-        <input type="month" id="mrMonth" value="${monthVal}" max="${todayMonth}">
-      </div>`;
-  } else if (mrState.period === "custom") {
-    const fromVal = escapeHtml(mrState.from);
-    const toVal = escapeHtml(mrState.to);
-    extra = `
-      <div class="mr-inline">
-        <label for="mrFrom">من</label>
-        <input type="date" id="mrFrom" value="${fromVal}" max="${todayStr}">
-        <label for="mrTo">إلى</label>
-        <input type="date" id="mrTo" value="${toVal}" max="${todayStr}">
-        <button type="button" class="mr-apply" data-mr-apply><i class="fas fa-magnifying-glass-chart"></i> عرض</button>
-      </div>`;
+  const today = mrYMD(Date.now());
+  const p = mrState.period;
+  let h = '<div class="mr-chips">';
+  MR_PERIODS.forEach(function (x) {
+    h += '<button class="mr-chip' + (p === x.key ? ' on' : '') + '" data-mr-period="' + x.key + '">' + x.label + '</button>';
+  });
+  h += '</div>';
+  if (p === "pick") {
+    h += '<div class="mr-fields"><div class="mr-field"><label for="mrMonth">اختر الشهر</label>'
+      + '<input id="mrMonth" type="month" max="' + today.slice(0, 7) + '" value="' + escapeHtml(mrState.month) + '"></div></div>';
   }
-  el.innerHTML = `
-    <div class="mr-toolbar-head">
-      <span class="mr-label"><i class="fas fa-clock"></i> الفترة الزمنية</span>
-      <span class="mr-range">${mrRangeText()}</span>
-    </div>
-    <div class="mr-periods">${btns}</div>
-    ${extra}`;
+  if (p === "custom") {
+    h += '<div class="mr-fields">'
+      + '<div class="mr-field"><label for="mrFrom">من</label>'
+      + '<input id="mrFrom" type="date" max="' + today + '" value="' + escapeHtml(mrState.from) + '"></div>'
+      + '<div class="mr-field"><label for="mrTo">إلى</label>'
+      + '<input id="mrTo" type="date" max="' + today + '" value="' + escapeHtml(mrState.to) + '"></div>'
+      + '</div>';
+  }
+  el.innerHTML = h;
 }
-// ---------- الواجهة: نطاق الحسابات ----------
-function mrUsersFiltered() {
-  const q = mrState.search.trim().toLowerCase();
-  return mrUsers()
-    .filter(u => {
-      if (!q) return true;
-      return (u.name || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q);
-    })
-    .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
-}
+
 function mrPaintScope() {
   const el = document.getElementById("mrScope");
   if (!el) return;
-  const selectedMode = mrState.scopeMode === "selected";
-  const clearBtn = mrState.selected.length
-    ? `<button type="button" class="mr-link" data-mr-clear-sel>إلغاء التحديد</button>`
-    : "";
-  const tools = `
-      <div class="mr-scope-tools">
-        <div class="mr-search">
-          <i class="fas fa-magnifying-glass"></i>
-          <input id="mrSearch" type="search" placeholder="ابحث باسم الطالب أو معرّف الحساب" value="${escapeHtml(mrState.search)}">
-        </div>
-        <div class="mr-scope-count">
-          <strong>${mrState.selected.length}</strong> من ${MR_MAX_COMPARE} للمقارنة
-          ${clearBtn}
-        </div>
-      </div>
-      <div id="mrScopeList" class="mr-chips"></div>`;
-  const hint = `<p class="mr-hint"><i class="fas fa-circle-info"></i> التحليل يشمل جميع الحسابات. اختر "حسابات محددة" لعرض عدة طلاب جنباً إلى جنب للمقارنة.</p>`;
-  el.innerHTML = `
-    <div class="mr-scope-head">
-      <span class="mr-label"><i class="fas fa-users"></i> نطاق التحليل</span>
-      <div class="mr-seg">
-        <button type="button" class="${!selectedMode ? "active" : ""}" data-mr-scope-mode="all"><i class="fas fa-earth-asia"></i> كل الحسابات</button>
-        <button type="button" class="${selectedMode ? "active" : ""}" data-mr-scope-mode="selected"><i class="fas fa-user-check"></i> حسابات محددة</button>
-      </div>
-    </div>
-    ${selectedMode ? tools : hint}`;
-  if (selectedMode) mrPaintScopeList();
+  const isSel = mrState.scopeMode === "selected";
+  let h = '<div class="mr-chips">'
+    + '<button class="mr-chip' + (isSel ? '' : ' on') + '" data-mr-scope-mode="all">كل الحسابات</button>'
+    + '<button class="mr-chip' + (isSel ? ' on' : '') + '" data-mr-scope-mode="selected">حسابات محددة للمقارنة</button>'
+    + '</div>';
+  if (isSel) {
+    h += '<div class="mr-fields">'
+      + '<div class="mr-field"><label for="mrScopeSearch">بحث عن طالب</label>'
+      + '<input id="mrScopeSearch" type="search" placeholder="الاسم أو اسم المستخدم" value="' + escapeHtml(mrState.scopeSearch) + '"></div>'
+      + '<div class="mr-row-actions"><span class="mr-badge">المحدد ' + mrState.selected.length + ' من ' + MR_MAX_COMPARE + '</span>'
+      + '<button class="mr-btn" data-mr-apply="1">تطبيق المقارنة</button>'
+      + '<button class="mr-btn ghost" data-mr-clear-sel="1">إلغاء التحديد</button></div></div>'
+      + '<div class="mr-scope-list" id="mrScopeList"></div>';
+  }
+  el.innerHTML = h;
+  if (isSel) mrPaintScopeList();
 }
+
 function mrPaintScopeList() {
-  const list = document.getElementById("mrScopeList");
-  if (!list) return;
-  const users = mrUsersFiltered();
-  if (!users.length) {
-    list.innerHTML = `<p class="mr-hint"><i class="fas fa-circle-info"></i> لا توجد حسابات مطابقة للبحث</p>`;
+  const el = document.getElementById("mrScopeList");
+  if (!el) return;
+  const q = mrState.scopeSearch.trim().toLowerCase();
+  const list = mrAllUsers().filter(function (u) {
+    if (!mrUid(u)) return false;
+    if (!q) return true;
+    return (String(u.name || "") + " " + String(u.username || "")).toLowerCase().indexOf(q) !== -1;
+  });
+  if (!list.length) {
+    el.innerHTML = mrEmptyBox("لا توجد حسابات مطابقة");
     return;
   }
-  list.innerHTML = users.slice(0, 200).map(u => {
+  el.innerHTML = list.slice(0, 200).map(function (u) {
     const uid = mrUid(u);
-    const on = mrState.selected.includes(uid);
-    const name = (u.name || "مستخدم").trim();
-    return `
-      <button type="button" class="mr-chip ${on ? "on" : ""}" data-mr-uid="${escapeHtml(uid)}" aria-pressed="${on}">
-        <span class="mr-av">${escapeHtml(name.charAt(0) || "?")}</span>
-        <span class="mr-chip-txt">
-          <strong>${escapeHtml(name)}</strong>
-          <small>${escapeHtml(MR_ROLE[u.role] || "Student")}</small>
-        </span>
-        ${on ? `<i class="fas fa-circle-check"></i>` : ""}
-      </button>`;
+    const on = mrState.selected.indexOf(uid) !== -1;
+    return '<button class="mr-pick' + (on ? ' on' : '') + '" data-mr-uid="' + escapeHtml(uid) + '">'
+      + '<span class="box">' + (on ? '<i class="fa-solid fa-check"></i>' : '') + '</span>'
+      + '<span>' + escapeHtml(mrName(u)) + '</span></button>';
   }).join("");
 }
-// ---------- الواجهة: النتائج ----------
-function mrStatusHTML(ready) {
-  if (mrState.error) {
-    return `<div class="mr-status error"><i class="fas fa-circle-exclamation"></i><span>${escapeHtml(mrState.error)}</span></div>`;
-  }
-  if (!ready) {
-    return `<div class="mr-status info"><i class="fas fa-plug-circle-exclamation"></i><span>مصدر بيانات المرصد لم يُفعَّل بعد. لا تُعرض أي أرقام تجريبية، والخانات تنتظر البيانات الحقيقية فور تفعيل تسجيل الجلسات.</span></div>`;
-  }
-  if (mrState.loading) {
-    return `<div class="mr-status ok"><i class="fas fa-spinner fa-spin"></i><span>جارٍ تحميل البيانات…</span></div>`;
-  }
-  if (!mrState.data) {
-    return `<div class="mr-status ok"><i class="fas fa-circle-info"></i><span>لا توجد جلسات مسجلة في هذه الفترة لهذا النطاق.</span></div>`;
-  }
-  return "";
-}
-function mrDeltaHTML(v) {
-  if (typeof v !== "number" || Number.isNaN(v)) return "";
-  const up = v >= 0;
-  const cls = up ? "up" : "down";
-  const icon = up ? "fa-arrow-up" : "fa-arrow-down";
-  return `<span class="mr-delta ${cls}" title="مقارنة بالفترة السابقة"><i class="fas ${icon}"></i> ${mrNum(Math.abs(v))}%</span>`;
-}
-function mrKpisHTML(d) {
-  const k = d?.kpis || {};
+
+function mrPaintWindows() {
+  const el = document.getElementById("mrWindowsBox");
+  if (!el) return;
+  const w = mrState.windows;
   const items = [
-    { icon: "fa-right-to-bracket", tone: "navy",   label: "عدد مرات الدخول",  value: mrNum(k.entries),            delta: k.entriesDelta },
-    { icon: "fa-user-graduate",    tone: "gold",   label: "طلاب نشطون",       value: mrNum(k.activeStudents) },
-    { icon: "fa-hourglass-half",   tone: "green",  label: "ساعات المذاكرة",   value: mrMin(k.studyMinutes) },
-    { icon: "fa-stopwatch",        tone: "blue",   label: "متوسط مدة الجلسة", value: mrMin(k.avgSessionMinutes) },
-    { icon: "fa-file-lines",       tone: "purple", label: "ملفات مفتوحة",     value: mrNum(k.filesOpened) }
+    ["hour", "دخول آخر ساعة"],
+    ["today", "دخول اليوم"],
+    ["week", "دخول آخر 7 أيام"],
+    ["month", "دخول الشهر الحالي"]
   ];
-  return items.map(it => `
-    <article class="mr-kpi tone-${it.tone}">
-      <div class="mr-kpi-top">
-        <span class="mr-kpi-ic"><i class="fas ${it.icon}"></i></span>
-        ${mrDeltaHTML(it.delta)}
-      </div>
-      <div class="mr-kpi-val">${it.value}</div>
-      <div class="mr-kpi-lbl">${escapeHtml(it.label)}</div>
-    </article>`).join("");
+  el.innerHTML = '<div class="mr-panel"><div class="mr-strip">' + items.map(function (it) {
+    return '<div class="mr-mini"><b>' + (w ? mrNum(w[it[0]]) : "—") + '</b><span>' + it[1] + '</span></div>';
+  }).join("") + '</div></div>';
 }
-function mrFilesHTML(d) {
-  const rows = d?.topFiles || [];
-  if (!rows.length) {
-    return mrEmpty("fa-folder-open", "لا توجد ملفات مفتوحة بعد", "ستظهر هنا الملفات الأكثر فتحاً ومذاكرةً مرتبةً بحسب وقت المذاكرة.");
+
+function mrPaintStudentsBox() {
+  const el = document.getElementById("mrStudentsBox");
+  if (!el) return;
+  if (!mrState.data) {
+    el.innerHTML = mrEmptyBox("لا توجد بيانات لعرضها الآن");
+    return;
   }
-  const max = Math.max(1, ...rows.map(r => Number(r.minutes) || 0));
-  const body = rows.slice(0, 50).map((r, i) => {
-    const pct = Math.round(((Number(r.minutes) || 0) / max) * 100);
-    return `
-            <tr>
-              <td>${mrNum(i + 1)}</td>
-              <td><strong>${escapeHtml(r.title || "—")}</strong></td>
-              <td class="mr-path">${escapeHtml(r.path || "—")}</td>
-              <td>${mrNum(r.opens)}</td>
-              <td>
-                <div class="mr-mini"><span style="width:${pct}%"></span></div>
-                <small>${mrMin(r.minutes)}</small>
-              </td>
-            </tr>`;
-  }).join("");
-  return `
-    <div class="mr-table-wrap">
-      <table class="mr-table">
-        <thead>
-          <tr><th>#</th><th>الملف</th><th>المسار</th><th>مرات الفتح</th><th>وقت المذاكرة</th></tr>
-        </thead>
-        <tbody>${body}</tbody>
-      </table>
-    </div>`;
+  el.innerHTML = mrStudentsHTML(mrStudentRows());
 }
-function mrStudentsHTML(d) {
-  const rows = d?.students || [];
-  if (!rows.length) {
-    return mrEmpty("fa-user-group", "لا توجد بيانات للطلاب في هذه الفترة", "ستظهر هنا مقارنة الطلاب: عدد الدخول، ساعات المذاكرة، متوسط الجلسة، وآخر دخول.");
-  }
-  const body = rows.slice(0, 200).map(s => `
-            <tr>
-              <td><strong>${escapeHtml(s.name || "مستخدم")}</strong></td>
-              <td>${escapeHtml(MR_ROLE[s.role] || "Student")}</td>
-              <td>${mrNum(s.entries)}</td>
-              <td>${mrMin(s.studyMinutes)}</td>
-              <td>${mrMin(s.avgSessionMinutes)}</td>
-              <td>${mrTime(s.lastSeen)}</td>
-            </tr>`).join("");
-  return `
-    <div class="mr-table-wrap">
-      <table class="mr-table">
-        <thead>
-          <tr><th>الطالب</th><th>الدور</th><th>الدخول</th><th>ساعات المذاكرة</th><th>متوسط الجلسة</th><th>آخر دخول</th></tr>
-        </thead>
-        <tbody>${body}</tbody>
-      </table>
-    </div>`;
-}
+
 function mrPaintResults() {
   const el = document.getElementById("mrResults");
   if (!el) return;
-  const ready = mrSourceReady();
   const d = mrState.data;
-  const hoursReady = !!(d && Array.isArray(d.hours) && d.hours.length === 24 && d.hours.some(v => v > 0));
-  const dailyReady = !!(d && Array.isArray(d.daily) && d.daily.length > 0);
-  const scopeNote = mrState.scopeMode === "selected"
-    ? `مقارنة ${mrNum(mrState.selected.length)} حساب`
-    : "جميع الحسابات";
-  const hoursChart = hoursReady
-    ? mrBarSvg(d.hours, MR_HOUR_LABELS)
-    : mrEmpty("fa-chart-column", "لا توجد جلسات بعد", "ستظهر ساعات الدخول هنا فور تسجيل الجلسات.");
-  const dailyChart = dailyReady
-    ? mrLineSvg(d.daily)
-    : mrEmpty("fa-chart-line", "لا يوجد اتجاه زمني بعد", "سيظهر منحنى الدخول اليومي عند توفر البيانات.");
-  el.innerHTML = `
-    <div class="mr-wrap" style="gap:12px">
-      ${mrStatusHTML(ready)}
-      <div class="mr-kpis">${mrKpisHTML(d)}</div>
-      <div class="mr-grid-2">
-        <section class="mr-panel">
-          <header class="mr-panel-head">
-            <h3><i class="fas fa-clock"></i> ساعات الدخول</h3>
-            <span class="mr-sub">توزيع الجلسات على ساعات اليوم بتوقيت القاهرة</span>
-          </header>
-          ${hoursChart}
-        </section>
-        <section class="mr-panel">
-          <header class="mr-panel-head">
-            <h3><i class="fas fa-chart-line"></i> الدخول عبر الزمن</h3>
-            <span class="mr-sub">عدد الجلسات في كل يوم من الفترة</span>
-          </header>
-          ${dailyChart}
-        </section>
-      </div>
-      <div class="mr-grid-2">
-        <section class="mr-panel">
-          <header class="mr-panel-head">
-            <h3><i class="fas fa-book-open"></i> أكثر الملفات مذاكرة</h3>
-            <span class="mr-sub">مرتبة بحسب وقت المذاكرة</span>
-          </header>
-          ${mrFilesHTML(d)}
-        </section>
-        <section class="mr-panel">
-          <header class="mr-panel-head">
-            <h3><i class="fas fa-ranking-star"></i> ${escapeHtml(scopeNote)}</h3>
-            <span class="mr-sub">الدخول والمذاكرة لكل طالب</span>
-          </header>
-          ${mrStudentsHTML(d)}
-        </section>
-      </div>
-    </div>`;
-}
-function mrPaintAll() {
-  mrPaintToolbar();
-  mrPaintResults();
-}
-// ---------- جلب البيانات ----------
-// عقد المصدر (يُضاف لاحقاً داخل shared.js عبر window.MarsadSource):
-// summary({ from, to, uids }) => Promise<{
-//   kpis: { entries, entriesDelta, activeStudents, studyMinutes, avgSessionMinutes, filesOpened },
-//   hours: [24 أرقام],
-//   daily: [{ label, value }],
-//   topFiles: [{ title, path, opens, minutes }],
-//   students: [{ name, role, entries, studyMinutes, avgSessionMinutes, lastSeen }]
-// }>
-// uids = null يعني كل الحسابات.
-async function mrLoad() {
-  const id = ++mrState.reqId;
-  const r = mrRange();
-  mrState.error = r.error || "";
-  if (!mrState.error && mrState.scopeMode === "selected" && !mrState.selected.length) {
-    mrState.error = "اختر حساباً واحداً على الأقل للمقارنة";
+  const sel = mrState.scopeMode === "selected";
+  const students = d && Array.isArray(d.students) ? d.students : [];
+  const hours = d && Array.isArray(d.hours) ? d.hours : [];
+  const daily = d && Array.isArray(d.daily) ? d.daily : [];
+  const files = d && Array.isArray(d.topFiles) ? d.topFiles : [];
+  const none = "لا توجد بيانات لعرضها الآن";
+
+  let notice = "";
+  if (mrState.error) {
+    notice = mrNotice(mrState.error, true, "تنبيه");
+  } else if (!mrSourceReady()) {
+    notice = mrNotice("مصدر بيانات المرصد لم يُفعَّل بعد. ستظهر الأرقام هنا تلقائياً فور تفعيله، ولن يُعرض أي رقم تجريبي.", false, "المرصد بانتظار التفعيل");
+  } else if (sel && !mrState.selected.length) {
+    notice = mrNotice("اختر حساباً واحداً على الأقل، ثم اضغط «تطبيق المقارنة».", false, "لم تُحدَّد حسابات");
+  } else if (mrState.loading) {
+    notice = mrNotice("يتم الآن تحليل السجلات المحفوظة…", false, "جارٍ التحليل");
   }
+
+  const hourLabels = [];
+  for (let i = 0; i < 24; i++) hourLabels.push(i < 10 ? "0" + i : String(i));
+  const dailyLabels = daily.map(function (x) { return x.label; });
+  const dailyValues = daily.map(function (x) { return x.value; });
+
+  let body = '<div class="mr-kpis">' + mrKpisHTML(d ? d.kpis : null) + '</div>';
+
+  body += '<div class="mr-grid2">'
+    + mrCard("fa-clock", "ساعات الدخول خلال اليوم",
+        hours.length ? mrBarSvg(hours, hourLabels, { label: "ساعات الدخول" }) : mrEmptyBox(none))
+    + mrCard("fa-chart-line", "الدخول حسب اليوم",
+        daily.length ? mrLineSvg(dailyValues, dailyLabels) : mrEmptyBox(none))
+    + '</div>';
+
+  if (sel && students.length > 1) {
+    body += mrCard("fa-code-compare", "مقارنة الحسابات المحددة",
+      mrBarSvg(
+        students.map(function (s) { return s.entries; }),
+        students.map(function (s) { return s.name; }),
+        { label: "مقارنة الدخول" }
+      ));
+  }
+
+  body += mrCard("fa-file-lines", "أكثر الملفات فتحاً ودراسةً",
+    files.length ? mrFilesHTML(files) : mrEmptyBox(none),
+    '<button class="mr-btn ghost" data-mr-csv="files"><i class="fa-solid fa-download"></i> تصدير CSV</button>');
+
+  const sortOpts = [["entries", "الأكثر دخولاً"], ["study", "الأكثر مذاكرة"], ["last", "الأحدث ظهوراً"], ["name", "الاسم"]];
+  const sortHTML = '<select id="mrSort" aria-label="ترتيب الطلاب">' + sortOpts.map(function (o) {
+    return '<option value="' + o[0] + '"' + (mrState.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+  }).join("") + '</select>';
+  const tools = '<input id="mrTblSearch" type="search" placeholder="بحث باسم الطالب" value="' + escapeHtml(mrState.tableSearch) + '">'
+    + sortHTML
+    + '<button class="mr-btn ghost" data-mr-csv="students"><i class="fa-solid fa-download"></i> تصدير CSV</button>';
+  body += mrCard("fa-users", "الطلاب: التصنيف والترتيب", '<div id="mrStudentsBox"></div>', tools);
+
+  el.innerHTML = '<div class="mr-stack">' + notice + body + '</div>';
+  mrPaintStudentsBox();
+  const tag = document.getElementById("mrRangeText");
+  if (tag) tag.textContent = mrState.rangeLabel || "";
+}
+
+/* ---------- جلب البيانات ---------- */
+
+function mrLoadWindows(id, uids) {
+  if (!mrSourceReady()) return;
+  const now = Date.now();
+  const today = mrYMD(now);
+  const spans = {
+    hour: [now - MR_HOUR, now],
+    today: [mrMidnight(today), now],
+    week: [now - 7 * MR_DAY, now],
+    month: [mrMidnight(today.slice(0, 7) + "-01"), now]
+  };
+  const keys = Object.keys(spans);
+  Promise.all(keys.map(function (k) {
+    return window.MarsadSource.summary({ from: spans[k][0], to: spans[k][1], uids: uids });
+  })).then(function (res) {
+    if (id !== mrState.reqId) return;
+    const w = {};
+    keys.forEach(function (k, i) {
+      w[k] = (res[i] && res[i].kpis && res[i].kpis.entries) || 0;
+    });
+    mrState.windows = w;
+    mrPaintWindows();
+  }).catch(function (err) {
+    console.error("[المرصد] نوافذ الدخول:", err);
+  });
+}
+
+function mrLoad() {
+  const id = ++mrState.reqId;
+  mrState.error = "";
   mrState.data = null;
-  mrState.loading = false;
-  if (mrState.error || !mrSourceReady()) {
-    mrPaintAll();
+  mrState.windows = null;
+  mrPaintWindows();
+
+  const range = mrRange();
+  mrState.rangeLabel = range.error ? "" : range.label;
+
+  if (range.error) {
+    mrState.error = range.error;
+    mrState.loading = false;
+    mrPaintResults();
     return;
   }
+
+  if (!mrSourceReady() || (mrState.scopeMode === "selected" && !mrState.selected.length)) {
+    mrState.loading = false;
+    mrPaintResults();
+    return;
+  }
+
   mrState.loading = true;
-  mrPaintAll();
-  try {
-    const res = await window.MarsadSource.summary({
-      from: r.from,
-      to: r.to,
-      uids: mrState.scopeMode === "selected" ? [...mrState.selected] : null
-    });
+  mrPaintResults();
+
+  const uids = mrState.scopeMode === "selected" ? mrState.selected.slice() : null;
+
+  Promise.resolve().then(function () {
+    return window.MarsadSource.summary({ from: range.from, to: range.to, uids: uids });
+  }).then(function (res) {
     if (id !== mrState.reqId) return;
     mrState.data = res || null;
-  } catch (e) {
-    console.error(e);
+  }).catch(function (err) {
     if (id !== mrState.reqId) return;
-    mrState.error = "تعذّر تحميل بيانات المرصد: " + (e.message || e);
-  } finally {
-    if (id === mrState.reqId) {
-      mrState.loading = false;
-      mrPaintAll();
-    }
-  }
+    console.error("[المرصد]", err);
+    mrState.data = null;
+    mrState.error = "تعذّر تحميل بيانات المرصد. حاول مرة أخرى.";
+  }).then(function () {
+    if (id !== mrState.reqId) return;
+    mrState.loading = false;
+    mrPaintResults();
+  });
+
+  mrLoadWindows(id, uids);
 }
-// ---------- الأحداث (تُربط مرة واحدة) ----------
-function mrBindEvents(box) {
-  if (box.dataset.mrBound === "1") return;
-  box.dataset.mrBound = "1";
-  box.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-mr-period],[data-mr-scope-mode],[data-mr-uid],[data-mr-apply],[data-mr-clear-sel]");
-    if (!t) return;
-    const d = t.dataset;
-    if (d.mrPeriod !== undefined) {
-      mrState.period = d.mrPeriod;
+
+/* ---------- تصدير CSV ---------- */
+
+function mrCsv(kind) {
+  const d = mrState.data;
+  let head, rows;
+  if (kind === "files") {
+    head = ["الملف", "المسار", "عدد الفتحات", "دقائق الدراسة"];
+    rows = ((d && d.topFiles) || []).map(function (f) {
+      return [f.title, f.path, f.opens, Math.round(f.minutes || 0)];
+    });
+  } else {
+    head = ["الطالب", "الدور", "عدد الدخول", "دقائق المذاكرة", "متوسط الجلسة (دقيقة)", "آخر ظهور"];
+    rows = mrStudentRows().map(function (s) {
+      return [s.name, MR_ROLE[s.role] || s.role, s.entries, Math.round(s.studyMinutes || 0),
+        Math.round(s.avgSessionMinutes || 0), mrTime(mrToMs(s.lastSeen))];
+    });
+  }
+  if (!rows.length) {
+    showToast("لا توجد بيانات للتصدير");
+    return;
+  }
+  const esc = function (v) {
+    return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
+  };
+  const lines = [head.map(esc).join(",")].concat(rows.map(function (r) {
+    return r.map(esc).join(",");
+  }));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "marsad-" + kind + "-" + mrYMD(Date.now()) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+/* ---------- الأحداث ---------- */
+
+function mrBindEvents() {
+  const c = document.getElementById("analyticsContainer");
+  if (!c || c.dataset.mrBound) return;
+  c.dataset.mrBound = "1";
+
+  c.addEventListener("click", function (e) {
+    const t = e.target;
+
+    const per = t.closest("[data-mr-period]");
+    if (per) {
+      mrState.period = per.dataset.mrPeriod;
       mrPaintToolbar();
       mrLoad();
       return;
     }
-    if (d.mrScopeMode !== undefined) {
-      mrState.scopeMode = d.mrScopeMode;
-      mrPaintScope();
-      mrLoad();
+
+    const sm = t.closest("[data-mr-scope-mode]");
+    if (sm) {
+      mrState.scopeMode = sm.dataset.mrScopeMode;
+      if (mrState.scopeMode === "all") {
+        mrState.selected = [];
+        mrPaintScope();
+        mrLoad();
+      } else {
+        mrState.data = null;
+        mrState.windows = null;
+        mrPaintWindows();
+        mrPaintScope();
+        mrPaintResults();
+      }
       return;
     }
-    if (d.mrUid !== undefined) {
-      const uid = d.mrUid;
+
+    const pick = t.closest("[data-mr-uid]");
+    if (pick) {
+      const uid = pick.dataset.mrUid;
       const i = mrState.selected.indexOf(uid);
-      if (i >= 0) {
+      if (i !== -1) {
         mrState.selected.splice(i, 1);
       } else if (mrState.selected.length >= MR_MAX_COMPARE) {
-        showToast(`الحد الأقصى ${MR_MAX_COMPARE} حسابات للمقارنة`);
+        showToast("أقصى عدد للمقارنة " + MR_MAX_COMPARE + " حسابات");
         return;
       } else {
         mrState.selected.push(uid);
       }
       mrPaintScope();
+      return;
+    }
+
+    if (t.closest("[data-mr-apply]")) {
       mrLoad();
       return;
     }
-    if (d.mrApply !== undefined) {
-      mrState.from = document.getElementById("mrFrom")?.value || "";
-      mrState.to = document.getElementById("mrTo")?.value || "";
-      mrLoad();
-      return;
-    }
-    if (d.mrClearSel !== undefined) {
+
+    if (t.closest("[data-mr-clear-sel]")) {
       mrState.selected = [];
+      mrState.data = null;
+      mrState.windows = null;
+      mrPaintWindows();
       mrPaintScope();
-      mrLoad();
+      mrPaintResults();
+      return;
+    }
+
+    const open = t.closest("[data-mr-open]");
+    if (open) {
+      if (typeof window.openStudent === "function") window.openStudent(open.dataset.mrOpen);
+      else showToast("ملف الطالب غير متاح");
+      return;
+    }
+
+    const csv = t.closest("[data-mr-csv]");
+    if (csv) {
+      mrCsv(csv.dataset.mrCsv);
+      return;
     }
   });
-  box.addEventListener("input", (e) => {
-    if (e.target.id === "mrSearch") {
-      mrState.search = e.target.value;
+
+  c.addEventListener("change", function (e) {
+    const t = e.target;
+    if (t.id === "mrMonth") {
+      mrState.month = t.value;
+      if (mrState.period === "pick") mrLoad();
+      return;
+    }
+    if (t.id === "mrFrom") {
+      mrState.from = t.value;
+      if (mrState.period === "custom") mrLoad();
+      return;
+    }
+    if (t.id === "mrTo") {
+      mrState.to = t.value;
+      if (mrState.period === "custom") mrLoad();
+      return;
+    }
+    if (t.id === "mrSort") {
+      mrState.sort = t.value;
+      mrPaintStudentsBox();
+    }
+  });
+
+  c.addEventListener("input", function (e) {
+    const t = e.target;
+    if (t.id === "mrScopeSearch") {
+      mrState.scopeSearch = t.value;
       mrPaintScopeList();
+      return;
     }
-  });
-  box.addEventListener("change", (e) => {
-    if (e.target.id === "mrMonth") {
-      mrState.month = e.target.value || mrState.month;
-      mrLoad();
+    if (t.id === "mrTblSearch") {
+      mrState.tableSearch = t.value;
+      mrPaintStudentsBox();
     }
   });
 }
-// ---------- نقطة الدخول (يستدعيها switchTab) ----------
+
+/* ---------- نقطة الدخول ---------- */
+
 function renderAnalyticsTab() {
   ensureMarsadStyles();
-  const box = document.getElementById("analyticsContainer");
-  if (!box) return;
-  mrInitDefaults();
-  if (!box.dataset.mrReady) {
-    box.innerHTML = mrShellHTML();
-    box.dataset.mrReady = "1";
-    mrBindEvents(box);
+  const c = document.getElementById("analyticsContainer");
+  if (!c) return;
+  if (!mrState.inited) mrInitDefaults();
+  if (!c.dataset.mrReady) {
+    c.innerHTML = mrShellHTML();
+    c.dataset.mrReady = "1";
+    mrBindEvents();
   }
-  mrPaintScope();   // تحديث قائمة الحسابات إن تغيّرت
-  mrLoad();         // يرسم الأدوات والنتائج
+  mrPaintToolbar();
+  mrPaintScope();
+  mrPaintWindows();
+  mrLoad();
 }
-Object.assign(window, {
-  renderAnalyticsTab,
-  marsadReload: mrLoad
-});
+
+Object.assign(window, { renderAnalyticsTab, marsadReload: mrLoad });
 window.renderAnalyticsTab = renderAnalyticsTab;
   /* =========================================================
    الجزء 7 من 7: الإشعارات وإغلاق النوافذ
