@@ -2250,7 +2250,7 @@ Object.assign(window, {
   approveDevice,
   rejectDevicePrompt
 });
-    /* =========================================================
+ /* =========================================================
    الجزء 6 من 7: تبويب المرصد (تحليلات الدخول والمذاكرة)
    ========================================================= */
 // ---------- ثوابت ----------
@@ -2433,7 +2433,6 @@ function ensureMarsadStyles() {
     .mr-label i{color:var(--accent,#a8741a)}
     .mr-toolbar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
     .mr-range{font-size:12.5px;color:var(--text-muted,#6b7280)}
-    .mr-err{color:var(--red,#b91c1c);font-weight:600}
     .mr-periods{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
     .mr-periods::-webkit-scrollbar{display:none}
     .mr-period{flex:0 0 auto;border:1px solid var(--line,#e5e7eb);background:var(--bg,#f4f6f8);color:var(--text,#1f2937);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;font-family:var(--font-ar,'Cairo'),sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -2525,58 +2524,78 @@ function ensureMarsadStyles() {
   document.head.appendChild(s);
 }
 // ---------- الرسوم البيانية (SVG بلا مكتبات) ----------
+// ملاحظة: كل قيمة داخل SVG تُحسب أولاً في متغير، ثم تُكتب في النص،
+// حتى لا يبقى أي رمز ${} حرفياً داخل السمات.
 function mrBarSvg(values, labels) {
-  const W = 480, H = 200, P = 26;
+  const W = 480;
+  const H = 200;
+  const P = 26;
   const n = values.length;
   const max = Math.max(1, ...values);
   const slot = (W - P * 2) / n;
+  const baseY = H - P;
   const bars = values.map((v, i) => {
     const h = Math.max(0, Math.round((v / max) * (H - P * 2)));
-    const x = P + i * slot + slot * 0.18;
-    return `<rect x="${x.toFixed(1)}" y="${H - P - h}" width="${(slot * 0.64).toFixed(1)}" height="${h}" rx="4" class="mr-bar-rect"><title>${labels[i]}: ${mrNum(v)}</title></rect>`;
+    const x = (P + i * slot + slot * 0.18).toFixed(1);
+    const w = (slot * 0.64).toFixed(1);
+    const y = baseY - h;
+    const tip = escapeHtml(String(labels[i])) + ": " + mrNum(v);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" class="mr-bar-rect"><title>${tip}</title></rect>`;
   }).join("");
-  const ticks = labels.map((l, i) => i % 3 === 0
-    ? `<text x="${(P + i * slot + slot / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(l)}</text>`
-    : "").join("");
-  return `
-    <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط ساعات الدخول">
-      <line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" class="mr-grid"/>
-      ${bars}${ticks}
-    </svg>`;
+  const ticks = labels.map((l, i) => {
+    if (i % 3 !== 0) return "";
+    const tx = (P + i * slot + slot / 2).toFixed(1);
+    return `<text x="${tx}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(l))}</text>`;
+  }).join("");
+  const axisY = baseY;
+  const x1 = P;
+  const x2 = W - P;
+  const viewBox = `0 0 ${W} ${H}`;
+  return `<svg viewBox="${viewBox}" class="mr-svg" role="img" aria-label="مخطط ساعات الدخول">` +
+    `<line x1="${x1}" x2="${x2}" y1="${axisY}" y2="${axisY}" class="mr-grid"/>` +
+    bars + ticks +
+    `</svg>`;
 }
 function mrLineSvg(points) {
-  const W = 600, H = 200, P = 28;
+  const W = 600;
+  const H = 200;
+  const P = 28;
   const n = points.length;
   const vals = points.map(p => Number(p.value) || 0);
   const max = Math.max(1, ...vals);
-  const x = i => (n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1));
-  const y = v => H - P - (v / max) * (H - P * 2);
-  const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join(" ");
-  const area = `${line} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z`;
+  const xOf = i => (n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1));
+  const yOf = v => H - P - (v / max) * (H - P * 2);
+  const pts = vals.map((v, i) => xOf(i).toFixed(1) + "," + yOf(v).toFixed(1));
+  const linePath = "M" + pts.join(" L");
+  const areaPath = linePath +
+    " L" + xOf(n - 1).toFixed(1) + "," + (H - P) +
+    " L" + xOf(0).toFixed(1) + "," + (H - P) + " Z";
   const grid = [0, 0.5, 1].map(f => {
     const gy = (H - P - f * (H - P * 2)).toFixed(1);
     return `<line x1="${P}" x2="${W - P}" y1="${gy}" y2="${gy}" class="mr-grid"/>`;
   }).join("");
-  const dots = points.map((p, i) =>
-    `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3.5" class="mr-dot"><title>${escapeHtml(String(p.label))}: ${mrNum(vals[i])}</title></circle>`
-  ).join("");
+  const dots = vals.map((v, i) => {
+    const cx = xOf(i).toFixed(1);
+    const cy = yOf(v).toFixed(1);
+    const tip = escapeHtml(String(points[i].label)) + ": " + mrNum(v);
+    return `<circle cx="${cx}" cy="${cy}" r="3.5" class="mr-dot"><title>${tip}</title></circle>`;
+  }).join("");
   const step = Math.max(1, Math.ceil(n / 6));
-  const labels = points.map((p, i) => i % step === 0
-    ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(p.label))}</text>`
-    : "").join("");
-  return `
-    <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط الدخول عبر الزمن">
-      <defs>
-        <linearGradient id="mrAreaG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#a8741a" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#a8741a" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      ${grid}
-      <path d="${area}" fill="url(#mrAreaG)"/>
-      <path d="${line}" class="mr-line"/>
-      ${dots}${labels}
-    </svg>`;
+  const labels = points.map((p, i) => {
+    if (i % step !== 0) return "";
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(p.label))}</text>`;
+  }).join("");
+  const defs = `<defs><linearGradient id="mrAreaG" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#a8741a" stop-opacity=".35"/>` +
+    `<stop offset="1" stop-color="#a8741a" stop-opacity="0"/>` +
+    `</linearGradient></defs>`;
+  const viewBox = `0 0 ${W} ${H}`;
+  return `<svg viewBox="${viewBox}" class="mr-svg" role="img" aria-label="مخطط الدخول عبر الزمن">` +
+    defs + grid +
+    `<path d="${areaPath}" fill="url(#mrAreaG)"/>` +
+    `<path d="${linePath}" class="mr-line"/>` +
+    dots + labels +
+    `</svg>`;
 }
 // ---------- الواجهة: الهيكل ----------
 function mrShellHTML() {
@@ -2621,26 +2640,29 @@ function mrRangeText() {
 function mrPaintToolbar() {
   const el = document.getElementById("mrToolbar");
   if (!el) return;
-  const today = mrYMD(mrTodayCairo());
-  const todayMonth = today.slice(0, 7);
+  const todayStr = mrYMD(mrTodayCairo());
+  const todayMonth = todayStr.slice(0, 7);
   const btns = MR_PERIODS.map(p => `
     <button type="button" class="mr-period ${mrState.period === p.key ? "active" : ""}" data-mr-period="${p.key}">
       <i class="fas ${p.icon}"></i>${escapeHtml(p.label)}
     </button>`).join("");
   let extra = "";
   if (mrState.period === "pick") {
+    const monthVal = escapeHtml(mrState.month);
     extra = `
       <div class="mr-inline">
         <label for="mrMonth">اختر الشهر</label>
-        <input type="month" id="mrMonth" value="${escapeHtml(mrState.month)}" max="${todayMonth}">
+        <input type="month" id="mrMonth" value="${monthVal}" max="${todayMonth}">
       </div>`;
   } else if (mrState.period === "custom") {
+    const fromVal = escapeHtml(mrState.from);
+    const toVal = escapeHtml(mrState.to);
     extra = `
       <div class="mr-inline">
         <label for="mrFrom">من</label>
-        <input type="date" id="mrFrom" value="${escapeHtml(mrState.from)}" max="${today}">
+        <input type="date" id="mrFrom" value="${fromVal}" max="${todayStr}">
         <label for="mrTo">إلى</label>
-        <input type="date" id="mrTo" value="${escapeHtml(mrState.to)}" max="${today}">
+        <input type="date" id="mrTo" value="${toVal}" max="${todayStr}">
         <button type="button" class="mr-apply" data-mr-apply><i class="fas fa-magnifying-glass-chart"></i> عرض</button>
       </div>`;
   }
@@ -2666,6 +2688,22 @@ function mrPaintScope() {
   const el = document.getElementById("mrScope");
   if (!el) return;
   const selectedMode = mrState.scopeMode === "selected";
+  const clearBtn = mrState.selected.length
+    ? `<button type="button" class="mr-link" data-mr-clear-sel>إلغاء التحديد</button>`
+    : "";
+  const tools = `
+      <div class="mr-scope-tools">
+        <div class="mr-search">
+          <i class="fas fa-magnifying-glass"></i>
+          <input id="mrSearch" type="search" placeholder="ابحث باسم الطالب أو معرّف الحساب" value="${escapeHtml(mrState.search)}">
+        </div>
+        <div class="mr-scope-count">
+          <strong>${mrState.selected.length}</strong> من ${MR_MAX_COMPARE} للمقارنة
+          ${clearBtn}
+        </div>
+      </div>
+      <div id="mrScopeList" class="mr-chips"></div>`;
+  const hint = `<p class="mr-hint"><i class="fas fa-circle-info"></i> التحليل يشمل جميع الحسابات. اختر "حسابات محددة" لعرض عدة طلاب جنباً إلى جنب للمقارنة.</p>`;
   el.innerHTML = `
     <div class="mr-scope-head">
       <span class="mr-label"><i class="fas fa-users"></i> نطاق التحليل</span>
@@ -2674,19 +2712,7 @@ function mrPaintScope() {
         <button type="button" class="${selectedMode ? "active" : ""}" data-mr-scope-mode="selected"><i class="fas fa-user-check"></i> حسابات محددة</button>
       </div>
     </div>
-    ${selectedMode ? `
-      <div class="mr-scope-tools">
-        <div class="mr-search">
-          <i class="fas fa-magnifying-glass"></i>
-          <input id="mrSearch" type="search" placeholder="ابحث باسم الطالب أو معرّف الحساب" value="${escapeHtml(mrState.search)}">
-        </div>
-        <div class="mr-scope-count">
-          <strong>${mrState.selected.length}</strong> من ${MR_MAX_COMPARE} للمقارنة
-          ${mrState.selected.length ? `<button type="button" class="mr-link" data-mr-clear-sel>إلغاء التحديد</button>` : ""}
-        </div>
-      </div>
-      <div id="mrScopeList" class="mr-chips"></div>`
-      : `<p class="mr-hint"><i class="fas fa-circle-info"></i> التحليل يشمل جميع الحسابات. اختر "حسابات محددة" لعرض عدة طلاب جنباً إلى جنب للمقارنة.</p>`}`;
+    ${selectedMode ? tools : hint}`;
   if (selectedMode) mrPaintScopeList();
 }
 function mrPaintScopeList() {
@@ -2731,16 +2757,18 @@ function mrStatusHTML(ready) {
 function mrDeltaHTML(v) {
   if (typeof v !== "number" || Number.isNaN(v)) return "";
   const up = v >= 0;
-  return `<span class="mr-delta ${up ? "up" : "down"}" title="مقارنة بالفترة السابقة"><i class="fas fa-arrow-${up ? "up" : "down"}"></i> ${mrNum(Math.abs(v))}%</span>`;
+  const cls = up ? "up" : "down";
+  const icon = up ? "fa-arrow-up" : "fa-arrow-down";
+  return `<span class="mr-delta ${cls}" title="مقارنة بالفترة السابقة"><i class="fas ${icon}"></i> ${mrNum(Math.abs(v))}%</span>`;
 }
 function mrKpisHTML(d) {
   const k = d?.kpis || {};
   const items = [
-    { icon: "fa-right-to-bracket", tone: "navy",   label: "عدد مرات الدخول",   value: mrNum(k.entries),                 delta: k.entriesDelta },
-    { icon: "fa-user-graduate",    tone: "gold",   label: "طلاب نشطون",        value: mrNum(k.activeStudents) },
-    { icon: "fa-hourglass-half",   tone: "green",  label: "ساعات المذاكرة",    value: mrMin(k.studyMinutes) },
-    { icon: "fa-stopwatch",        tone: "blue",   label: "متوسط مدة الجلسة",  value: mrMin(k.avgSessionMinutes) },
-    { icon: "fa-file-lines",       tone: "purple", label: "ملفات مفتوحة",      value: mrNum(k.filesOpened) }
+    { icon: "fa-right-to-bracket", tone: "navy",   label: "عدد مرات الدخول",  value: mrNum(k.entries),            delta: k.entriesDelta },
+    { icon: "fa-user-graduate",    tone: "gold",   label: "طلاب نشطون",       value: mrNum(k.activeStudents) },
+    { icon: "fa-hourglass-half",   tone: "green",  label: "ساعات المذاكرة",   value: mrMin(k.studyMinutes) },
+    { icon: "fa-stopwatch",        tone: "blue",   label: "متوسط مدة الجلسة", value: mrMin(k.avgSessionMinutes) },
+    { icon: "fa-file-lines",       tone: "purple", label: "ملفات مفتوحة",     value: mrNum(k.filesOpened) }
   ];
   return items.map(it => `
     <article class="mr-kpi tone-${it.tone}">
@@ -2758,25 +2786,27 @@ function mrFilesHTML(d) {
     return mrEmpty("fa-folder-open", "لا توجد ملفات مفتوحة بعد", "ستظهر هنا الملفات الأكثر فتحاً ومذاكرةً مرتبةً بحسب وقت المذاكرة.");
   }
   const max = Math.max(1, ...rows.map(r => Number(r.minutes) || 0));
-  return `
-    <div class="mr-table-wrap">
-      <table class="mr-table">
-        <thead>
-          <tr><th>#</th><th>الملف</th><th>المسار</th><th>مرات الفتح</th><th>وقت المذاكرة</th></tr>
-        </thead>
-        <tbody>
-          ${rows.slice(0, 50).map((r, i) => `
+  const body = rows.slice(0, 50).map((r, i) => {
+    const pct = Math.round(((Number(r.minutes) || 0) / max) * 100);
+    return `
             <tr>
               <td>${mrNum(i + 1)}</td>
               <td><strong>${escapeHtml(r.title || "—")}</strong></td>
               <td class="mr-path">${escapeHtml(r.path || "—")}</td>
               <td>${mrNum(r.opens)}</td>
               <td>
-                <div class="mr-mini"><span style="width:${Math.round(((Number(r.minutes) || 0) / max) * 100)}%"></span></div>
+                <div class="mr-mini"><span style="width:${pct}%"></span></div>
                 <small>${mrMin(r.minutes)}</small>
               </td>
-            </tr>`).join("")}
-        </tbody>
+            </tr>`;
+  }).join("");
+  return `
+    <div class="mr-table-wrap">
+      <table class="mr-table">
+        <thead>
+          <tr><th>#</th><th>الملف</th><th>المسار</th><th>مرات الفتح</th><th>وقت المذاكرة</th></tr>
+        </thead>
+        <tbody>${body}</tbody>
       </table>
     </div>`;
 }
@@ -2785,14 +2815,7 @@ function mrStudentsHTML(d) {
   if (!rows.length) {
     return mrEmpty("fa-user-group", "لا توجد بيانات للطلاب في هذه الفترة", "ستظهر هنا مقارنة الطلاب: عدد الدخول، ساعات المذاكرة، متوسط الجلسة، وآخر دخول.");
   }
-  return `
-    <div class="mr-table-wrap">
-      <table class="mr-table">
-        <thead>
-          <tr><th>الطالب</th><th>الدور</th><th>الدخول</th><th>ساعات المذاكرة</th><th>متوسط الجلسة</th><th>آخر دخول</th></tr>
-        </thead>
-        <tbody>
-          ${rows.slice(0, 200).map(s => `
+  const body = rows.slice(0, 200).map(s => `
             <tr>
               <td><strong>${escapeHtml(s.name || "مستخدم")}</strong></td>
               <td>${escapeHtml(MR_ROLE[s.role] || "Student")}</td>
@@ -2800,8 +2823,14 @@ function mrStudentsHTML(d) {
               <td>${mrMin(s.studyMinutes)}</td>
               <td>${mrMin(s.avgSessionMinutes)}</td>
               <td>${mrTime(s.lastSeen)}</td>
-            </tr>`).join("")}
-        </tbody>
+            </tr>`).join("");
+  return `
+    <div class="mr-table-wrap">
+      <table class="mr-table">
+        <thead>
+          <tr><th>الطالب</th><th>الدور</th><th>الدخول</th><th>ساعات المذاكرة</th><th>متوسط الجلسة</th><th>آخر دخول</th></tr>
+        </thead>
+        <tbody>${body}</tbody>
       </table>
     </div>`;
 }
@@ -2815,6 +2844,12 @@ function mrPaintResults() {
   const scopeNote = mrState.scopeMode === "selected"
     ? `مقارنة ${mrNum(mrState.selected.length)} حساب`
     : "جميع الحسابات";
+  const hoursChart = hoursReady
+    ? mrBarSvg(d.hours, MR_HOUR_LABELS)
+    : mrEmpty("fa-chart-column", "لا توجد جلسات بعد", "ستظهر ساعات الدخول هنا فور تسجيل الجلسات.");
+  const dailyChart = dailyReady
+    ? mrLineSvg(d.daily)
+    : mrEmpty("fa-chart-line", "لا يوجد اتجاه زمني بعد", "سيظهر منحنى الدخول اليومي عند توفر البيانات.");
   el.innerHTML = `
     <div class="mr-wrap" style="gap:12px">
       ${mrStatusHTML(ready)}
@@ -2825,18 +2860,14 @@ function mrPaintResults() {
             <h3><i class="fas fa-clock"></i> ساعات الدخول</h3>
             <span class="mr-sub">توزيع الجلسات على ساعات اليوم بتوقيت القاهرة</span>
           </header>
-          ${hoursReady
-            ? mrBarSvg(d.hours, MR_HOUR_LABELS)
-            : mrEmpty("fa-chart-column", "لا توجد جلسات بعد", "ستظهر ساعات الدخول هنا فور تسجيل الجلسات.")}
+          ${hoursChart}
         </section>
         <section class="mr-panel">
           <header class="mr-panel-head">
             <h3><i class="fas fa-chart-line"></i> الدخول عبر الزمن</h3>
             <span class="mr-sub">عدد الجلسات في كل يوم من الفترة</span>
           </header>
-          ${dailyReady
-            ? mrLineSvg(d.daily)
-            : mrEmpty("fa-chart-line", "لا يوجد اتجاه زمني بعد", "سيظهر منحنى الدخول اليومي عند توفر البيانات.")}
+          ${dailyChart}
         </section>
       </div>
       <div class="mr-grid-2">
@@ -2862,7 +2893,7 @@ function mrPaintAll() {
   mrPaintResults();
 }
 // ---------- جلب البيانات ----------
-// عقد المصدر (يُضاف في المرحلة الرابعة داخل shared.js عبر window.MarsadSource):
+// عقد المصدر (يُضاف لاحقاً داخل shared.js عبر window.MarsadSource):
 // summary({ from, to, uids }) => Promise<{
 //   kpis: { entries, entriesDelta, activeStudents, studyMinutes, avgSessionMinutes, filesOpened },
 //   hours: [24 أرقام],
