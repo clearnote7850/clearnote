@@ -189,7 +189,7 @@
   .history-item .hi-time { font-size: 10.5px; color: #8899aa; margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .history-item .hi-by { font-size: 10.5px; color: #8899aa; padding: 1px 8px; background: #f0f2f5; border-radius: 10px; font-weight: 700; }
 </style>
-<!-- ===== إضافات: زر الترحيل وتبويب المرصد (لا تغيّر ما سبق) ===== -->
+<!-- ===== إضافات: ترحيل البيانات + تبويب المستخدمين الجديد ===== -->
 <style>
   /* زر ترحيل البيانات الحساسة */
   .migrate-box { background: #fefaf0; border: 1px solid #efdcae; border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -200,69 +200,95 @@
   .btn-migrate { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 9px; font-family: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .btn-migrate:disabled { opacity: 0.6; cursor: wait; }
 
-  /* تبويب المرصد */
-  .an-toolbar { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-  .an-toolbar-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .an-title { font-family: Georgia, serif; font-size: 17px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
-  .an-title i { color: var(--accent); }
-  .an-range-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-  .an-periods { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
-  .an-custom { display: none; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 4px; }
-  .an-custom.show { display: flex; }
-  .an-custom .form-group { margin-bottom: 0; flex: 1; min-width: 130px; }
-  .an-custom .form-group label { font-size: 12px; }
-  .an-custom .form-group input { padding: 9px 10px; font-size: 13px; }
-  .an-scope { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; align-items: center; }
-  .an-scope-label { font-size: 12px; color: var(--muted); font-weight: 800; white-space: nowrap; }
+  /* ===== المستخدمون ===== */
+  .st-shell { display: flex; flex-direction: column; gap: 12px; }
+  .st-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .st-summary { grid-template-columns: repeat(4, 1fr); } }
+  .st-sum { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .st-sum strong { display: block; font-size: 21px; color: var(--navy); line-height: 1.2; }
+  .st-sum span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .st-sum-warn strong { color: var(--red); }
+  .st-tools { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .st-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .st-search { flex: 1; min-width: 180px; position: relative; }
+  .st-search i { position: absolute; top: 50%; transform: translateY(-50%); right: 12px; color: #9ca3af; font-size: 13px; }
+  .st-search input { width: 100%; padding: 10px 36px 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-family: inherit; font-size: 13px; background: #fafbfc; box-sizing: border-box; }
+  .st-select { flex: 0 0 auto; min-width: 170px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-family: inherit; font-size: 13px; background: #fff; color: var(--text); }
+  .st-filters { display: flex; flex-direction: column; gap: 8px; }
+  .st-line { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .st-line::-webkit-scrollbar { display: none; }
+  .st-chip { border: 1.5px solid var(--line); background: var(--card); color: var(--muted); border-radius: 20px; padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; }
+  .st-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .st-chip.warn.active { background: var(--accent); border-color: var(--accent); }
+  .st-chip .n { font-size: 11px; opacity: 0.8; }
+  .st-idprog { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .st-list { display: flex; flex-direction: column; gap: 10px; }
+  .st-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; transition: 0.15s; min-width: 0; }
+  .st-card:hover { border-color: #c9d6ee; box-shadow: 0 4px 12px rgba(21,39,65,0.08); }
+  .st-card.st-review { border-inline-start: 4px solid var(--red); }
+  .st-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .st-num { font-size: 11px; font-weight: 800; color: var(--muted); min-width: 26px; text-align: center; background: var(--line-soft); border-radius: 8px; padding: 3px 4px; flex-shrink: 0; }
+  .st-av { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--navy-light, #2a3f5f)); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+  .st-av.big { width: 52px; height: 52px; font-size: 19px; border-radius: 16px; }
+  .st-id { flex: 1; min-width: 0; }
+  .st-name { font-weight: 800; color: var(--navy); font-size: 14.5px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .st-name-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .st-sub { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .st-uname { direction: ltr; font-size: 11.5px; }
+  .st-warn { color: #fff; background: var(--red); width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .st-bday { font-size: 11px; font-weight: 800; color: #8a5a0b; background: #fff4df; border-radius: 20px; padding: 3px 9px; white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .st-data { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .st-data div { background: #fafbfc; border: 1px solid var(--line-soft); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .st-data i { color: var(--accent); font-size: 12px; flex-shrink: 0; }
+  .st-data span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .st-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .st-idstate { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+  .st-idstate.ok { background: #e8f5e9; color: var(--green); }
+  .st-idstate.review { background: #fbeaea; color: var(--red); }
+  .st-idstate.missing { background: var(--line-soft); color: var(--muted); }
+  .st-idstate.pending, .st-idstate.unknown { background: #eef2fa; color: var(--navy); }
+  .st-more { border: none; background: var(--navy); color: #fff; border-radius: 9px; padding: 7px 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 
-  .an-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (min-width: 640px) { .an-cards { grid-template-columns: repeat(4, 1fr); } }
-  .an-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
-  .an-card::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--navy), var(--accent)); }
-  .an-card .an-ic { width: 32px; height: 32px; border-radius: 9px; background: #eef2fa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 8px; }
-  .an-card .an-val { font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.2; }
-  .an-card .an-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
-  .an-card .an-delta { font-size: 11px; font-weight: 800; margin-top: 6px; }
-  .an-delta.up { color: var(--green); }
-  .an-delta.down { color: var(--red); }
-  .an-delta.flat { color: var(--muted); }
-
-  .an-panels { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 768px) { .an-panels { grid-template-columns: 1fr 1fr; } .an-panel.wide { grid-column: 1 / -1; } }
-  .an-panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-width: 0; }
-  .an-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .an-panel-title { font-weight: 800; color: var(--navy); font-size: 14px; display: flex; align-items: center; gap: 6px; }
-  .an-panel-title i { color: var(--accent); font-size: 13px; }
-  .an-panel-note { font-size: 11px; color: var(--muted); }
-
-  .an-bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 10px; border-bottom: 1px solid var(--line); }
-  .an-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
-  .an-bar { width: 100%; max-width: 38px; background: linear-gradient(180deg, var(--navy-light), var(--navy)); border-radius: 6px 6px 0 0; min-height: 3px; transition: height .4s ease; }
-  .an-bar-val { font-size: 10px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-  .an-bar-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-  .an-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .an-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 480px; }
-  .an-table th { text-align: right; color: var(--muted); font-weight: 800; font-size: 11.5px; padding: 8px 10px; background: var(--line-soft); border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .an-table th:first-child { border-radius: 0 8px 0 0; }
-  .an-table th:last-child { border-radius: 8px 0 0 0; }
-  .an-table td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); color: var(--text); vertical-align: middle; }
-  .an-table tr:last-child td { border-bottom: none; }
-  .an-table .an-rank { width: 26px; height: 26px; border-radius: 50%; background: #eef2fa; color: var(--navy); font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
-  .an-table .an-rank.gold { background: linear-gradient(135deg,#d4af37,#f4e5b1); color: #4a2f0a; }
-  .an-bar-mini { height: 6px; background: var(--line-soft); border-radius: 4px; overflow: hidden; min-width: 80px; }
-  .an-bar-mini span { display: block; height: 100%; background: linear-gradient(90deg, var(--navy-light), var(--accent)); border-radius: 4px; }
-
-  .an-hours { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
-  .an-hour { height: 34px; border-radius: 6px; background: #eef2fa; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; color: var(--navy); }
-  .an-hour.hot { background: var(--navy); color: #fff; }
-  .an-legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
-
-  .an-empty { text-align: center; padding: 40px 16px; color: var(--muted); }
-  .an-empty i { font-size: 40px; color: var(--line); display: block; margin-bottom: 10px; }
-  .an-empty h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--navy); font-weight: 800; }
-  .an-empty p { margin: 0; font-size: 12.5px; line-height: 1.7; }
-  .an-soon { display: inline-block; font-size: 10.5px; font-weight: 800; color: var(--accent); background: #fdf6e7; padding: 2px 10px; border-radius: 20px; margin-top: 8px; }
+  /* ===== بطاقة الطالب (النافذة) ===== */
+  .st-modal-box { max-width: 680px; }
+  @media (min-width: 768px) { #studentModal { align-items: center; } #studentModal .modal-box { border-radius: 20px; } }
+  .st-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; position: relative; }
+  .st-dhead .st-name { font-size: 16px; }
+  .st-x { position: absolute; top: 0; left: 0; border: none; background: var(--line-soft); color: var(--muted); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; }
+  .st-sec { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: var(--card); }
+  .st-sec h4 { margin: 0 0 10px; font-size: 14px; color: var(--navy); display: flex; align-items: center; gap: 7px; }
+  .st-sec h4 i { color: var(--accent); }
+  .st-kv { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  @media (min-width: 520px) { .st-kv { grid-template-columns: 1fr 1fr; } }
+  .st-kv-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12.5px; padding: 7px 10px; background: #fafbfc; border-radius: 9px; border: 1px solid var(--line-soft); min-width: 0; }
+  .st-kv-row.wide { grid-column: 1 / -1; }
+  .st-kv-row b { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .st-kv-row span { color: var(--text); text-align: start; overflow-wrap: anywhere; min-width: 0; }
+  .st-verdict { border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; display: flex; gap: 8px; align-items: flex-start; line-height: 1.6; }
+  .st-verdict.ok { background: #e8f5e9; color: var(--green); }
+  .st-verdict.review { background: #fbeaea; color: var(--red); }
+  .st-verdict.missing { background: var(--line-soft); color: var(--muted); }
+  .st-nid-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .st-nid { font-family: monospace; font-size: 14px; letter-spacing: 1px; direction: ltr; background: #fafbfc; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+  .st-btn-sm { border: 1px solid var(--line); background: var(--line-soft); color: var(--navy); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+  .st-checks { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .st-check { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.6; }
+  .st-check i { margin-top: 4px; width: 14px; flex-shrink: 0; }
+  .st-check.ok i { color: var(--green); }
+  .st-check.bad i { color: var(--red); }
+  .st-hint { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
+  .st-dev { background: #fafbfc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .st-dev-ua { font-size: 11px; color: var(--muted); direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-dev-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .st-dev-status { font-weight: 800; font-size: 11.5px; }
+  .st-dev-status.approved { color: var(--green); }
+  .st-dev-status.blocked { color: var(--red); }
+  .st-dev-status.pending { color: var(--accent); }
+  .st-dev-acts { display: flex; gap: 4px; }
+  .st-dev-ok { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+  .st-dev-no { background: #fbeaea !important; color: var(--red) !important; border-color: #fbeaea !important; }
+  .st-msg-input { width: 100%; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 13.5px; background: #fafbfc; box-sizing: border-box; margin-bottom: 8px; }
+  textarea.st-msg-input { resize: vertical; min-height: 84px; }
 </style>
 </head>
 <body>
@@ -298,14 +324,7 @@
   <button data-tab="requests" onclick="switchTab('requests')"><i class="fas fa-inbox"></i><span>الطلبات</span><span class="nav-dot" id="reqDotNav">0</span></button>
   <button data-tab="analytics" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i><span>المرصد</span></button>
 </nav>
-<div class="modal-overlay" id="deviceModal"><div class="modal-box"><h3>الأجهزة</h3><div id="deviceList" style="margin-top:15px;"></div><button class="btn-cancel" style="width:100%; margin-top:15px;" onclick="closeModal('deviceModal')">إغلاق</button></div></div>
-<div class="modal-overlay" id="historyModal">
-  <div class="modal-box">
-    <h3 id="historyModalTitle">سجل التعديلات</h3>
-    <div id="historyContent" style="margin-top:8px;"></div>
-    <button class="btn-cancel" style="width:100%; margin-top:14px;" onclick="closeModal('historyModal')">إغلاق</button>
-  </div>
-</div>
+<div class="modal-overlay" id="studentModal"><div class="modal-box st-modal-box" id="studentModalBox"></div></div>
 <div class="modal-overlay" id="nodeModal"><div class="modal-box"><h3 id="modalTitle">إضافة</h3><input type="hidden" id="nodeParentId"><input type="hidden" id="nodeType"><div class="form-group"><label>العنوان</label><input type="text" id="nodeTitle"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('nodeModal')">إلغاء</button><button class="btn-save" onclick="saveNode()">حفظ</button></div></div></div>
 <div class="modal-overlay" id="manageModal"><div class="modal-box"><h3 id="manageTitle">إدارة</h3><div class="modules-grid"><div class="module-item" onclick="openCodeEditor('explain', 'الشرح')"><div class="module-icon icon-explain"><i class="fas fa-file-alt"></i></div><div class="module-title">الشرح</div></div><div class="module-item" onclick="openVideoManager()"><div class="module-icon icon-video"><i class="fas fa-video"></i></div><div class="module-title">فيديو</div></div><div class="module-item" onclick="openCodeEditor('questions', 'أسئلة')"><div class="module-icon icon-questions"><i class="fas fa-question-circle"></i></div><div class="module-title">أسئلة</div></div><div class="module-item" onclick="openCodeEditor('summary', 'ملخص')"><div class="module-icon icon-summary"><i class="fas fa-clipboard-list"></i></div><div class="module-title">ملخص</div></div><div class="module-item" onclick="openCodeEditor('terms', 'مصطلحات')"><div class="module-icon icon-terms"><i class="fas fa-book"></i></div><div class="module-title">مصطلحات</div></div></div><button class="btn-cancel" style="width:100%;" onclick="closeModal('manageModal')">إغلاق</button></div></div>
 <div class="modal-overlay" id="codeModal"><div class="modal-box"><h3 id="codeTitle">إضافة كود</h3><input type="hidden" id="currentNodeId"><input type="hidden" id="currentModuleKey"><div class="form-group"><label>عنوان</label><input type="text" id="moduleTitleInput"></div><div class="form-group"><label>الصلاحية</label><select id="moduleAccessInput"><option value="public">عام</option><option value="paid">مدفوع</option></select></div><div class="form-group"><label>ارفع ملف HTML</label><div class="html-upload-zone" id="htmlUploadZone" onclick="document.getElementById('htmlFileInput').click()"><i class="fas fa-cloud-upload-alt"></i><div class="up-text">اضغط لاختيار</div><div class="up-sub">.html</div></div><input type="file" id="htmlFileInput" accept=".html,.htm,text/html" style="display:none" onchange="handleHtmlFileUpload(event)"><div class="html-file-info" id="htmlFileInfo"></div></div><div class="divider-text">أو</div><div class="form-group"><label>الصق الكود</label><textarea id="moduleCode" rows="8" style="font-family:monospace;font-size:13px;"></textarea></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('codeModal')">إلغاء</button><button class="btn-save" onclick="saveModuleCode()">حفظ</button></div></div></div>
@@ -316,16 +335,19 @@
   <div class="notif-panel-body" id="notifBody"><p style="text-align:center; color:var(--muted); padding:40px;">لا توجد إشعارات</p></div>
   <div class="notif-panel-footer"><button onclick="markAllRead()">تعليم الكل كمقروء</button></div>
 </div>
-<script type="module">
+// ===================== الاستيرادات =====================
 import {
   db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
   listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
-  createNotification, escapeHtml, getProfileHistory, uploadVideo
+  createNotification, escapeHtml, getProfileHistory, uploadVideo,
+  migrateSensitiveData, getPrivateData, getContactValue
 } from "./shared.js";
 import {
-  collection, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp, writeBatch
+  collection, getDocs, getDoc, addDoc, doc, updateDoc, deleteDoc,
+  serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+// ===================== الحالة =====================
 let treeData = [];
 let allUsers = [];
 let allSubRequests = [];
@@ -335,151 +357,228 @@ let openNodes = new Set();
 let videoItemCounter = 0;
 let adminNotifs = [];
 let adminNotifUnsub = null;
-let currentTab = 'tree';
-let reqTypeFilter = 'all';
-let reqStatusFilter = 'pending';
-
-/* ===== Init ===== */
-onAuth(async (user, userData) => {
-  currentAdminUid = user ? user.uid : null;
-  if (!user || !isAdmin(userData)) { goTo("index.html"); return; }
-  try {
-    adminNotifUnsub = listenAdminNotifications((notifs) => {
-      adminNotifs = notifs;
-      renderNotifBadges();
-      renderNotifPanel();
-    });
-  } catch (e) { console.warn('notif listener failed:', e); }
-  await loadAllData();
-});
+let currentTab = "tree";
+let reqTypeFilter = "all";
+let reqStatusFilter = "pending";
 let currentAdminUid = null;
-window.doLogout = async () => {
+
+// ===================== الدخول =====================
+onAuth(async (user) => {
+  if (!user) {
+    goTo("index.html");
+    return;
+  }
+  currentAdminUid = user.uid;
+
+  const snap = await getDoc(doc(db, "users", user.uid));
+  const role = snap.exists() ? snap.data().role : null;
+  if (role !== "admin") {
+    goTo("index.html");
+    return;
+  }
+
   if (adminNotifUnsub) adminNotifUnsub();
+  adminNotifUnsub = listenAdminNotifications((items) => {
+    adminNotifs = items || [];
+    renderNotifBadges();
+    renderNotifPanel();
+  });
+
+  loadAllData();
+});
+
+window.doLogout = async function () {
+  if (adminNotifUnsub) {
+    adminNotifUnsub();
+    adminNotifUnsub = null;
+  }
   await signOutUser();
   goTo("index.html");
 };
 
-window.switchTab = function(tab) {
+// ===================== التنقل بين التبويبات =====================
+window.switchTab = function (tab) {
   currentTab = tab;
-  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['tree', 'students', 'requests', 'analytics'].forEach(name => {
-    const el = document.getElementById(name + 'Container');
-    if (el) el.style.display = name === tab ? 'block' : 'none';
+
+  document.querySelectorAll("[data-tab]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.tab === tab);
   });
-  // يُستدعى عند فتح تبويب المرصد (تُعرَّف دالته في جزء لاحق)
-  if (tab === 'analytics' && typeof window.renderAnalyticsTab === 'function') {
+
+  const containers = {
+    tree: "treeContainer",
+    students: "studentsContainer",
+    requests: "requestsContainer",
+    analytics: "analyticsContainer",
+  };
+  Object.entries(containers).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = key === tab ? "" : "none";
+  });
+
+  if (tab === "analytics" && typeof window.renderAnalyticsTab === "function") {
     window.renderAnalyticsTab();
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-/* ===== Load ===== */
-async function loadAllData() {
-  showSkeletons();
-  saveOpenState();
-  const errors = [];
-  try {
-    const snap = await getDocs(collection(db, "content_tree"));
-    treeData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+// ===================== التحميل =====================
+function hideLoading() {
+  const el = document.getElementById("loadingOverlay");
+  if (el) el.style.display = "none";
+}
 
-    // معالجة العناصر القديمة التي لا تحتوي على order
-    treeData.forEach((n, i) => {
-      if (n.order === undefined || n.order === null) n.order = Date.now() + i;
-    });
-    // الترتيب المبدئي
-    treeData.sort((a, b) => (a.order || 0) - (b.order || 0));
-  } catch (e) { console.warn('tree failed:', e); errors.push('المحتوى'); treeData = []; }
-  try {
-    const snap = await getDocs(collection(db, "users"));
-    allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (e) { console.warn('users failed:', e); errors.push('المستخدمون'); allUsers = []; }
-  try {
-    const snap = await getDocs(collection(db, "subscription_requests"));
-    allSubRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (e) { console.warn('subreqs failed:', e); errors.push('طلبات الاشتراك'); allSubRequests = []; }
-  try {
-    const snap = await getDocs(collection(db, "verification_requests"));
-    allVerifications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (e) { console.warn('verif failed:', e); errors.push('التوثيق'); allVerifications = []; }
-  try { allDevices = await loadAllDevicesInParallel(); }
-  catch (e) { console.warn('devices failed:', e); errors.push('الأجهزة'); allDevices = []; }
+function showSkeletons() {
+  const html = `
+    <div style="padding:32px 16px;text-align:center;color:var(--text-muted);">
+      <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+    </div>`;
+  ["treeContainer", "studentsContainer", "requestsContainer"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
 
-  const banner = document.getElementById('errorBanner');
-  if (errors.length > 0) {
-    banner.innerHTML = `<strong>تعذر تحميل بعض البيانات:</strong> ${errors.join('، ')}. الصفحة تعمل بشكل جزئي.`;
-    banner.classList.add('show');
-  } else {
-    banner.classList.remove('show');
-  }
-  hideLoading();
-  renderTree();
-  renderUsers();
-  renderRequests();
-  updateAllBadges();
+function isVerifiedUser(u) {
+  if (!u.isVerified) return false;
+  if (!u.verifiedUntil) return true;
+  const ms = u.verifiedUntil.toMillis
+    ? u.verifiedUntil.toMillis()
+    : new Date(u.verifiedUntil).getTime();
+  return ms > Date.now();
 }
 
 async function loadAllDevicesInParallel() {
-  const promises = allUsers.map(async (user) => {
-    try {
-      const snap = await getDocs(collection(db, 'devices', user.id, 'list'));
-      return snap.docs.map(d => ({
-        id: d.id, ...d.data(),
-        _uid: user.id,
-        _userName: user.name || 'بدون اسم',
-        _userRole: user.badgeType === 'founder' ? 'founder' : (user.role || 'student'),
-        _userVerified: !!user.isVerified && (() => {
-          try {
-            const until = user.verifiedUntil?.toDate ? user.verifiedUntil.toDate() : (user.verifiedUntil ? new Date(user.verifiedUntil) : null);
-            return !until || until > new Date();
-          } catch (e) { return false; }
-        })()
-      }));
-    } catch (e) { return []; }
+  const results = await Promise.allSettled(
+    allUsers.map((u) => getDocs(collection(db, "devices", u.id, "list")))
+  );
+
+  const devices = [];
+  let failed = false;
+
+  results.forEach((res, i) => {
+    const u = allUsers[i];
+    if (res.status !== "fulfilled") {
+      failed = true;
+      return;
+    }
+    res.value.docs.forEach((d) => {
+      devices.push({
+        id: d.id,
+        ...d.data(),
+        _uid: u.id,
+        _userName: u.name || "مستخدم",
+        _userRole: u.badgeType === "founder" ? "founder" : u.role,
+        _userVerified: isVerifiedUser(u),
+      });
+    });
   });
-  const results = await Promise.all(promises);
-  return results.flat();
+
+  allDevices = devices;
+  return { failed };
 }
 
-function hideLoading() { document.getElementById('loadingOverlay').classList.add('hide'); }
+async function loadAllData() {
+  showSkeletons();
+  const failed = [];
 
-function showSkeletons() {
-  const skel = `<div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>`;
-  ['treeContainer', 'studentsContainer', 'requestsContainer'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = skel;
-  });
+  try {
+    const labels = ["المحتوى", "المستخدمون", "طلبات الاشتراك", "طلبات التوثيق"];
+    const [treeRes, usersRes, subRes, verRes] = await Promise.allSettled([
+      getDocs(collection(db, "content_tree")),
+      getDocs(collection(db, "users")),
+      getDocs(collection(db, "subscription_requests")),
+      getDocs(collection(db, "verification_requests")),
+    ]);
+
+    if (treeRes.status === "fulfilled") {
+      treeData = treeRes.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+      treeData.forEach((n, i) => {
+        if (typeof n.order !== "number") n.order = i;
+      });
+      treeData.sort((a, b) => a.order - b.order);
+    } else {
+      failed.push(labels[0]);
+    }
+
+    if (usersRes.status === "fulfilled") {
+      allUsers = usersRes.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } else {
+      failed.push(labels[1]);
+    }
+
+    if (subRes.status === "fulfilled") {
+      allSubRequests = subRes.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } else {
+      failed.push(labels[2]);
+    }
+
+    if (verRes.status === "fulfilled") {
+      allVerifications = verRes.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } else {
+      failed.push(labels[3]);
+    }
+
+    const devResult = await loadAllDevicesInParallel();
+    if (devResult.failed) failed.push("الأجهزة");
+
+    const banner = document.getElementById("errorBanner");
+    if (banner) {
+      if (failed.length) {
+        banner.style.display = "block";
+        banner.innerHTML = `<i class="fas fa-triangle-exclamation"></i> تعذّر تحميل: ${failed
+          .map((x) => escapeHtml(x))
+          .join("، ")}`;
+      } else {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+      }
+    }
+
+    renderTree();
+    renderUsers();
+    renderRequests();
+    updateAllBadges();
+  } catch (err) {
+    console.error(err);
+    showToast("حدث خطأ أثناء تحميل البيانات", "error");
+  } finally {
+    hideLoading();
+  }
 }
 
-/* ===== Badges ===== */
+// ===================== شارات الطلبات =====================
 function updateAllBadges() {
-  const pendingSubs = allSubRequests.filter(r => r.status === 'pending').length;
-  const pendingVerif = allVerifications.filter(v => v.status === 'pending').length;
-  const pendingDevices = allDevices.filter(d => d.status === 'pending').length;
-  const totalPending = pendingSubs + pendingVerif + pendingDevices;
-  const reqDot = document.getElementById('reqDot');
-  if (reqDot) { reqDot.style.display = totalPending > 0 ? 'inline-block' : 'none'; reqDot.textContent = totalPending > 9 ? '9+' : totalPending; }
-  const reqDotNav = document.getElementById('reqDotNav');
-  if (reqDotNav) { reqDotNav.classList.toggle('show', totalPending > 0); reqDotNav.textContent = totalPending > 9 ? '9+' : totalPending; }
-}
+  const pendingSubs = allSubRequests.filter((r) => r.status === "pending").length;
+  const pendingVer = allVerifications.filter((r) => r.status === "pending").length;
+  const pendingDev = allDevices.filter((d) => d.status === "pending").length;
+  const total = pendingSubs + pendingVer + pendingDev;
 
-/* ===== Tree & Drag and Drop ===== */
+  ["reqDot", "reqDotNav"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (total > 0) {
+      el.textContent = total > 9 ? "9+" : String(total);
+      el.style.display = "";
+    } else {
+      el.style.display = "none";
+    }
+  });
+}
+  // ===================== الشجرة والسحب والإفلات =====================
 function saveOpenState() {
   document.querySelectorAll('.children-area').forEach(el => {
     if (el.classList.contains('active')) openNodes.add(el.id.replace('children-', ''));
     else openNodes.delete(el.id.replace('children-', ''));
   });
 }
-
 function renderTree() {
   const container = document.getElementById('treeContainer');
   const rootNodes = treeData.filter(n => n.parentId === "root").sort((a, b) => (a.order || 0) - (b.order || 0));
-
   if (rootNodes.length === 0) {
     container.innerHTML = `<button class="btn-primary-action" onclick="openAddModal(null, 'root')"><i class="fas fa-plus"></i> إضافة سنة دراسية</button><div class="empty-box"><i class="fas fa-sitemap"></i><h3>لا يوجد محتوى</h3><p>ابدأ بإضافة سنة دراسية</p></div>`;
     return;
   }
-
   // وضع الجذور داخل حاوية قابلة للسحب
   container.innerHTML = `
     <button class="btn-primary-action" onclick="openAddModal(null, 'root')"><i class="fas fa-plus"></i> إضافة سنة دراسية</button>
@@ -487,11 +586,9 @@ function renderTree() {
       ${buildTreeHTML(rootNodes)}
     </div>
   `;
-
   // تفعيل السحب والإفلات بعد بناء الشجرة
   setTimeout(initSortables, 100);
 }
-
 function buildTreeHTML(nodes) {
   return nodes.map(node => {
     const children = treeData.filter(n => n.parentId === node.id).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -499,14 +596,11 @@ function buildTreeHTML(nodes) {
     const isOpen = openNodes.has(node.id);
     const iconClass = isModule ? (node.type === 'module_video' ? 'fa-video' : 'fa-file') : 'fa-folder';
     const title = escapeHtml(node.title || '').replace(/'/g, '&#39;');
-
     // مقبض السحب
     const dragHandle = `<div class="drag-handle"><i class="fas fa-grip-vertical"></i></div>`;
-
     const actions = isModule
       ? `<button class="action-btn" onclick="editModule('${node.id}')"><i class="fas fa-edit"></i></button><button class="action-btn danger" onclick="deleteNode('${node.id}')"><i class="fas fa-trash"></i></button>`
       : `<button class="action-btn" onclick="editNode('${node.id}')"><i class="fas fa-edit"></i></button><button class="action-btn manage" onclick="openManage('${node.id}', '${title}')"><i class="fas fa-cog"></i></button><button class="action-btn" onclick="openAddModal('${node.id}', '${node.type}')"><i class="fas fa-plus"></i></button><button class="action-btn danger" onclick="deleteNode('${node.id}')"><i class="fas fa-trash"></i></button>`;
-
     return `
       <div class="tree-group" data-id="${node.id}">
         <div class="node-card">
@@ -532,7 +626,6 @@ function buildTreeHTML(nodes) {
       </div>`;
   }).join('');
 }
-
 // تهيئة مكتبة السحب والإفلات
 function initSortables() {
   document.querySelectorAll('.sortable-container').forEach(el => {
@@ -556,7 +649,6 @@ function initSortables() {
     });
   });
 }
-
 // حفظ الترتيب الجديد في قاعدة البيانات دفعة واحدة
 async function saveNewOrder(container) {
   const parentId = container.getAttribute('data-parent-id');
@@ -567,7 +659,6 @@ async function saveNewOrder(container) {
   items.forEach((item, index) => {
     const id = item.getAttribute('data-id');
     const newOrder = index + 1;
-
     // تحديث البيانات المحلية
     const node = treeData.find(n => n.id === id);
     if (node) {
@@ -590,7 +681,6 @@ async function saveNewOrder(container) {
     }
   }
 }
-
 window.toggleChildren = function(id) {
   const el = document.getElementById(`children-${id}`);
   if (el) {
@@ -599,7 +689,8 @@ window.toggleChildren = function(id) {
     else openNodes.delete(id);
   }
 };
-  /* ===== Content: add / edit / delete ===== */
+
+/* ===== Content: add / edit / delete ===== */
 window.openAddModal = function(parentId, parentType) {
   let newType = parentType === 'root' ? 'year' : parentType === 'year' ? 'program' : parentType === 'program' ? 'subject' : 'custom';
   document.getElementById("modalTitle").textContent = "إضافة";
@@ -609,7 +700,6 @@ window.openAddModal = function(parentId, parentType) {
   document.getElementById("nodeModal").dataset.editId = "";
   document.getElementById("nodeModal").classList.add("active");
 };
-
 window.editNode = function(id) {
   const node = treeData.find(n => n.id === id);
   if (!node) return;
@@ -620,17 +710,14 @@ window.editNode = function(id) {
   document.getElementById("nodeModal").dataset.editId = id;
   document.getElementById("nodeModal").classList.add("active");
 };
-
 window.saveNode = async function() {
   const parentId = document.getElementById("nodeParentId").value;
   const type = document.getElementById("nodeType").value;
   const title = document.getElementById("nodeTitle").value.trim();
   const editId = document.getElementById("nodeModal").dataset.editId;
   if (!title) return;
-
   const siblings = treeData.filter(n => n.parentId === parentId);
   const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
-
   try {
     if (editId) await updateDoc(doc(db, "content_tree", editId), { title });
     else await addDoc(collection(db, "content_tree"), { parentId, type, title, order: newOrder, createdAt: serverTimestamp() });
@@ -638,13 +725,11 @@ window.saveNode = async function() {
     loadAllData();
   } catch (e) { showToast("حدث خطأ", "error"); }
 };
-
 window.openManage = function(nodeId, nodeTitle) {
   document.getElementById("manageTitle").textContent = `إدارة: ${nodeTitle}`;
   document.getElementById("manageModal").dataset.currentNodeId = nodeId;
   document.getElementById("manageModal").classList.add("active");
 };
-
 window.deleteNode = async function(id) {
   if (treeData.some(n => n.parentId === id)) { showToast('احذف المحتوى الداخلي أولاً', 'error'); return; }
   if (!confirm("حذف؟")) return;
@@ -666,7 +751,6 @@ window.openCodeEditor = function(moduleKey, moduleTitle) {
   closeModal('manageModal');
   document.getElementById("codeModal").classList.add("active");
 };
-
 function resetHtmlUploadZone() {
   const zone = document.getElementById('htmlUploadZone');
   zone.classList.remove('success');
@@ -676,7 +760,6 @@ function resetHtmlUploadZone() {
   document.getElementById('htmlFileInput').value = '';
   document.getElementById('htmlFileInfo').classList.remove('show');
 }
-
 window.handleHtmlFileUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -697,7 +780,6 @@ window.handleHtmlFileUpload = function(event) {
   };
   reader.readAsText(file);
 };
-
 window.saveModuleCode = async function() {
   const nodeId = document.getElementById("currentNodeId").value;
   const moduleKey = document.getElementById("currentModuleKey").value;
@@ -706,10 +788,8 @@ window.saveModuleCode = async function() {
   const code = document.getElementById("moduleCode").value;
   if (!code || !code.trim()) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
   const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
-
   const siblings = treeData.filter(n => n.parentId === nodeId);
   const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
-
   try {
     if (existing) await updateDoc(doc(db, "content_tree", existing.id), { title, access, htmlContent: code });
     else await addDoc(collection(db, "content_tree"), { parentId: nodeId, type: 'module_' + moduleKey, title, access, htmlContent: code, order: newOrder, createdAt: serverTimestamp() });
@@ -719,7 +799,6 @@ window.saveModuleCode = async function() {
     showToast('تم الحفظ ✓');
   } catch (e) { showToast('خطأ', 'error'); }
 };
-
 window.editModule = async function(nodeId) {
   const node = treeData.find(n => n.id === nodeId);
   if (!node) return;
@@ -763,17 +842,14 @@ window.openVideoManager = function() {
   closeModal('manageModal');
   document.getElementById('videoModal').classList.add('active');
 };
-
 window.addVideoItem = function() {
   addVideoItemWithData(null);
 };
-
 function extractYtId(url) {
   if (!url) return null;
   const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : null;
 }
-
 function addVideoItemWithData(v) {
   const index = videoItemCounter++;
   const container = document.getElementById('videoItemsContainer');
@@ -823,22 +899,18 @@ function addVideoItemWithData(v) {
   container.insertAdjacentHTML('beforeend', html);
   updateVideoLabels();
 }
-
 function updateVideoLabels() {
   document.querySelectorAll('#videoItemsContainer .video-item').forEach((item, i) => {
     const h = item.querySelector('.video-item-header strong');
     if (h) h.textContent = `فيديو ${i + 1}`;
   });
 }
-
 window.removeVideoItem = function(btn) { btn.closest('.video-item').remove(); updateVideoLabels(); };
-
 window.toggleVideoSource = function(select) {
   const item = select.closest('.video-item');
   item.querySelector('.video-link-group').style.display = select.value === 'link' ? 'block' : 'none';
   item.querySelector('.video-upload-group').style.display = select.value === 'upload' ? 'block' : 'none';
 };
-
 window.onVideoLinkInput = function(input) {
   const item = input.closest('.video-item');
   const preview = item.querySelector('.yt-preview');
@@ -855,7 +927,6 @@ window.onVideoLinkInput = function(input) {
     preview.innerHTML = '';
   }
 };
-
 window.handleVideoFileSelect = async function(input) {
   const file = input.files[0];
   if (!file) return;
@@ -895,7 +966,6 @@ window.handleVideoFileSelect = async function(input) {
     showToast(e.message || 'فشل الرفع', 'error');
   }
 };
-
 window.saveVideos = async function() {
   const nodeId = document.getElementById('videoModal').dataset.nodeId;
   const editId = document.getElementById('videoModal').dataset.editId;
@@ -948,14 +1018,411 @@ window.saveVideos = async function() {
     showToast('خطأ في الحفظ', 'error');
   }
 };
-  /* ===== Migration (privacy step) ===== */
-import { migrateSensitiveData } from "./shared.js";
+  /* =========================================================
+   الجزء 4 من 7: تبويب المستخدمون (بطاقات، فلاتر، فرز، تحليل الرقم القومي، بطاقة الطالب)
+   ========================================================= */
 
-/* ===== Users ===== */
+// ---------- ثوابت ----------
+const STU_PAGE = 40;
+const STU_ROLE_RANK = { founder: 5, admin: 4, doctor: 3, ta: 2, student: 1 };
+const STU_ROLE_LABEL = { founder: "FOUNDER", admin: "ADMIN", doctor: "DOCTOR", ta: "TA", student: "STUDENT" };
+const STU_SORTS = [
+  ["newest", "الأحدث تسجيلاً"],
+  ["name", "الاسم"],
+  ["role", "الدور"],
+  ["verified", "التوثيق"],
+  ["birthday", "أقرب عيد ميلاد"]
+];
+const STU_GOV = {
+  "01": "القاهرة", "02": "الإسكندرية", "03": "بورسعيد", "04": "السويس",
+  "11": "دمياط", "12": "الدقهلية", "13": "الشرقية", "14": "القليوبية",
+  "15": "كفر الشيخ", "16": "الغربية", "17": "المنوفية", "18": "البحيرة",
+  "19": "الإسماعيلية", "21": "الجيزة", "22": "بني سويف", "23": "الفيوم",
+  "24": "المنيا", "25": "أسيوط", "26": "سوهاج", "27": "قنا",
+  "28": "أسوان", "29": "الأقصر", "31": "البحر الأحمر", "32": "الوادي الجديد",
+  "33": "مطروح", "34": "شمال سيناء", "35": "جنوب سيناء", "88": "خارج الجمهورية"
+};
+const STU_FIELD_LABELS = {
+  bio: "النبذة", university: "الجامعة", governorate: "المحافظة", avatarUrl: "الصورة",
+  chatPrivacy: "خصوصية المحادثة", privacy: "الخصوصية", verifiedAt: "تاريخ التوثيق",
+  followersCount: "المتابعون", followingCount: "يتابع", postsCount: "المنشورات",
+  updatedAt: "آخر تحديث"
+};
+// حقول تُعرض في أماكن مخصصة أو حساسة فلا تُكرر في جدول البيانات
+const STU_SKIP = new Set([
+  "id", "uid", "nationalId", "email", "phone", "uniEmail", "name", "username",
+  "role", "badgeType", "isVerified", "verifiedUntil", "createdAt"
+]);
+
+// ---------- الحالة ----------
+const stuState = { q: "", role: "all", verified: "all", review: false, sort: "newest", limit: STU_PAGE };
+const stuPriv = new Map();      // uid -> { ok, nationalId, email }
+let stuPrivP = null;            // طلب التحميل الجاري (لتفادي التكرار)
+let stuOpenUid = null;          // الطالب المفتوح في النافذة
+let stuNidRevealed = false;     // هل الرقم القومي معروض كاملاً؟
+
+// ---------- أدوات عامة ----------
+const pad2 = n => String(n).padStart(2, "0");
+
+function stuMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v.seconds === "number") return v.seconds * 1000;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "number") return v;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function stuFmtDate(v) {
+  const ms = stuMs(v);
+  if (!ms) return "—";
+  return new Intl.DateTimeFormat("ar-EG", {
+    timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
+  }).format(new Date(ms));
+}
+
+function stuCairoToday() {
+  const p = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const g = t => Number(p.find(x => x.type === t).value);
+  return { y: g("year"), m: g("month"), d: g("day") };
+}
+
+function stuIsVerified(u) {
+  if (!u.isVerified) return false;
+  if (!u.verifiedUntil) return true;
+  return stuMs(u.verifiedUntil) > Date.now();
+}
+
+function stuRoleKey(u) {
+  if (u.badgeType === "founder") return "founder";
+  return STU_ROLE_LABEL[u.role] ? u.role : "student";
+}
+
+function stuRoleChip(key) {
+  return `<span class="user-role-chip role-${key}">${STU_ROLE_LABEL[key]}</span>`;
+}
+
+function stuKV(label, html, wide = false) {
+  return `<div class="st-kv-row${wide ? " wide" : ""}"><span class="st-kv-k">${escapeHtml(label)}</span><span class="st-kv-v">${html}</span></div>`;
+}
+
+function stuSec(title, html) {
+  return `<section class="st-sec"><div style="font-weight:800;color:var(--navy);font-size:13.5px;margin:0 0 8px;">${title}</div>${html}</section>`;
+}
+
+// ---------- تحليل الرقم القومي (فحوص منطقية فقط) ----------
+function stuAnalyze(nid, dupCount) {
+  const out = { status: "missing", checks: [], issues: [], birth: "", age: null, daysToBday: null, govCode: "", govName: "", gender: "" };
+  const s = String(nid || "").trim();
+  if (!s) return out;
+  out.status = "review";
+  const add = (key, label, ok, detail = "") => out.checks.push({ key, label, ok: !!ok, detail });
+
+  const digitsOk = /^\d{14}$/.test(s);
+  add("len", "الرقم 14 خانة بالأرقام فقط", digitsOk, digitsOk ? "" : `عدد الخانات ${s.length}`);
+
+  if (!digitsOk) {
+    add("century", "رقم القرن (2 أو 3)", false, "لم يُفحص");
+    add("date", "تاريخ ميلاد صحيح", false, "لم يُفحص");
+    add("gov", "كود المحافظة ضمن القائمة الرسمية", false, "لم يُفحص");
+    add("future", "تاريخ الميلاد ليس في المستقبل", false, "لم يُفحص");
+    add("age", "العمر بين 10 و100 سنة", false, "لم يُفحص");
+  } else {
+    const d = s.split("").map(Number);
+    const century = d[0] === 2 ? 1900 : d[0] === 3 ? 2000 : 0;
+    add("century", "رقم القرن (2 أو 3)", !!century,
+      century ? (century === 1900 ? "القرن العشرين" : "القرن الحادي والعشرين") : `الرقم الأول ${d[0]}`);
+
+    const yy = Number(s.slice(1, 3));
+    const mm = Number(s.slice(3, 5));
+    const dd = Number(s.slice(5, 7));
+    const year = century ? century + yy : 0;
+    const maxDay = (year && mm >= 1 && mm <= 12) ? new Date(Date.UTC(year, mm, 0)).getUTCDate() : 0;
+    const dateOk = maxDay > 0 && dd >= 1 && dd <= maxDay;
+    add("date", "تاريخ ميلاد صحيح (الشهر واليوم)", dateOk, dateOk ? "" : `شهر ${mm} ويوم ${dd}`);
+
+    const govCode = s.slice(7, 9);
+    out.govCode = govCode;
+    out.govName = STU_GOV[govCode] || "";
+    add("gov", "كود المحافظة ضمن القائمة الرسمية", !!out.govName, out.govName || `الكود ${govCode}`);
+
+    // الجنس يُستخرج من الخانة 13 (فردي ذكر، زوجي أنثى) ولا يُعد فحصاً
+    out.gender = d[12] % 2 === 1 ? "ذكر" : "أنثى";
+
+    if (dateOk) {
+      const t = stuCairoToday();
+      const birthStr = `${year}-${pad2(mm)}-${pad2(dd)}`;
+      const todayStr = `${t.y}-${pad2(t.m)}-${pad2(t.d)}`;
+      out.birth = `${pad2(dd)}/${pad2(mm)}/${year}`;
+      add("future", "تاريخ الميلاد ليس في المستقبل", birthStr <= todayStr, "");
+
+      let age = t.y - year;
+      if (t.m < mm || (t.m === mm && t.d < dd)) age--;
+      out.age = age >= 0 ? age : null;
+      add("age", "العمر بين 10 و100 سنة", age >= 10 && age <= 100, `العمر ${age}`);
+
+      const today = Date.UTC(t.y, t.m - 1, t.d);
+      let nb = Date.UTC(t.y, mm - 1, dd);
+      if (nb < today) nb = Date.UTC(t.y + 1, mm - 1, dd);
+      out.daysToBday = Math.round((nb - today) / 86400000);
+    } else {
+      add("future", "تاريخ الميلاد ليس في المستقبل", false, "لم يُفحص");
+      add("age", "العمر بين 10 و100 سنة", false, "لم يُفحص");
+    }
+  }
+
+  add("dup", "الرقم غير مكرر بين الحسابات", dupCount <= 1, dupCount > 1 ? `مكرر في ${dupCount} حسابات` : "");
+
+  out.issues = out.checks.filter(c => !c.ok).map(c => c.label);
+  out.status = out.issues.length ? "review" : "ok";
+  return out;
+}
+
+// عدد مرات تكرار كل رقم قومي بين الحسابات الحالية
+function stuDupCounts() {
+  const m = new Map();
+  allUsers.forEach(u => {
+    const p = stuPriv.get(u.id);
+    if (p && p.ok && p.nationalId) {
+      const k = String(p.nationalId).trim();
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+  });
+  return m;
+}
+
+// ---------- تحميل بيانات الهوية الخاصة (مرة واحدة لكل حساب في الجلسة) ----------
+function stuEnsurePrivate() {
+  if (stuPrivP) return stuPrivP;
+  const missing = allUsers.filter(u => !stuPriv.has(u.id));
+  if (!missing.length) return Promise.resolve();
+  stuPrivP = Promise.all(missing.map(async u => {
+    try {
+      const p = await getPrivateData(u.id);
+      stuPriv.set(u.id, { ok: true, nationalId: p?.nationalId || "", email: p?.email || "" });
+    } catch (e) {
+      stuPriv.set(u.id, { ok: false, nationalId: "", email: "" });
+    }
+  })).finally(() => { stuPrivP = null; });
+  return stuPrivP;
+}
+
+// ---------- بناء العناصر والفرز والفلترة ----------
+function stuStateLabel(state) {
+  return {
+    ok: "الرقم القومي سليم",
+    review: "يحتاج مراجعة",
+    missing: "بدون رقم قومي",
+    pending: "جاري التحقق",
+    unknown: "تعذّر القراءة"
+  }[state] || "";
+}
+
+function stuBuild() {
+  const counts = stuDupCounts();
+  const byCreated = [...allUsers].sort((a, b) => (stuMs(a.createdAt) - stuMs(b.createdAt)) || String(a.id).localeCompare(String(b.id)));
+  const numberOf = new Map();
+  byCreated.forEach((u, i) => numberOf.set(u.id, i + 1));
+
+  return allUsers.map(u => {
+    const p = stuPriv.get(u.id);
+    const nid = p && p.ok ? String(p.nationalId || "").trim() : "";
+    const an = stuAnalyze(nid, nid ? (counts.get(nid) || 0) : 0);
+    let state = an.status;
+    if (!p) state = "pending";
+    else if (!p.ok) state = "unknown";
+    return {
+      u,
+      uid: u.id,
+      no: numberOf.get(u.id) || 0,
+      name: u.name || "بدون اسم",
+      username: u.username || "",
+      roleKey: stuRoleKey(u),
+      verified: stuIsVerified(u),
+      createdMs: stuMs(u.createdAt),
+      an,
+      state,
+      gov: an.govName,
+      age: an.age,
+      gender: an.gender,
+      bdayDays: an.daysToBday
+    };
+  });
+}
+
+function stuFiltered(items) {
+  const q = stuState.q.trim().toLowerCase();
+  return items.filter(it => {
+    if (stuState.role !== "all" && it.roleKey !== stuState.role) return false;
+    if (stuState.verified === "yes" && !it.verified) return false;
+    if (stuState.verified === "no" && it.verified) return false;
+    if (stuState.review && it.state !== "review") return false;
+    if (q) {
+      const hay = [it.name, it.username, it.gov].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function stuSortItems(items) {
+  const arr = [...items];
+  const byName = (a, b) => a.name.localeCompare(b.name, "ar");
+  const bdayKey = it => (it.bdayDays === null ? 9999 : it.bdayDays);
+  arr.sort((a, b) => {
+    switch (stuState.sort) {
+      case "name": return byName(a, b);
+      case "role": return (STU_ROLE_RANK[b.roleKey] || 0) - (STU_ROLE_RANK[a.roleKey] || 0) || byName(a, b);
+      case "verified": return (b.verified ? 1 : 0) - (a.verified ? 1 : 0) || byName(a, b);
+      case "birthday": return bdayKey(a) - bdayKey(b) || byName(a, b);
+      default: return b.createdMs - a.createdMs;
+    }
+  });
+  return arr;
+}
+
+// ---------- واجهة القائمة ----------
+function stuCardHTML(it) {
+  const u = it.u;
+  const av = u.avatarUrl
+    ? `<img src="${escapeHtml(u.avatarUrl)}" alt="" loading="lazy">`
+    : escapeHtml((it.name || "?").trim().charAt(0));
+  const ver = it.verified ? `<i class="fas fa-check-circle verified-inline" title="موثّق"></i>` : "";
+  const warn = it.state === "review"
+    ? `<span class="st-warn" title="يحتاج مراجعة بشرية"><i class="fas fa-circle-exclamation"></i></span>` : "";
+  const uname = it.username ? `<div class="st-uname">@${escapeHtml(it.username)}</div>` : "";
+  const bday = (it.bdayDays !== null && it.bdayDays <= 7)
+    ? `<span class="st-bday"><i class="fas fa-cake-candles"></i> ${it.bdayDays === 0 ? "عيد ميلاده اليوم" : "عيد ميلاده بعد " + it.bdayDays + " يوم"}</span>` : "";
+  const data = [
+    it.gov ? `<span><i class="fas fa-location-dot"></i>${escapeHtml(it.gov)}</span>` : "",
+    it.age !== null ? `<span><i class="fas fa-user-clock"></i>${it.age} سنة</span>` : "",
+    it.gender ? `<span><i class="fas fa-venus-mars"></i>${it.gender}</span>` : ""
+  ].join("");
+  return `
+    <article class="st-card${it.state === "review" ? " st-review" : ""}" data-uid="${escapeHtml(it.uid)}">
+      <div class="st-top">
+        <span class="st-num">#${it.no}</span>
+        <div class="st-av">${av}</div>
+        <div class="st-id">
+          <div class="st-name"><span class="st-name-txt">${escapeHtml(it.name)}</span>${ver}${warn}</div>
+          <div class="st-sub">${stuRoleChip(it.roleKey)}</div>
+          ${uname}
+        </div>
+      </div>
+      <div class="st-data">${data || "<span>لا توجد بيانات من الهوية</span>"}</div>
+      <div class="st-foot">
+        <span class="st-idstate ${it.state}">${stuStateLabel(it.state)}</span>
+        ${bday}
+      </div>
+    </article>`;
+}
+
+function stuPaintChips(all, reviewCount) {
+  const roleCount = { all: all.length, founder: 0, admin: 0, doctor: 0, ta: 0, student: 0 };
+  all.forEach(it => { if (roleCount[it.roleKey] !== undefined) roleCount[it.roleKey]++; });
+  const roles = [["all", "الكل"], ["founder", "Founder"], ["admin", "Admin"], ["doctor", "Doctor"], ["ta", "TA"], ["student", "Student"]];
+  const rc = document.getElementById("stuChips");
+  if (rc) {
+    rc.innerHTML = roles.map(([k, l]) =>
+      `<button class="st-chip${stuState.role === k ? " active" : ""}" data-f="role" data-v="${k}">${l}<span class="n">${roleCount[k]}</span></button>`
+    ).join("");
+  }
+  const verifiedCount = all.filter(i => i.verified).length;
+  const fc = document.getElementById("stuFlagChips");
+  if (fc) {
+    fc.innerHTML = [
+      `<button class="st-chip${stuState.verified === "all" ? " active" : ""}" data-f="verified" data-v="all">الكل</button>`,
+      `<button class="st-chip${stuState.verified === "yes" ? " active" : ""}" data-f="verified" data-v="yes">موثّقون<span class="n">${verifiedCount}</span></button>`,
+      `<button class="st-chip${stuState.verified === "no" ? " active" : ""}" data-f="verified" data-v="no">غير موثّقين<span class="n">${all.length - verifiedCount}</span></button>`,
+      `<button class="st-chip warn${stuState.review ? " active" : ""}" data-f="review" data-v="toggle"><i class="fas fa-circle-exclamation"></i> تحتاج مراجعة<span class="n">${reviewCount}</span></button>`
+    ].join("");
+  }
+}
+
+function paintStudents() {
+  const all = stuBuild();
+  const reviewCount = all.filter(it => it.state === "review").length;
+  const shown = stuSortItems(stuFiltered(all));
+
+  const sum = document.getElementById("stuSummary");
+  if (sum) {
+    const visible = Math.min(stuState.limit, shown.length);
+    sum.innerHTML = `
+      <div class="st-summary">
+        <div class="st-sum"><strong>${all.length}</strong><span>إجمالي الحسابات</span></div>
+        <div class="st-sum"><strong>${shown.length}</strong><span>بعد الفلاتر</span></div>
+        <div class="st-sum st-sum-warn"><strong>${reviewCount}</strong><span>تحتاج مراجعة</span></div>
+      </div>
+      <div class="st-line">يعرض ${visible} من ${shown.length} حساب</div>`;
+  }
+
+  stuPaintChips(all, reviewCount);
+
+  const list = document.getElementById("stuList");
+  if (!list) return;
+  if (!all.length) {
+    list.innerHTML = `<div class="empty-box"><i class="fas fa-users"></i><h3>لا يوجد مستخدمون</h3></div>`;
+    return;
+  }
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty-box"><i class="fas fa-search"></i><h3>لا توجد نتائج</h3><p>جرّب تغيير البحث أو الفلاتر</p></div>`;
+    return;
+  }
+  const page = shown.slice(0, stuState.limit);
+  list.innerHTML = `<div class="st-list">${page.map(stuCardHTML).join("")}</div>` +
+    (shown.length > page.length
+      ? `<button class="st-more" data-act="more"><i class="fas fa-chevron-down"></i> عرض المزيد (${shown.length - page.length} متبقٍ)</button>`
+      : "");
+}
+
+function stuSetFilter(f, v) {
+  if (f === "role") stuState.role = v;
+  else if (f === "verified") stuState.verified = v;
+  else if (f === "review") stuState.review = !stuState.review;
+  stuState.limit = STU_PAGE;
+  paintStudents();
+}
+
+// ---------- الأحداث (تفويض واحد على الحاوية) ----------
+function stuBindEvents() {
+  const box = document.getElementById("studentsContainer");
+  if (!box || box.dataset.bound === "1") return;
+  box.dataset.bound = "1";
+  box.addEventListener("click", e => {
+    const f = e.target.closest("[data-f]");
+    if (f) return stuSetFilter(f.dataset.f, f.dataset.v);
+    const a = e.target.closest("[data-act]");
+    if (a) {
+      if (a.dataset.act === "more") { stuState.limit += STU_PAGE; paintStudents(); }
+      return;
+    }
+    const c = e.target.closest("[data-uid]");
+    if (c) openStudent(c.dataset.uid);
+  });
+  box.addEventListener("input", e => {
+    if (e.target.id === "stuSearchInput") {
+      stuState.q = e.target.value;
+      stuState.limit = STU_PAGE;
+      paintStudents();
+    }
+  });
+  box.addEventListener("change", e => {
+    if (e.target.id === "stuSortSelect") {
+      stuState.sort = e.target.value;
+      paintStudents();
+    }
+  });
+}
+
+// ---------- الدالة الرئيسية للتبويب ----------
 function renderUsers() {
-  const container = document.getElementById('studentsContainer');
+  const container = document.getElementById("studentsContainer");
+  if (!container) return;
+  stuBindEvents();
 
-  // زر ترحيل البيانات الحساسة (يُشغَّل مرة واحدة بعد لصق قواعد Firestore الجديدة)
   const migrateHtml = `
     <div class="migrate-box">
       <div class="mg-text">
@@ -966,154 +1433,406 @@ function renderUsers() {
       <button class="btn-migrate" id="migrateBtn" onclick="runMigration()"><i class="fas fa-database"></i> ترحيل</button>
     </div>`;
 
-  if (allUsers.length === 0) {
-    container.innerHTML = migrateHtml + `<div class="empty-box"><i class="fas fa-users"></i><h3>لا يوجد مستخدمون</h3></div>`;
-    return;
-  }
+  const shell = `
+    <div class="st-shell">
+      <div class="st-tools">
+        <div class="st-row">
+          <input type="search" id="stuSearchInput" class="st-search" placeholder="ابحث بالاسم أو اسم المستخدم أو المحافظة" value="${escapeHtml(stuState.q)}">
+          <select id="stuSortSelect" class="st-select">
+            ${STU_SORTS.map(([k, l]) => `<option value="${k}"${stuState.sort === k ? " selected" : ""}>${l}</option>`).join("")}
+          </select>
+        </div>
+        <div class="st-filters" id="stuChips"></div>
+        <div class="st-filters" id="stuFlagChips"></div>
+      </div>
+      <div id="stuSummary"></div>
+      <div id="stuList"></div>
+    </div>`;
 
-  const order = { founder: 0, admin: 1, doctor: 2, ta: 3, student: 4 };
-  const sorted = [...allUsers].sort((a, b) => {
-    const oa = a.badgeType === 'founder' ? 0 : order[a.role] ?? 5;
-    const ob = b.badgeType === 'founder' ? 0 : order[b.role] ?? 5;
-    return oa - ob;
-  });
-
-  container.innerHTML = migrateHtml + sorted.map(u => {
-    const roleKey = u.badgeType === 'founder' ? 'founder' : u.role === 'admin' ? 'admin' : u.role === 'ta' ? 'ta' : u.role === 'doctor' ? 'doctor' : 'student';
-    const roleLabel = roleKey === 'founder' ? 'FOUNDER' : roleKey === 'admin' ? 'ADMIN' : roleKey === 'ta' ? 'TA' : roleKey === 'doctor' ? 'DOCTOR' : 'STUDENT';
-    const roleClass = roleKey === 'founder' ? 'role-founder' : roleKey === 'admin' ? 'role-admin' : roleKey === 'ta' ? 'role-ta' : roleKey === 'doctor' ? 'role-doctor' : 'role-student';
-    let isVerified = false;
-    if (u.isVerified) {
-      try {
-        const until = u.verifiedUntil?.toDate ? u.verifiedUntil.toDate() : (u.verifiedUntil ? new Date(u.verifiedUntil) : null);
-        isVerified = !until || until > new Date();
-      } catch (e) {}
-    }
-    const safeName = escapeHtml(u.name || 'بدون اسم').replace(/'/g, '&#39;');
-    // البريد لم يعد يُعرض في القائمة (يظهر لاحقاً في بطاقة الطالب من getPrivateData)
-    return `<div class="user-card"><div class="user-info"><div class="user-name">${escapeHtml(u.name || 'بدون اسم')}<span class="user-role-chip ${roleClass}">${roleLabel}</span>${isVerified ? '<i class="fas fa-check-circle verified-inline"></i>' : ''}</div></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="action-btn manage" title="سجل التعديلات" onclick="openHistoryModal('${u.id}', '${safeName}')"><i class="fas fa-history"></i></button><button class="action-btn manage" title="الأجهزة" onclick="openDevices('${u.id}', '${safeName}')"><i class="fas fa-mobile-alt"></i></button></div></div>`;
-  }).join('');
+  container.innerHTML = migrateHtml + shell;
+  paintStudents();
+  stuEnsurePrivate().then(() => paintStudents()).catch(e => console.warn("private load failed:", e));
 }
 
-window.runMigration = async function() {
-  const btn = document.getElementById('migrateBtn');
-  const result = document.getElementById('migrateResult');
-  if (!currentAdminUid) { showToast('تعذر تحديد حساب المشرف', 'error'); return; }
-  if (!confirm('تشغيل ترحيل البيانات الحساسة الآن؟')) return;
-  btn.disabled = true;
-  result.style.color = 'var(--muted)';
-  result.textContent = 'جاري الترحيل...';
+// ---------- ترحيل البيانات الحساسة ----------
+window.runMigration = async function () {
+  const btn = document.getElementById("migrateBtn");
+  const result = document.getElementById("migrateResult");
+  if (!currentAdminUid) { showToast("تعذر تحديد حساب المشرف", "error"); return; }
+  if (!confirm("تشغيل ترحيل البيانات الحساسة الآن؟")) return;
+  if (btn) btn.disabled = true;
+  if (result) { result.style.color = "var(--muted)"; result.textContent = "جاري الترحيل..."; }
   try {
     const r = await migrateSensitiveData(currentAdminUid);
-    result.style.color = r.failed > 0 ? 'var(--red)' : 'var(--green)';
-    result.textContent = `انتهى: ${r.total} مستخدم، نُقل ${r.moved}، تم تخطي ${r.skipped}، فشل ${r.failed}`;
-    showToast('انتهى الترحيل');
+    if (result) {
+      result.style.color = r.failed > 0 ? "var(--red)" : "var(--green)";
+      result.textContent = `انتهى: ${r.total} مستخدم، نُقل ${r.moved}، تم تخطي ${r.skipped}، فشل ${r.failed}`;
+    }
+    showToast("انتهى الترحيل");
+    stuPrivP = null;
+    stuPriv.clear();
+    stuEnsurePrivate().then(() => paintStudents());
   } catch (e) {
-    console.error('migration failed:', e);
-    result.style.color = 'var(--red)';
-    result.textContent = 'فشل الترحيل: ' + (e.message || 'خطأ غير معروف');
-    showToast('فشل الترحيل', 'error');
+    console.error("migration failed:", e);
+    if (result) {
+      result.style.color = "var(--red)";
+      result.textContent = "فشل الترحيل: " + (e.message || "خطأ غير معروف");
+    }
+    showToast("فشل الترحيل", "error");
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 };
 
-/* ===== History modal ===== */
-window.openHistoryModal = async function(uid, name) {
-  const modal = document.getElementById('historyModal');
-  const title = document.getElementById('historyModalTitle');
-  const content = document.getElementById('historyContent');
-  title.textContent = `سجل التعديلات${name ? ' — ' + name : ''}`;
-  content.innerHTML = `<p style="text-align:center; padding:30px; color:var(--muted);"><i class="fas fa-spinner fa-spin" style="font-size:20px;"></i><br>جاري التحميل...</p>`;
-  modal.classList.add('active');
+// ---------- نافذة الطالب ----------
+function stuAlive(uid) {
+  return stuOpenUid === uid;
+}
+
+function stuEnsureModal() {
+  let m = document.getElementById("studentModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "studentModal";
+    m.className = "modal-overlay";
+    document.body.appendChild(m);
+  }
+  if (!document.getElementById("studentModalBox")) {
+    m.innerHTML = `<div class="modal-box st-modal-box" id="studentModalBox"></div>`;
+  }
+  if (m.dataset.bound !== "1") {
+    m.dataset.bound = "1";
+    m.addEventListener("click", e => {
+      if (e.target === m) return closeModal("studentModal");
+      const b = e.target.closest("[data-stu]");
+      if (!b) return;
+      const act = b.dataset.stu;
+      if (act === "nid") return stuToggleNid();
+      if (act === "dev") return stuSetDevice(b.dataset.uid, b.dataset.dev, b.dataset.status);
+      if (act === "devdel") return stuDeleteDevice(b.dataset.uid, b.dataset.dev);
+      if (act === "send") return stuSendNotice(b.dataset.uid);
+    });
+  }
+  return m;
+}
+
+function stuFieldVal(k, v) {
+  if (v === null || v === undefined || v === "") return { html: "—", wide: false };
+  if (typeof v === "boolean") return { html: v ? "نعم" : "لا", wide: false };
+  if (k === "avatarUrl") {
+    return { html: `<a href="${escapeHtml(String(v))}" target="_blank" rel="noopener">عرض الصورة</a>`, wide: false };
+  }
+  if (typeof v === "object" && (typeof v.toMillis === "function" || typeof v.seconds === "number")) {
+    return { html: escapeHtml(stuFmtDate(v)), wide: false };
+  }
+  if (typeof v === "object") {
+    const s = JSON.stringify(v);
+    return { html: escapeHtml(s.length > 160 ? s.slice(0, 160) + "…" : s), wide: true };
+  }
+  const s = String(v);
+  return { html: escapeHtml(s.length > 200 ? s.slice(0, 200) + "…" : s), wide: s.length > 40 };
+}
+
+function stuDataRowsHTML(u) {
+  const roleKey = stuRoleKey(u);
+  const ver = stuIsVerified(u);
+  const verText = ver
+    ? (u.verifiedUntil ? "موثّق حتى " + escapeHtml(stuFmtDate(u.verifiedUntil)) : "موثّق (دائم)")
+    : "غير موثّق";
+  const rows = [
+    stuKV("الاسم", escapeHtml(u.name || "—")),
+    stuKV("اسم المستخدم", u.username ? "@" + escapeHtml(u.username) : "—"),
+    stuKV("الدور", escapeHtml(STU_ROLE_LABEL[roleKey])),
+    stuKV("التوثيق", verText),
+    stuKV("تاريخ التسجيل", escapeHtml(stuFmtDate(u.createdAt))),
+    stuKV("البريد الإلكتروني", `<span id="stuEmail" dir="ltr">جاري التحميل...</span>`, true),
+    stuKV("الهاتف", `<span id="stuPhone" dir="ltr">جاري التحميل...</span>`),
+    stuKV("البريد الجامعي", `<span id="stuUniEmail" dir="ltr">جاري التحميل...</span>`, true)
+  ];
+  Object.entries(u).forEach(([k, v]) => {
+    if (STU_SKIP.has(k)) return;
+    const f = stuFieldVal(k, v);
+    rows.push(stuKV(STU_FIELD_LABELS[k] || k, f.html, f.wide));
+  });
+  return rows.join("");
+}
+
+async function openStudent(uid) {
+  const u = allUsers.find(x => x.id === uid);
+  if (!u) return;
+  stuOpenUid = uid;
+  stuNidRevealed = false;
+
+  const m = stuEnsureModal();
+  const box = document.getElementById("studentModalBox");
+  const roleKey = stuRoleKey(u);
+
+  box.innerHTML = `
+    <div class="st-dhead">
+      <div>
+        <h3 style="margin:0;">${escapeHtml(u.name || "بدون اسم")}</h3>
+        <div style="text-align:center;margin-top:6px;">${stuRoleChip(roleKey)}</div>
+      </div>
+      <button class="st-x" onclick="closeModal('studentModal')"><i class="fas fa-times"></i></button>
+    </div>
+    ${stuSec("بيانات الحساب", `<div class="st-kv">${stuDataRowsHTML(u)}</div>`)}
+    ${stuSec("الهوية الوطنية", `<div id="stuNidBox"><div class="st-hint">جاري التحقق...</div></div>`)}
+    ${stuSec("الأجهزة", `<div id="stuDevicesBox"><div class="st-hint">جاري التحميل...</div></div>`)}
+    ${stuSec("سجل التعديلات", `<div id="stuHistoryBox"><div class="st-hint">جاري التحميل...</div></div>`)}
+    ${stuSec("إشعار شخصي للطالب", `
+      <div class="form-group"><label>عنوان الإشعار</label><input type="text" id="stuNoticeTitle" class="st-msg-input" maxlength="80"></div>
+      <div class="form-group"><label>نص الإشعار</label><textarea id="stuNoticeBody" class="st-msg-input" rows="3" maxlength="500"></textarea></div>
+      <button class="btn-save" data-stu="send" data-uid="${escapeHtml(uid)}"><i class="fas fa-paper-plane"></i> إرسال</button>`)}
+  `;
+  m.classList.add("active");
+
+  stuEnsurePrivate().then(() => { if (stuAlive(uid)) stuFillPrivate(uid); });
+  loadStuContact(uid);
+  loadStuDevices(uid);
+  loadStuHistory(uid);
+}
+
+function stuFillPrivate(uid) {
+  const p = stuPriv.get(uid);
+  const emailEl = document.getElementById("stuEmail");
+  if (emailEl) emailEl.textContent = p ? (p.ok ? (p.email || "—") : "تعذّر القراءة") : "—";
+  stuPaintNid(uid);
+}
+
+function stuPaintNid(uid) {
+  const box = document.getElementById("stuNidBox");
+  if (!box) return;
+  const p = stuPriv.get(uid);
+  if (!p) { box.innerHTML = `<div class="st-hint">جاري التحقق...</div>`; return; }
+  if (!p.ok) { box.innerHTML = `<div class="st-verdict review">تعذّر قراءة بيانات الهوية لهذا الحساب</div>`; return; }
+
+  const nid = String(p.nationalId || "").trim();
+  if (!nid) {
+    box.innerHTML = `<div class="st-verdict missing">لم يُدخل الطالب رقماً قومياً</div>`;
+    return;
+  }
+  const an = stuAnalyze(nid, stuDupCounts().get(nid) || 0);
+  const masked = "••••••••••" + nid.slice(-4);
+  const passed = an.checks.filter(c => c.ok).length;
+  const verdict = an.status === "ok" ? ["ok", "سليم منطقياً"] : ["review", "يحتاج مراجعة بشرية"];
+  const bdayText = an.daysToBday === null ? "—" : (an.daysToBday === 0 ? "اليوم" : `بعد ${an.daysToBday} يوم`);
+
+  box.innerHTML = `
+    <div class="st-nid-box">
+      <span class="st-nid" dir="ltr">${escapeHtml(stuNidRevealed ? nid : masked)}</span>
+      <button class="st-btn-sm" data-stu="nid">${stuNidRevealed ? "إخفاء" : "إظهار"}</button>
+    </div>
+    <div class="st-verdict ${verdict[0]}">${verdict[1]}</div>
+    <div class="st-idprog">الفحوصات الناجحة: ${passed} من ${an.checks.length}</div>
+    <div class="st-checks">
+      ${an.checks.map(c => `
+        <div class="st-check ${c.ok ? "ok" : "bad"}">
+          <i class="fas ${c.ok ? "fa-circle-check" : "fa-circle-exclamation"}"></i>
+          <span>${escapeHtml(c.label)}${c.detail ? ` <small>(${escapeHtml(c.detail)})</small>` : ""}</span>
+        </div>`).join("")}
+    </div>
+    <div class="st-kv">
+      ${stuKV("تاريخ الميلاد", escapeHtml(an.birth || "—"))}
+      ${stuKV("العمر", an.age !== null ? an.age + " سنة" : "—")}
+      ${stuKV("المحافظة", escapeHtml(an.govName || "—"))}
+      ${stuKV("الجنس", escapeHtml(an.gender || "—"))}
+      ${stuKV("عيد الميلاد", escapeHtml(bdayText))}
+    </div>
+    <div class="st-hint">هذه الفحوص منطقية فقط، ولا تتحقق من السجلات الرسمية. العلامة تعني أن الحساب يحتاج مراجعة بشرية.</div>`;
+}
+
+function stuToggleNid() {
+  stuNidRevealed = !stuNidRevealed;
+  if (stuOpenUid) stuPaintNid(stuOpenUid);
+}
+
+async function loadStuContact(uid) {
+  const get = async f => {
+    try {
+      const v = await getContactValue(uid, f);
+      return v && typeof v === "object" ? (v.value ?? "") : (v ?? "");
+    } catch (e) {
+      return null;
+    }
+  };
+  const [phone, uni] = await Promise.all([get("phone"), get("uniEmail")]);
+  if (!stuAlive(uid)) return;
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v === null ? "تعذّر القراءة" : (v || "—");
+  };
+  set("stuPhone", phone);
+  set("stuUniEmail", uni);
+}
+
+// ---------- الأجهزة داخل النافذة ----------
+function stuDevRowHTML(uid, dev) {
+  const st = dev.status === "approved" ? "approved" : (dev.status === "blocked" ? "blocked" : "pending");
+  const label = { approved: "متوافق", blocked: "محظور", pending: "قيد الانتظار" }[st];
+  const uidA = escapeHtml(uid);
+  const devA = escapeHtml(dev.id);
+  const approve = st !== "approved"
+    ? `<button class="st-dev-ok" data-stu="dev" data-uid="${uidA}" data-dev="${devA}" data-status="approved"><i class="fas fa-check"></i> سماح</button>` : "";
+  const block = st !== "blocked"
+    ? `<button class="st-dev-no" data-stu="dev" data-uid="${uidA}" data-dev="${devA}" data-status="blocked"><i class="fas fa-ban"></i> حظر</button>` : "";
+  const del = `<button class="action-btn danger" title="حذف" data-stu="devdel" data-uid="${uidA}" data-dev="${devA}"><i class="fas fa-trash"></i></button>`;
+  return `
+    <div class="st-dev">
+      <div class="st-dev-ua" dir="ltr">${escapeHtml(dev.userAgent || "جهاز غير معروف")}</div>
+      <div class="st-dev-row">
+        <span class="st-dev-status ${st}">${label}</span>
+        <div class="st-dev-acts">${approve}${block}${del}</div>
+      </div>
+    </div>`;
+}
+
+async function loadStuDevices(uid) {
+  try {
+    const snap = await getDocs(collection(db, "devices", uid, "list"));
+    if (!stuAlive(uid)) return;
+    const box = document.getElementById("stuDevicesBox");
+    if (!box) return;
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    box.innerHTML = list.length
+      ? list.map(dev => stuDevRowHTML(uid, dev)).join("")
+      : `<div class="st-hint">لا توجد أجهزة مسجّلة لهذا الحساب.</div>`;
+  } catch (e) {
+    console.warn("devices load failed:", e);
+    if (!stuAlive(uid)) return;
+    const box = document.getElementById("stuDevicesBox");
+    if (box) box.innerHTML = `<div class="st-hint" style="color:var(--red);">تعذّر تحميل الأجهزة</div>`;
+  }
+}
+
+async function stuSetDevice(uid, devId, status) {
+  try {
+    await updateDoc(doc(db, "devices", uid, "list", devId), { status });
+    const d = allDevices.find(x => x.id === devId && x._uid === uid);
+    if (d) d.status = status;
+    if (status === "approved") {
+      await createNotification(uid, "device_approved", "✅ تمت الموافقة على جهازك", "يمكنك الدخول الآن", "app.html").catch(() => {});
+    } else if (status === "blocked") {
+      await createNotification(uid, "device_blocked", "🚫 تم حظر جهازك", "تم حظر هذا الجهاز", "app.html").catch(() => {});
+    }
+    showToast("تم");
+    updateAllBadges();
+    renderRequests();
+    loadStuDevices(uid);
+  } catch (e) {
+    console.error(e);
+    showToast("خطأ", "error");
+  }
+}
+
+async function stuDeleteDevice(uid, devId) {
+  if (!confirm("حذف هذا الجهاز؟")) return;
+  try {
+    await deleteDoc(doc(db, "devices", uid, "list", devId));
+    const i = allDevices.findIndex(x => x.id === devId && x._uid === uid);
+    if (i !== -1) allDevices.splice(i, 1);
+    showToast("تم");
+    updateAllBadges();
+    renderRequests();
+    loadStuDevices(uid);
+  } catch (e) {
+    console.error(e);
+    showToast("خطأ", "error");
+  }
+}
+
+// ---------- سجل التعديلات داخل النافذة ----------
+function stuHistRowHTML(h) {
+  const editedAt = h.editedAt?.toDate ? h.editedAt.toDate() : (h.editedAt ? new Date(h.editedAt) : null);
+  const timeStr = editedAt
+    ? editedAt.toLocaleString("ar-EG", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    : "—";
+  const byLabel = h.editedBy === "self" ? "بواسطة المستخدم" : h.editedBy === "admin" ? "بواسطة الإدارة" : (h.editedBy || "—");
+  let oldVal = h.oldValue === null || h.oldValue === undefined || h.oldValue === "" ? "(فارغ)" : String(h.oldValue);
+  let newVal = h.newValue === null || h.newValue === undefined || h.newValue === "" ? "(فارغ)" : String(h.newValue);
+  if (h.field === "avatarUrl") {
+    oldVal = h.oldValue ? "(صورة)" : "(بدون صورة)";
+    newVal = h.newValue ? "(صورة جديدة)" : "(بدون صورة)";
+  } else if (h.field === "privacy") {
+    oldVal = h.oldValue ? JSON.stringify(h.oldValue) : "(فارغ)";
+    newVal = h.newValue ? JSON.stringify(h.newValue) : "(فارغ)";
+  }
+  const displayOld = oldVal.length > 120 ? oldVal.slice(0, 120) + "…" : oldVal;
+  const displayNew = newVal.length > 120 ? newVal.slice(0, 120) + "…" : newVal;
+  return `
+    <div class="history-item">
+      <div class="hi-field"><i class="fas fa-pen"></i> ${escapeHtml(h.fieldLabel || h.field || "—")}</div>
+      <div class="hi-change"><span class="hi-old">${escapeHtml(displayOld)}</span><i class="fas fa-arrow-left hi-arrow"></i><span class="hi-new">${escapeHtml(displayNew)}</span></div>
+      <div class="hi-time"><span><i class="fas fa-clock"></i> ${timeStr}</span><span class="hi-by">${escapeHtml(byLabel)}</span></div>
+    </div>`;
+}
+
+async function loadStuHistory(uid) {
   try {
     const history = await getProfileHistory(uid, 100);
-    if (!history || history.length === 0) {
-      content.innerHTML = `<div class="empty-box" style="border:none; background:transparent; padding:30px 20px;"><i class="fas fa-history" style="font-size:40px;"></i><h3>لا يوجد سجل تعديلات</h3><p>لم يقم هذا المستخدم بأي تعديل على بياناته بعد</p></div>`;
-      return;
-    }
-    content.innerHTML = history.map(h => {
-      const editedAt = h.editedAt?.toDate ? h.editedAt.toDate() : (h.editedAt ? new Date(h.editedAt) : null);
-      const timeStr = editedAt ? editedAt.toLocaleString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-      const byLabel = h.editedBy === 'self' ? 'بواسطة المستخدم' : h.editedBy === 'admin' ? 'بواسطة الإدارة' : (h.editedBy || '—');
-      let oldVal = h.oldValue === null || h.oldValue === undefined || h.oldValue === '' ? '(فارغ)' : String(h.oldValue);
-      let newVal = h.newValue === null || h.newValue === undefined || h.newValue === '' ? '(فارغ)' : String(h.newValue);
-      if (h.field === 'avatarUrl') { oldVal = h.oldValue ? '(صورة)' : '(بدون صورة)'; newVal = h.newValue ? '(صورة جديدة)' : '(بدون صورة)'; }
-      else if (h.field === 'privacy') { oldVal = h.oldValue ? JSON.stringify(h.oldValue) : '(فارغ)'; newVal = h.newValue ? JSON.stringify(h.newValue) : '(فارغ)'; }
-      const displayOld = oldVal.length > 120 ? oldVal.slice(0, 120) + '…' : oldVal;
-      const displayNew = newVal.length > 120 ? newVal.slice(0, 120) + '…' : newVal;
-      return `<div class="history-item"><div class="hi-field"><i class="fas fa-pen"></i> ${escapeHtml(h.fieldLabel || h.field || '—')}</div><div class="hi-change"><span class="hi-old">${escapeHtml(displayOld)}</span><i class="fas fa-arrow-left hi-arrow"></i><span class="hi-new">${escapeHtml(displayNew)}</span></div><div class="hi-time"><span><i class="fas fa-clock"></i> ${timeStr}</span><span class="hi-by">${escapeHtml(byLabel)}</span></div></div>`;
-    }).join('');
+    if (!stuAlive(uid)) return;
+    const box = document.getElementById("stuHistoryBox");
+    if (!box) return;
+    box.innerHTML = history && history.length
+      ? history.map(stuHistRowHTML).join("")
+      : `<div class="st-hint">لم يقم هذا المستخدم بأي تعديل على بياناته بعد.</div>`;
   } catch (e) {
-    console.error('openHistoryModal failed:', e);
-    content.innerHTML = `<p style="text-align:center; padding:30px; color:var(--red);"><i class="fas fa-exclamation-triangle" style="font-size:24px; display:block; margin-bottom:8px;"></i>تعذر تحميل السجل. حاول مرة أخرى.</p>`;
+    console.error("history load failed:", e);
+    if (!stuAlive(uid)) return;
+    const box = document.getElementById("stuHistoryBox");
+    if (box) box.innerHTML = `<div class="st-hint" style="color:var(--red);">تعذّر تحميل السجل. حاول مرة أخرى.</div>`;
   }
-};
+}
 
-/* ===== Devices ===== */
-window.openDevices = async function(uid, name) {
-  document.getElementById('deviceList').innerHTML = '<p style="text-align:center;">جاري التحميل...</p>';
-  document.getElementById('deviceModal').classList.add('active');
+// ---------- إشعار شخصي لطالب واحد ----------
+async function stuSendNotice(uid) {
+  const titleEl = document.getElementById("stuNoticeTitle");
+  const bodyEl = document.getElementById("stuNoticeBody");
+  if (!titleEl || !bodyEl) return;
+  const title = titleEl.value.trim();
+  const body = bodyEl.value.trim();
+  if (!title || !body) { showToast("أدخل عنوان الإشعار ونصه", "error"); return; }
+  const btn = document.querySelector('#studentModal [data-stu="send"]');
+  if (btn) btn.disabled = true;
   try {
-    const snap = await getDocs(collection(db, 'devices', uid, 'list'));
-    const devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (devices.length === 0) { document.getElementById('deviceList').innerHTML = '<p style="text-align:center;">لا يوجد أجهزة.</p>'; return; }
-    document.getElementById('deviceList').innerHTML = devices.map(dev => `
-      <div style="background:#fafbfc; border:1px solid var(--line); padding:10px; border-radius:8px; margin-bottom:8px;">
-        <div style="font-size:11px; color:var(--muted); direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(dev.userAgent || '')}</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-          <span style="font-weight:800; font-size:11.5px; color:${dev.status === 'approved' ? 'var(--green)' : dev.status === 'blocked' ? 'var(--red)' : 'var(--accent)'};">${dev.status === 'approved' ? 'متوافق' : dev.status === 'blocked' ? 'محظور' : 'قيد الانتظار'}</span>
-          <div style="display:flex; gap:4px;">
-            ${dev.status === 'pending' ? `<button class="action-btn" style="background:var(--green); color:#fff; border:none;" onclick="updateDevice('${uid}', '${dev.id}', 'approved')"><i class="fas fa-check"></i></button>` : ''}
-            ${dev.status === 'approved' ? `<button class="action-btn" style="background:#fbeaea; color:var(--red); border-color:#fbeaea;" onclick="updateDevice('${uid}', '${dev.id}', 'blocked')"><i class="fas fa-ban"></i></button>` : ''}
-            <button class="action-btn danger" onclick="deleteDevice('${uid}', '${dev.id}')"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>
-      </div>
-    `).join('');
-  } catch (e) { document.getElementById('deviceList').innerHTML = '<p style="text-align:center;color:var(--red)">حدث خطأ</p>'; }
-};
+    await createNotification(uid, "admin_message", title.slice(0, 80), body.slice(0, 500), "app.html");
+    showToast("تم إرسال الإشعار ✓");
+    titleEl.value = "";
+    bodyEl.value = "";
+  } catch (e) {
+    console.error("notice failed:", e);
+    showToast("تعذّر الإرسال", "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
-window.updateDevice = async function(uid, devId, status) {
-  try {
-    await updateDoc(doc(db, 'devices', uid, 'list', devId), { status });
-    if (status === 'approved') await createNotification(uid, 'device_approved', '✅ تمت الموافقة على جهازك', 'يمكنك الدخول الآن', 'app.html').catch(() => {});
-    else if (status === 'blocked') await createNotification(uid, 'device_blocked', '🚫 تم حظر جهازك', 'تم حظر هذا الجهاز', 'app.html').catch(() => {});
-    showToast('تم');
-    openDevices(uid, '');
-  } catch (e) { showToast('خطأ', 'error'); }
-};
-
-window.deleteDevice = async function(uid, devId) {
-  if (!confirm('حذف؟')) return;
-  await deleteDoc(doc(db, 'devices', uid, 'list', devId));
-  showToast('تم');
-  openDevices(uid, '');
-};
-  /* =========================================================
-   الجزء 5 من 8: تبويب الطلبات (اشتراكات، توثيق، أجهزة)
+// ---------- تصدير الدوال المستخدمة من الأجزاء الأخرى ----------
+Object.assign(window, {
+  renderUsers,
+  openStudent,
+  stuSetDevice,
+  stuDeleteDevice,
+  stuSendNotice,
+  stuToggleNid,
+  runMigration: window.runMigration
+});
+    /* =========================================================
+   الجزء 5 من 7: تبويب الطلبات (اشتراكات، توثيق، أجهزة)
    ========================================================= */
-
 // ---------- حالة الفلاتر ----------
-
-
-
 const REQ_ROLE_RANK = { founder: 5, admin: 4, doctor: 3, ta: 2, student: 1 };
 const REQ_ROLE_LABELS = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
 const REQ_STATUS_LABELS = { pending: "قيد الانتظار", approved: "مقبول", rejected: "مرفوض" };
 const REQ_TYPE_LABELS = { all: "الكل", subscription: "الاشتراكات", verification: "التوثيق", device: "الأجهزة" };
 const REQ_TYPE_ICONS = { all: "fa-layer-group", subscription: "fa-crown", verification: "fa-certificate", device: "fa-mobile-screen" };
-
 // ---------- قراءة القوائم المحملة من الجزء الثاني (بأمان) ----------
 const reqSubs    = () => (typeof allSubRequests !== "undefined" && Array.isArray(allSubRequests)) ? allSubRequests : [];
 const reqVerifs  = () => (typeof allVerifications !== "undefined" && Array.isArray(allVerifications)) ? allVerifications : [];
 const reqDevices = () => (typeof allDevices !== "undefined" && Array.isArray(allDevices)) ? allDevices : [];
 const reqUsers   = () => (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
-
 function reqUserOf(uid) {
   return reqUsers().find(u => (u.uid || u.id) === uid) || null;
 }
-
 function reqToMillis(v) {
   if (!v) return 0;
   if (typeof v.toMillis === "function") return v.toMillis();
@@ -1123,7 +1842,6 @@ function reqToMillis(v) {
   const t = Date.parse(v);
   return Number.isNaN(t) ? 0 : t;
 }
-
 function reqFormatDate(v) {
   const ms = reqToMillis(v);
   if (!ms) return "—";
@@ -1131,18 +1849,15 @@ function reqFormatDate(v) {
     timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
   }).format(new Date(ms));
 }
-
 // الأجهزة: pending و approved كما هي، وأي حالة أخرى (blocked) تُعرض مرفوضة
 function reqDeviceStatus(s) {
   if (s === "pending") return "pending";
   if (s === "approved") return "approved";
   return "rejected";
 }
-
 // ---------- بناء القائمة الموحدة ----------
 function buildUnifiedRequests() {
   const items = [];
-
   reqSubs().forEach(r => {
     const user = reqUserOf(r.uid);
     items.push({
@@ -1161,7 +1876,6 @@ function buildUnifiedRequests() {
       date: r.createdAt || r.requestedAt || null
     });
   });
-
   reqVerifs().forEach(r => {
     const user = reqUserOf(r.uid);
     const isFree = r.type === "free";
@@ -1187,7 +1901,6 @@ function buildUnifiedRequests() {
       date: r.createdAt || null
     });
   });
-
   reqDevices().forEach(d => {
     const user = reqUserOf(d.uid);
     items.push({
@@ -1208,7 +1921,6 @@ function buildUnifiedRequests() {
       date: d.createdAt || d.firstSeen || d.lastSeen || null
     });
   });
-
   // الترتيب: قيد الانتظار أولاً، ثم الموثّقون، ثم الدور، ثم الأحدث
   items.sort((a, b) => {
     const pa = a.status === "pending" ? 0 : 1;
@@ -1222,16 +1934,13 @@ function buildUnifiedRequests() {
     if (ra !== rb) return rb - ra;
     return reqToMillis(b.date) - reqToMillis(a.date);
   });
-
   return items;
 }
-
 function reqPassesFilters(it) {
   if (reqTypeFilter !== "all" && it.kind !== reqTypeFilter) return false;
   if (reqStatusFilter !== "all" && it.status !== reqStatusFilter) return false;
   return true;
 }
-
 // ---------- واجهة ----------
 function ensureRequestStyles() {
   if (document.getElementById("rq-styles")) return;
@@ -1276,7 +1985,6 @@ function ensureRequestStyles() {
   `;
   document.head.appendChild(s);
 }
-
 function reqToolbarHTML(all) {
   const typeCount = { all: all.length, subscription: 0, verification: 0, device: 0 };
   const statusCount = { all: all.length, pending: 0, approved: 0, rejected: 0 };
@@ -1284,26 +1992,22 @@ function reqToolbarHTML(all) {
     typeCount[it.kind]++;
     if (statusCount[it.status] !== undefined) statusCount[it.status]++;
   });
-
   const summary = `
     <div class="rq-summary">
       <div class="rq-sum-item"><strong>${statusCount.pending}</strong><span>بانتظار المراجعة</span></div>
       <div class="rq-sum-item"><strong>${statusCount.approved}</strong><span>مقبولة</span></div>
       <div class="rq-sum-item"><strong>${statusCount.rejected}</strong><span>مرفوضة</span></div>
     </div>`;
-
   const typeChips = ["all", "subscription", "verification", "device"].map(k => `
     <button class="rq-chip ${reqTypeFilter === k ? "active" : ""}" data-type-filter="${k}">
       <i class="fas ${REQ_TYPE_ICONS[k]}"></i>${REQ_TYPE_LABELS[k]}<span class="rq-count">${typeCount[k]}</span>
     </button>`).join("");
-
   const statusChips = [
     ["all", "الكل"], ["pending", "قيد الانتظار"], ["approved", "مقبول"], ["rejected", "مرفوض"]
   ].map(([k, label]) => `
     <button class="rq-chip ${reqStatusFilter === k ? "active" : ""}" data-status-filter="${k}">
       ${label}<span class="rq-count">${statusCount[k]}</span>
     </button>`).join("");
-
   return `
     <div class="rq-toolbar">
       ${summary}
@@ -1311,7 +2015,6 @@ function reqToolbarHTML(all) {
       <div class="rq-filters">${statusChips}</div>
     </div>`;
 }
-
 function reqChipHTML(it) {
   if (it.kind === "subscription") return `<span class="vchip vchip-sub"><i class="fas fa-crown"></i> اشتراك</span>`;
   if (it.kind === "device") return `<span class="vchip vchip-device"><i class="fas fa-mobile-screen"></i> جهاز</span>`;
@@ -1319,12 +2022,10 @@ function reqChipHTML(it) {
     ? `<span class="vchip vchip-free"><i class="fas fa-certificate"></i> توثيق مجاني</span>`
     : `<span class="vchip vchip-paid"><i class="fas fa-certificate"></i> توثيق مدفوع</span>`;
 }
-
 function reqActionsHTML(it) {
   if (it.status !== "pending") return "";
   const id = escapeHtml(it.id);
   const uid = escapeHtml(it.uid);
-
   if (it.kind === "subscription") {
     return `
       <div class="rq-actions">
@@ -1347,12 +2048,10 @@ function reqActionsHTML(it) {
       <button class="rq-btn rq-reject" data-act="rejectDevicePrompt" data-uid="${uid}" data-dev="${id}"><i class="fas fa-ban"></i> حظر</button>
     </div>`;
 }
-
 function reqCardHTML(it) {
   const notes = it.notes ? `<div class="req-notes">${escapeHtml(it.notes)}</div>` : "";
   const reason = (it.status === "rejected" && it.rejectReason)
     ? `<div class="req-notes">سبب الرفض: ${escapeHtml(it.rejectReason)}</div>` : "";
-
   return `
     <article class="unified-req-card rq-card status-${it.status}" data-req-id="${escapeHtml(it.id)}" data-req-uid="${escapeHtml(it.uid)}">
       <header class="rq-card-head">
@@ -1371,35 +2070,27 @@ function reqCardHTML(it) {
       ${reqActionsHTML(it)}
     </article>`;
 }
-
 function renderRequests() {
   ensureRequestStyles();
   const box = document.getElementById("requestsContainer");
   if (!box) return;
-
   const all = buildUnifiedRequests();
   const shown = all.filter(reqPassesFilters);
-
   const list = shown.length
     ? `<div class="rq-list">${shown.map(reqCardHTML).join("")}</div>`
     : `<div class="rq-empty"><i class="fas fa-inbox"></i><p>لا توجد طلبات تطابق الفلتر الحالي</p></div>`;
-
   box.innerHTML = reqToolbarHTML(all) + list;
 }
-
 function setReqTypeFilter(t) {
   reqTypeFilter = t;
   renderRequests();
 }
-
 function setReqStatusFilter(s) {
   reqStatusFilter = s;
   renderRequests();
 }
-
 // ---------- أدوات مساعدة للإجراءات ----------
 const reqBusy = new Set();
-
 async function guarded(key, fn) {
   if (reqBusy.has(key)) return;
   reqBusy.add(key);
@@ -1412,22 +2103,18 @@ async function guarded(key, fn) {
     reqBusy.delete(key);
   }
 }
-
 function patchLocal(list, id, patch) {
   const row = list.find(x => x.id === id);
   if (row) Object.assign(row, patch);
 }
-
 function patchDevice(uid, devId, patch) {
   const d = reqDevices().find(x => x.id === devId && x.uid === uid);
   if (d) Object.assign(d, patch);
 }
-
 function patchUser(uid, patch) {
   const u = reqUserOf(uid);
   if (u) Object.assign(u, patch);
 }
-
 async function notifyUser(uid, type, title, message) {
   if (!uid) return;
   try {
@@ -1438,13 +2125,11 @@ async function notifyUser(uid, type, title, message) {
     console.warn("تعذّر إرسال الإشعار:", e);
   }
 }
-
 function afterReqChange() {
   renderRequests();
   if (typeof updateAllBadges === "function") updateAllBadges();
   if (typeof renderUsers === "function") renderUsers();
 }
-
 // ---------- الاشتراكات ----------
 async function approveSub(reqId, uid, subId) {
   return guarded("sub:" + reqId, async () => {
@@ -1459,7 +2144,6 @@ async function approveSub(reqId, uid, subId) {
     afterReqChange();
   });
 }
-
 async function rejectSub(reqId) {
   return guarded("sub:" + reqId, async () => {
     const r = reqSubs().find(x => x.id === reqId);
@@ -1474,14 +2158,12 @@ async function rejectSub(reqId) {
     afterReqChange();
   });
 }
-
 // ---------- التوثيق ----------
 // durationDays: رقم للحسابات المدفوعة، و null للتوثيق المجاني (بلا تاريخ انتهاء)
 async function approveVerification(reqId, uid, durationDays) {
   return guarded("ver:" + reqId, async () => {
     if (!confirm("تأكيد توثيق هذا الحساب؟")) return;
     const verifiedUntil = durationDays ? new Date(Date.now() + durationDays * 86400000) : null;
-
     await updateDoc(doc(db, "verification_requests", reqId), {
       status: "approved", reviewedAt: serverTimestamp()
     });
@@ -1490,7 +2172,6 @@ async function approveVerification(reqId, uid, durationDays) {
     });
     patchLocal(reqVerifs(), reqId, { status: "approved" });
     patchUser(uid, { isVerified: true });
-
     await notifyUser(
       uid, "verification_approved", "تم توثيق حسابك",
       durationDays ? `تم توثيق حسابك لمدة ${durationDays} يوم` : "تم توثيق حسابك"
@@ -1499,24 +2180,20 @@ async function approveVerification(reqId, uid, durationDays) {
     afterReqChange();
   });
 }
-
 async function rejectVerificationPrompt(reqId, uid) {
   return guarded("ver:" + reqId, async () => {
     const input = prompt("سبب رفض التوثيق:", "لم يتم التحقق من الهوية");
     if (input === null) return;
     const reason = input.trim() || "لم يتم التحقق من الهوية";
-
     await updateDoc(doc(db, "verification_requests", reqId), {
       status: "rejected", rejectReason: reason.slice(0, 300), reviewedAt: serverTimestamp()
     });
     patchLocal(reqVerifs(), reqId, { status: "rejected", rejectReason: reason });
-
     await notifyUser(uid, "verification_rejected", "لم يتم توثيق حسابك", `سبب الرفض: ${reason}`);
     showToast("تم رفض طلب التوثيق");
     afterReqChange();
   });
 }
-
 // ---------- الأجهزة ----------
 async function approveDevice(uid, devId) {
   return guarded("dev:" + devId, async () => {
@@ -1527,7 +2204,6 @@ async function approveDevice(uid, devId) {
     afterReqChange();
   });
 }
-
 async function rejectDevicePrompt(uid, devId) {
   return guarded("dev:" + devId, async () => {
     if (!confirm("حظر هذا الجهاز؟")) return;
@@ -1538,7 +2214,6 @@ async function rejectDevicePrompt(uid, devId) {
     afterReqChange();
   });
 }
-
 // ---------- ربط الأحداث (مرة واحدة) ----------
 const reqActions = {
   approveSub: d => approveSub(d.req, d.uid, d.sub),
@@ -1548,7 +2223,6 @@ const reqActions = {
   approveDevice: d => approveDevice(d.uid, d.dev),
   rejectDevicePrompt: d => rejectDevicePrompt(d.uid, d.dev)
 };
-
 function bindRequestsEvents() {
   const box = document.getElementById("requestsContainer");
   if (!box || box.dataset.bound === "1") return;
@@ -1563,9 +2237,7 @@ function bindRequestsEvents() {
     if (fn) fn(d);
   });
 }
-
 bindRequestsEvents();
-
 // الدوال المستخدمة من الأجزاء الأخرى
 Object.assign(window, {
   renderRequests,
@@ -1578,17 +2250,15 @@ Object.assign(window, {
   approveDevice,
   rejectDevicePrompt
 });
-  /* =========================================================
-   الجزء 6 من 8: تبويب المرصد (تحليلات الدخول والمذاكرة)
+    /* =========================================================
+   الجزء 6 من 7: تبويب المرصد (تحليلات الدخول والمذاكرة)
    ========================================================= */
-
 // ---------- ثوابت ----------
 const MR_TZ = "Africa/Cairo";
 const MR_DAY = 86400000;
 const MR_HOUR = 3600000;
 const MR_MAX_COMPARE = 5;
 const MR_MAX_RANGE_DAYS = 366;
-
 const MR_PERIODS = [
   { key: "hour",   label: "آخر ساعة",  icon: "fa-bolt" },
   { key: "today",  label: "اليوم",      icon: "fa-sun" },
@@ -1597,10 +2267,8 @@ const MR_PERIODS = [
   { key: "pick",   label: "شهر محدد",   icon: "fa-calendar" },
   { key: "custom", label: "مدة مخصصة",  icon: "fa-sliders" }
 ];
-
 const MR_ROLE = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
 const MR_HOUR_LABELS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-
 const MR_FUTURE = [
   { icon: "fa-rotate-left",      t: "العودة بعد أسبوع وشهر",  d: "نسبة الطلاب الذين عادوا بعد أسبوع أو شهر من أول دخول." },
   { icon: "fa-user-clock",       t: "الطلاب غير النشطين",     d: "من لم يدخل منذ 7 أيام، مع زر لإرسال إشعار شخصي." },
@@ -1609,7 +2277,6 @@ const MR_FUTURE = [
   { icon: "fa-arrow-trend-down", t: "الملفات الأقل فتحاً",     d: "محتوى يحتاج مراجعة أو تحسيناً." },
   { icon: "fa-tower-broadcast",  t: "المتصلون الآن",           d: "عدد الطلاب المتصلين لحظياً أثناء الدراسة." }
 ];
-
 // ---------- الحالة ----------
 const mrState = {
   inited: false,
@@ -1625,7 +2292,6 @@ const mrState = {
   data: null,
   reqId: 0
 };
-
 // ---------- أدوات الوقت (توقيت القاهرة) ----------
 function mrCairoOffset(date) {
   const p = {};
@@ -1637,7 +2303,6 @@ function mrCairoOffset(date) {
   const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   return asUtc - (date.getTime() - date.getMilliseconds());
 }
-
 function mrCairoYMD(date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: MR_TZ, year: "numeric", month: "2-digit", day: "2-digit"
@@ -1645,26 +2310,21 @@ function mrCairoYMD(date) {
   const g = t => +parts.find(x => x.type === t).value;
   return { y: g("year"), m0: g("month") - 1, d: g("day") };
 }
-
 // بداية يوم بتوقيت القاهرة للتاريخ المعطى (الشهر m0 من 0)
 function mrCairoMidnight(y, m0, d, refDate) {
   return Date.UTC(y, m0, d) - mrCairoOffset(refDate);
 }
-
 function mrYMD(t) {
   return `${t.y}-${String(t.m0 + 1).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
 }
-
 function mrParseDay(str) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
   if (!m) return null;
   return mrCairoMidnight(+m[1], +m[2] - 1, +m[3], new Date());
 }
-
 function mrTodayCairo() {
   return mrCairoYMD(new Date());
 }
-
 function mrInitDefaults() {
   if (mrState.inited) return;
   mrState.inited = true;
@@ -1674,13 +2334,11 @@ function mrInitDefaults() {
   mrState.to = mrYMD(t);
   mrState.from = mrYMD(mrCairoYMD(new Date(Date.now() - 6 * MR_DAY)));
 }
-
 function mrRange() {
   const now = Date.now();
   const nowD = new Date(now);
   const today = mrCairoYMD(nowD);
   let from, to;
-
   switch (mrState.period) {
     case "hour":
       from = now - MR_HOUR; to = now; break;
@@ -1711,17 +2369,14 @@ function mrRange() {
     default:
       return { error: "فترة غير معروفة" };
   }
-
   if (to - from > MR_MAX_RANGE_DAYS * MR_DAY) return { error: "أقصى مدة للعرض 12 شهراً" };
   return { from, to };
 }
-
 // ---------- تنسيق ----------
 function mrNum(v) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
   return new Intl.NumberFormat("ar-EG").format(Number(v));
 }
-
 function mrMin(m) {
   if (m === null || m === undefined || Number.isNaN(Number(m))) return "—";
   const total = Math.round(Number(m));
@@ -1729,18 +2384,15 @@ function mrMin(m) {
   const mm = total % 60;
   return h ? `${mrNum(h)} س ${mrNum(mm)} د` : `${mrNum(mm)} د`;
 }
-
 function mrFmtDate(ms) {
   if (!ms) return "—";
   return new Intl.DateTimeFormat("ar-EG", {
     timeZone: MR_TZ, dateStyle: "medium", timeStyle: "short"
   }).format(new Date(ms));
 }
-
 function mrTime(ms) {
   return mrFmtDate(typeof ms === "number" ? ms : (ms && ms.seconds ? ms.seconds * 1000 : 0));
 }
-
 function mrEmpty(icon, title, text) {
   return `
     <div class="mr-empty">
@@ -1749,19 +2401,15 @@ function mrEmpty(icon, title, text) {
       <span>${escapeHtml(text)}</span>
     </div>`;
 }
-
 function mrUsers() {
   return (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
 }
-
 function mrUid(u) {
   return u.uid || u.id;
 }
-
 function mrSourceReady() {
   return !!(window.MarsadSource && typeof window.MarsadSource.summary === "function");
 }
-
 // ---------- الأنماط ----------
 function ensureMarsadStyles() {
   if (document.getElementById("mr-styles")) return;
@@ -1876,31 +2524,26 @@ function ensureMarsadStyles() {
   `;
   document.head.appendChild(s);
 }
-
 // ---------- الرسوم البيانية (SVG بلا مكتبات) ----------
 function mrBarSvg(values, labels) {
   const W = 480, H = 200, P = 26;
   const n = values.length;
   const max = Math.max(1, ...values);
   const slot = (W - P * 2) / n;
-
   const bars = values.map((v, i) => {
     const h = Math.max(0, Math.round((v / max) * (H - P * 2)));
     const x = P + i * slot + slot * 0.18;
     return `<rect x="${x.toFixed(1)}" y="${H - P - h}" width="${(slot * 0.64).toFixed(1)}" height="${h}" rx="4" class="mr-bar-rect"><title>${labels[i]}: ${mrNum(v)}</title></rect>`;
   }).join("");
-
   const ticks = labels.map((l, i) => i % 3 === 0
     ? `<text x="${(P + i * slot + slot / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(l)}</text>`
     : "").join("");
-
   return `
     <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط ساعات الدخول">
       <line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" class="mr-grid"/>
       ${bars}${ticks}
     </svg>`;
 }
-
 function mrLineSvg(points) {
   const W = 600, H = 200, P = 28;
   const n = points.length;
@@ -1908,24 +2551,19 @@ function mrLineSvg(points) {
   const max = Math.max(1, ...vals);
   const x = i => (n === 1 ? W / 2 : P + i * (W - P * 2) / (n - 1));
   const y = v => H - P - (v / max) * (H - P * 2);
-
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join(" ");
   const area = `${line} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z`;
-
   const grid = [0, 0.5, 1].map(f => {
     const gy = (H - P - f * (H - P * 2)).toFixed(1);
     return `<line x1="${P}" x2="${W - P}" y1="${gy}" y2="${gy}" class="mr-grid"/>`;
   }).join("");
-
   const dots = points.map((p, i) =>
     `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3.5" class="mr-dot"><title>${escapeHtml(String(p.label))}: ${mrNum(vals[i])}</title></circle>`
   ).join("");
-
   const step = Math.max(1, Math.ceil(n / 6));
   const labels = points.map((p, i) => i % step === 0
     ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(String(p.label))}</text>`
     : "").join("");
-
   return `
     <svg viewBox="0 0 ${W} ${H}" class="mr-svg" role="img" aria-label="مخطط الدخول عبر الزمن">
       <defs>
@@ -1940,7 +2578,6 @@ function mrLineSvg(points) {
       ${dots}${labels}
     </svg>`;
 }
-
 // ---------- الواجهة: الهيكل ----------
 function mrShellHTML() {
   return `
@@ -1953,11 +2590,9 @@ function mrShellHTML() {
         </div>
         <span class="mr-hero-badge">تحليلات</span>
       </section>
-
       <section class="mr-panel" id="mrToolbar"></section>
       <section class="mr-panel" id="mrScope"></section>
       <div id="mrResults"></div>
-
       <section class="mr-panel">
         <header class="mr-panel-head">
           <h3><i class="fas fa-wand-magic-sparkles"></i> مميزات قادمة للمرصد</h3>
@@ -1977,25 +2612,21 @@ function mrShellHTML() {
       </section>
     </div>`;
 }
-
 // ---------- الواجهة: شريط الفترة ----------
 function mrRangeText() {
   const r = mrRange();
   if (r.error) return "—";
   return `${mrFmtDate(r.from)}  ←  ${mrFmtDate(r.to)}`;
 }
-
 function mrPaintToolbar() {
   const el = document.getElementById("mrToolbar");
   if (!el) return;
   const today = mrYMD(mrTodayCairo());
   const todayMonth = today.slice(0, 7);
-
   const btns = MR_PERIODS.map(p => `
     <button type="button" class="mr-period ${mrState.period === p.key ? "active" : ""}" data-mr-period="${p.key}">
       <i class="fas ${p.icon}"></i>${escapeHtml(p.label)}
     </button>`).join("");
-
   let extra = "";
   if (mrState.period === "pick") {
     extra = `
@@ -2013,7 +2644,6 @@ function mrPaintToolbar() {
         <button type="button" class="mr-apply" data-mr-apply><i class="fas fa-magnifying-glass-chart"></i> عرض</button>
       </div>`;
   }
-
   el.innerHTML = `
     <div class="mr-toolbar-head">
       <span class="mr-label"><i class="fas fa-clock"></i> الفترة الزمنية</span>
@@ -2022,7 +2652,6 @@ function mrPaintToolbar() {
     <div class="mr-periods">${btns}</div>
     ${extra}`;
 }
-
 // ---------- الواجهة: نطاق الحسابات ----------
 function mrUsersFiltered() {
   const q = mrState.search.trim().toLowerCase();
@@ -2033,12 +2662,10 @@ function mrUsersFiltered() {
     })
     .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
 }
-
 function mrPaintScope() {
   const el = document.getElementById("mrScope");
   if (!el) return;
   const selectedMode = mrState.scopeMode === "selected";
-
   el.innerHTML = `
     <div class="mr-scope-head">
       <span class="mr-label"><i class="fas fa-users"></i> نطاق التحليل</span>
@@ -2060,20 +2687,16 @@ function mrPaintScope() {
       </div>
       <div id="mrScopeList" class="mr-chips"></div>`
       : `<p class="mr-hint"><i class="fas fa-circle-info"></i> التحليل يشمل جميع الحسابات. اختر "حسابات محددة" لعرض عدة طلاب جنباً إلى جنب للمقارنة.</p>`}`;
-
   if (selectedMode) mrPaintScopeList();
 }
-
 function mrPaintScopeList() {
   const list = document.getElementById("mrScopeList");
   if (!list) return;
   const users = mrUsersFiltered();
-
   if (!users.length) {
     list.innerHTML = `<p class="mr-hint"><i class="fas fa-circle-info"></i> لا توجد حسابات مطابقة للبحث</p>`;
     return;
   }
-
   list.innerHTML = users.slice(0, 200).map(u => {
     const uid = mrUid(u);
     const on = mrState.selected.includes(uid);
@@ -2089,7 +2712,6 @@ function mrPaintScopeList() {
       </button>`;
   }).join("");
 }
-
 // ---------- الواجهة: النتائج ----------
 function mrStatusHTML(ready) {
   if (mrState.error) {
@@ -2106,13 +2728,11 @@ function mrStatusHTML(ready) {
   }
   return "";
 }
-
 function mrDeltaHTML(v) {
   if (typeof v !== "number" || Number.isNaN(v)) return "";
   const up = v >= 0;
   return `<span class="mr-delta ${up ? "up" : "down"}" title="مقارنة بالفترة السابقة"><i class="fas fa-arrow-${up ? "up" : "down"}"></i> ${mrNum(Math.abs(v))}%</span>`;
 }
-
 function mrKpisHTML(d) {
   const k = d?.kpis || {};
   const items = [
@@ -2132,7 +2752,6 @@ function mrKpisHTML(d) {
       <div class="mr-kpi-lbl">${escapeHtml(it.label)}</div>
     </article>`).join("");
 }
-
 function mrFilesHTML(d) {
   const rows = d?.topFiles || [];
   if (!rows.length) {
@@ -2161,7 +2780,6 @@ function mrFilesHTML(d) {
       </table>
     </div>`;
 }
-
 function mrStudentsHTML(d) {
   const rows = d?.students || [];
   if (!rows.length) {
@@ -2187,11 +2805,9 @@ function mrStudentsHTML(d) {
       </table>
     </div>`;
 }
-
 function mrPaintResults() {
   const el = document.getElementById("mrResults");
   if (!el) return;
-
   const ready = mrSourceReady();
   const d = mrState.data;
   const hoursReady = !!(d && Array.isArray(d.hours) && d.hours.length === 24 && d.hours.some(v => v > 0));
@@ -2199,12 +2815,10 @@ function mrPaintResults() {
   const scopeNote = mrState.scopeMode === "selected"
     ? `مقارنة ${mrNum(mrState.selected.length)} حساب`
     : "جميع الحسابات";
-
   el.innerHTML = `
     <div class="mr-wrap" style="gap:12px">
       ${mrStatusHTML(ready)}
       <div class="mr-kpis">${mrKpisHTML(d)}</div>
-
       <div class="mr-grid-2">
         <section class="mr-panel">
           <header class="mr-panel-head">
@@ -2215,7 +2829,6 @@ function mrPaintResults() {
             ? mrBarSvg(d.hours, MR_HOUR_LABELS)
             : mrEmpty("fa-chart-column", "لا توجد جلسات بعد", "ستظهر ساعات الدخول هنا فور تسجيل الجلسات.")}
         </section>
-
         <section class="mr-panel">
           <header class="mr-panel-head">
             <h3><i class="fas fa-chart-line"></i> الدخول عبر الزمن</h3>
@@ -2226,7 +2839,6 @@ function mrPaintResults() {
             : mrEmpty("fa-chart-line", "لا يوجد اتجاه زمني بعد", "سيظهر منحنى الدخول اليومي عند توفر البيانات.")}
         </section>
       </div>
-
       <div class="mr-grid-2">
         <section class="mr-panel">
           <header class="mr-panel-head">
@@ -2235,7 +2847,6 @@ function mrPaintResults() {
           </header>
           ${mrFilesHTML(d)}
         </section>
-
         <section class="mr-panel">
           <header class="mr-panel-head">
             <h3><i class="fas fa-ranking-star"></i> ${escapeHtml(scopeNote)}</h3>
@@ -2246,12 +2857,10 @@ function mrPaintResults() {
       </div>
     </div>`;
 }
-
 function mrPaintAll() {
   mrPaintToolbar();
   mrPaintResults();
 }
-
 // ---------- جلب البيانات ----------
 // عقد المصدر (يُضاف في المرحلة الرابعة داخل shared.js عبر window.MarsadSource):
 // summary({ from, to, uids }) => Promise<{
@@ -2265,22 +2874,18 @@ function mrPaintAll() {
 async function mrLoad() {
   const id = ++mrState.reqId;
   const r = mrRange();
-
   mrState.error = r.error || "";
   if (!mrState.error && mrState.scopeMode === "selected" && !mrState.selected.length) {
     mrState.error = "اختر حساباً واحداً على الأقل للمقارنة";
   }
   mrState.data = null;
   mrState.loading = false;
-
   if (mrState.error || !mrSourceReady()) {
     mrPaintAll();
     return;
   }
-
   mrState.loading = true;
   mrPaintAll();
-
   try {
     const res = await window.MarsadSource.summary({
       from: r.from,
@@ -2300,31 +2905,26 @@ async function mrLoad() {
     }
   }
 }
-
 // ---------- الأحداث (تُربط مرة واحدة) ----------
 function mrBindEvents(box) {
   if (box.dataset.mrBound === "1") return;
   box.dataset.mrBound = "1";
-
   box.addEventListener("click", (e) => {
     const t = e.target.closest("[data-mr-period],[data-mr-scope-mode],[data-mr-uid],[data-mr-apply],[data-mr-clear-sel]");
     if (!t) return;
     const d = t.dataset;
-
     if (d.mrPeriod !== undefined) {
       mrState.period = d.mrPeriod;
       mrPaintToolbar();
       mrLoad();
       return;
     }
-
     if (d.mrScopeMode !== undefined) {
       mrState.scopeMode = d.mrScopeMode;
       mrPaintScope();
       mrLoad();
       return;
     }
-
     if (d.mrUid !== undefined) {
       const uid = d.mrUid;
       const i = mrState.selected.indexOf(uid);
@@ -2340,28 +2940,24 @@ function mrBindEvents(box) {
       mrLoad();
       return;
     }
-
     if (d.mrApply !== undefined) {
       mrState.from = document.getElementById("mrFrom")?.value || "";
       mrState.to = document.getElementById("mrTo")?.value || "";
       mrLoad();
       return;
     }
-
     if (d.mrClearSel !== undefined) {
       mrState.selected = [];
       mrPaintScope();
       mrLoad();
     }
   });
-
   box.addEventListener("input", (e) => {
     if (e.target.id === "mrSearch") {
       mrState.search = e.target.value;
       mrPaintScopeList();
     }
   });
-
   box.addEventListener("change", (e) => {
     if (e.target.id === "mrMonth") {
       mrState.month = e.target.value || mrState.month;
@@ -2369,34 +2965,28 @@ function mrBindEvents(box) {
     }
   });
 }
-
 // ---------- نقطة الدخول (يستدعيها switchTab) ----------
 function renderAnalyticsTab() {
   ensureMarsadStyles();
   const box = document.getElementById("analyticsContainer");
   if (!box) return;
-
   mrInitDefaults();
-
   if (!box.dataset.mrReady) {
     box.innerHTML = mrShellHTML();
     box.dataset.mrReady = "1";
     mrBindEvents(box);
   }
-
   mrPaintScope();   // تحديث قائمة الحسابات إن تغيّرت
   mrLoad();         // يرسم الأدوات والنتائج
 }
-
 Object.assign(window, {
   renderAnalyticsTab,
   marsadReload: mrLoad
 });
 window.renderAnalyticsTab = renderAnalyticsTab;
   /* =========================================================
-   الجزء 7 من 8: الإشعارات وإغلاق النوافذ
+   الجزء 7 من 7: الإشعارات وإغلاق النوافذ
    ========================================================= */
-
 const NT_TYPES = {
   new_subscription_request: { icon: "fa-crown",          tone: "gold",   label: "طلب اشتراك" },
   new_verification_request: { icon: "fa-certificate",    tone: "blue",   label: "طلب توثيق" },
@@ -2406,12 +2996,10 @@ const NT_TYPES = {
 };
 const NT_DEFAULT = { icon: "fa-bell", tone: "navy", label: "إشعار" };
 const NT_MODAL_IDS = ["deviceModal", "historyModal", "nodeModal", "manageModal", "codeModal", "videoModal"];
-
 // ---------- أدوات ----------
 function ntItems() {
   return (typeof adminNotifs !== "undefined" && Array.isArray(adminNotifs)) ? adminNotifs : [];
 }
-
 function ntMs(v) {
   if (!v) return 0;
   if (typeof v.toMillis === "function") return v.toMillis();
@@ -2421,7 +3009,6 @@ function ntMs(v) {
   const t = Date.parse(v);
   return Number.isNaN(t) ? 0 : t;
 }
-
 function ntFmt(v) {
   const ms = ntMs(v);
   if (!ms) return "";
@@ -2429,15 +3016,12 @@ function ntFmt(v) {
     timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
   }).format(new Date(ms));
 }
-
 function ntNum(n) {
   return new Intl.NumberFormat("ar-EG").format(Number(n) || 0);
 }
-
 function ntUnreadCount() {
   return ntItems().filter(n => !n.read).length;
 }
-
 // ---------- الأنماط ----------
 function ensureNotifStyles() {
   if (document.getElementById("nt-styles")) return;
@@ -2471,7 +3055,6 @@ function ensureNotifStyles() {
   `;
   document.head.appendChild(s);
 }
-
 // ---------- العداد ----------
 function renderNotifBadges() {
   const dot = document.getElementById("notifDot");
@@ -2482,7 +3065,6 @@ function renderNotifBadges() {
     dot.title = n ? `${ntNum(n)} إشعار غير مقروء` : "لا توجد إشعارات جديدة";
   }
 }
-
 // ---------- اللوحة ----------
 function ntItemHTML(n) {
   const info = NT_TYPES[n.type] || NT_DEFAULT;
@@ -2497,18 +3079,15 @@ function ntItemHTML(n) {
       ${n.read ? "" : `<span class="nt-dot"></span>`}
     </button>`;
 }
-
 function renderNotifPanel() {
   const body = document.getElementById("notifBody");
   if (!body) return;
   ensureNotifStyles();
-
   const items = ntItems()
     .slice()
     .sort((a, b) => ntMs(b.createdAt) - ntMs(a.createdAt))
     .slice(0, 100);
   const unread = items.filter(n => !n.read).length;
-
   const head = `
     <div class="nt-head">
       <div>
@@ -2517,26 +3096,21 @@ function renderNotifPanel() {
       </div>
       ${unread ? `<button type="button" class="nt-all" data-nt-all><i class="fas fa-check-double"></i> تعليم الكل كمقروء</button>` : ""}
     </div>`;
-
   const list = items.length
     ? items.map(ntItemHTML).join("")
     : `<div class="nt-empty"><i class="fas fa-bell-slash"></i><p>لا توجد إشعارات</p></div>`;
-
   body.innerHTML = head + `<div class="nt-list">${list}</div>`;
 }
-
 function openNotifPanel() {
   ensureNotifStyles();
   renderNotifPanel();
   document.getElementById("notifPanel")?.classList.add("active");
   document.getElementById("notifOverlay")?.classList.add("active");
 }
-
 function closeNotifPanel() {
   document.getElementById("notifPanel")?.classList.remove("active");
   document.getElementById("notifOverlay")?.classList.remove("active");
 }
-
 // ---------- القراءة ----------
 async function ntMarkRead(n) {
   if (n.read) return;
@@ -2551,7 +3125,6 @@ async function ntMarkRead(n) {
     renderNotifBadges();
   }
 }
-
 async function markAllRead() {
   const items = ntItems();
   const unread = items.filter(n => !n.read);
@@ -2570,7 +3143,6 @@ async function markAllRead() {
     showToast("تعذّر تحديث الإشعارات");
   }
 }
-
 // ---------- الإبراز والانتقال ----------
 // يبحث داخل حاوية عن أول عنصر يطابق أحد الأزواج (سمة، قيمة) ويبرزه
 function ntHighlightFirst(containerId, pairs) {
@@ -2589,60 +3161,47 @@ function ntHighlightFirst(containerId, pairs) {
   }
   return false;
 }
-
 function highlightRequest(reqId) {
   return ntHighlightFirst("requestsContainer", [["data-req-id", reqId]]);
 }
-
 function highlightByUid(uid) {
   return ntHighlightFirst("requestsContainer", [["data-req-uid", uid]]);
 }
-
 function ntGoRequests(type, pairs) {
   switchTab("requests");
   if (typeof setReqStatusFilter === "function") setReqStatusFilter("all");
   if (typeof setReqTypeFilter === "function") setReqTypeFilter(type);
   setTimeout(() => ntHighlightFirst("requestsContainer", pairs), 80);
 }
-
 function ntGoStudents(uid) {
   switchTab("students");
   setTimeout(() => ntHighlightFirst("studentsContainer", [["data-uid", uid], ["data-user-id", uid]]), 80);
 }
-
 async function handleNotif(id) {
   const n = ntItems().find(x => x.id === id);
   if (!n) return;
-
   await ntMarkRead(n);
   closeNotifPanel();
-
   const meta = n.meta || {};
   const reqId = meta.reqId || meta.requestId || "";
   const uid = meta.uid || "";
-
   try {
     switch (n.type) {
       case "new_subscription_request":
         return ntGoRequests("subscription", [["data-req-id", reqId], ["data-req-uid", uid]]);
-
       case "new_verification_request":
         return ntGoRequests("verification", [["data-req-id", reqId], ["data-req-uid", uid]]);
-
       case "new_device":
         return ntGoRequests("device", [
           ["data-req-id", meta.deviceId],
           ["data-req-id", meta.docId],
           ["data-req-uid", uid]
         ]);
-
       case "new_student":
         return ntGoStudents(uid);
-
       case "new_report":
         showToast("شاشة البلاغات لم تُفعَّل بعد، وستُضاف لاحقاً");
         return;
-
       default:
         return ntGoRequests("all", [["data-req-id", reqId], ["data-req-uid", uid]]);
     }
@@ -2651,12 +3210,10 @@ async function handleNotif(id) {
     showToast("تعذّر فتح الإشعار");
   }
 }
-
 // ---------- إغلاق النوافذ ----------
 function closeModal(id) {
   document.getElementById(id)?.classList.remove("active");
 }
-
 // ---------- ربط الأحداث (مرة واحدة) ----------
 function bindNotifEvents() {
   const body = document.getElementById("notifBody");
@@ -2668,13 +3225,11 @@ function bindNotifEvents() {
       if (e.target.closest("[data-nt-all]")) return markAllRead();
     });
   }
-
   const overlay = document.getElementById("notifOverlay");
   if (overlay && overlay.dataset.ntBound !== "1") {
     overlay.dataset.ntBound = "1";
     overlay.addEventListener("click", closeNotifPanel);
   }
-
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (document.getElementById("notifPanel")?.classList.contains("active")) {
@@ -2684,12 +3239,10 @@ function bindNotifEvents() {
     NT_MODAL_IDS.forEach(id => closeModal(id));
   });
 }
-
 // ---------- التشغيل ----------
 ensureNotifStyles();
 bindNotifEvents();
 renderNotifBadges();
-
 Object.assign(window, {
   renderNotifBadges,
   renderNotifPanel,
@@ -2701,7 +3254,6 @@ Object.assign(window, {
   highlightRequest,
   highlightByUid
 });
-  </script>
-
+</script>
 </body>
 </html>
