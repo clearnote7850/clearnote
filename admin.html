@@ -859,7 +859,7 @@ function addVideoItemWithData(v) {
   const fileName = v && v.sourceType === 'upload' ? (v.fileName || '') : '';
   const ytId = extractYtId(linkUrl);
   const ytPreviewHtml = ytId
-    ? `<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب</span>`
+    ? `<img src='https://img.youtube.com/vi/${ytId}/mqdefault.jpg' alt=""><span class="yt-label" style="color:var(--green);">✓ فيديو يوتيوب</span>`
     : (linkUrl ? `<span class="yt-label" style="color:var(--muted);">🔗 رابط خارجي</span>` : '');
   const html = `
   <div class="video-item" data-index="${index}">
