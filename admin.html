@@ -2251,14 +2251,14 @@ Object.assign(window, {
   rejectDevicePrompt
 });
 /* ===================================================================
-   الجزء 6 من 7 — المرصد (التحليلات)
+   الجزء 6 من 7 — المرصد (كتابة جديدة كاملة)
    =================================================================== */
 
 const MR_TZ = "Africa/Cairo";
 const MR_HOUR = 60 * 60 * 1000;
 const MR_DAY = 24 * MR_HOUR;
 const MR_MAX_COMPARE = 5;
-const MR_MAX_RANGE_DAYS = 366;
+const MR_MAX_DAYS = 366;
 
 const MR_PERIODS = [
   { key: "hour", label: "آخر ساعة" },
@@ -2269,7 +2269,7 @@ const MR_PERIODS = [
   { key: "custom", label: "فترة مخصصة" }
 ];
 
-const MR_ROLE = { founder: "FOUNDER", admin: "ADMIN", doctor: "DOCTOR", ta: "TA", student: "STUDENT" };
+const MR_ROLE_LABEL = { founder: "FOUNDER", admin: "ADMIN", doctor: "DOCTOR", ta: "TA", student: "STUDENT" };
 
 const MR_FUTURE = [
   { icon: "fa-rotate-left", title: "عودة الطلاب", text: "نسبة من عادوا بعد 7 أيام و30 يوماً من آخر دخول." },
@@ -2280,18 +2280,18 @@ const MR_FUTURE = [
   { icon: "fa-circle-dot", title: "المتصلون الآن", text: "مؤجَّل إلى مرحلة لاحقة." }
 ];
 
-const mrState = {
-  inited: false,
+const mr = {
+  ready: false,
   period: "today",
   month: "",
   from: "",
   to: "",
-  scopeMode: "all",
+  scope: "all",
   selected: [],
-  scopeSearch: "",
-  tableSearch: "",
+  scopeQ: "",
+  tableQ: "",
   sort: "entries",
-  reqId: 0,
+  seq: 0,
   loading: false,
   error: "",
   rangeLabel: "",
@@ -2299,7 +2299,7 @@ const mrState = {
   windows: null
 };
 
-/* ---------- أدوات الوقت (توقيت القاهرة) ---------- */
+/* ---------- الوقت (توقيت القاهرة) ---------- */
 
 function mrSourceReady() {
   return !!(window.MarsadSource && typeof window.MarsadSource.summary === "function");
@@ -2313,14 +2313,8 @@ function mrParts(ms) {
     hour: "2-digit", minute: "2-digit", second: "2-digit"
   });
   const o = {};
-  f.formatToParts(new Date(ms)).forEach(function (x) { o[x.type] = x.value; });
+  f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
   return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };
-}
-
-function mrTzOffset(ms) {
-  const base = Math.floor(ms / 1000) * 1000;
-  const p = mrParts(base);
-  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - base;
 }
 
 function mrYMD(ms) {
@@ -2328,14 +2322,15 @@ function mrYMD(ms) {
   return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
 }
 
-function mrMidnight(ymd) {
-  const guess = Date.parse(ymd + "T00:00:00Z");
-  return guess - mrTzOffset(guess);
+function mrAddDays(ymd, n) {
+  return new Date(Date.parse(ymd + "T00:00:00Z") + n * MR_DAY).toISOString().slice(0, 10);
 }
 
-function mrAddDays(ymd, n) {
-  const t = Date.parse(ymd + "T00:00:00Z") + n * MR_DAY;
-  return new Date(t).toISOString().slice(0, 10);
+function mrMidnight(ymd) {
+  const guess = Date.parse(ymd + "T00:00:00Z");
+  const p = mrParts(guess);
+  const local = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+  return guess - (local - guess);
 }
 
 function mrValidDay(s) {
@@ -2348,16 +2343,16 @@ function mrValidMonth(s) {
 
 function mrInitDefaults() {
   const today = mrYMD(Date.now());
-  mrState.month = today.slice(0, 7);
-  mrState.to = today;
-  mrState.from = mrAddDays(today, -6);
-  mrState.inited = true;
+  mr.month = today.slice(0, 7);
+  mr.to = today;
+  mr.from = mrAddDays(today, -6);
+  mr.ready = true;
 }
 
 function mrRange() {
   const now = Date.now();
   const today = mrYMD(now);
-  const p = mrState.period;
+  const p = mr.period;
 
   if (p === "hour") return { from: now - MR_HOUR, to: now, label: "آخر ساعة" };
   if (p === "today") return { from: mrMidnight(today), to: now, label: "اليوم" };
@@ -2365,32 +2360,29 @@ function mrRange() {
   if (p === "month") return { from: now - 30 * MR_DAY, to: now, label: "آخر 30 يوماً" };
 
   if (p === "pick") {
-    const m = mrState.month;
-    if (!m) return { error: "اختر الشهر المطلوب" };
-    if (!mrValidMonth(m)) return { error: "صيغة الشهر غير صحيحة" };
-    const y = +m.slice(0, 4);
-    const mo = +m.slice(5, 7);
-    const nextY = mo === 12 ? y + 1 : y;
-    const nextM = mo === 12 ? 1 : mo + 1;
-    const start = mrMidnight(m + "-01");
-    const nextStart = mrMidnight(nextY + "-" + String(nextM).padStart(2, "0") + "-01");
+    if (!mr.month) return { error: "اختر الشهر المطلوب" };
+    if (!mrValidMonth(mr.month)) return { error: "صيغة الشهر غير صحيحة" };
+    const start = mrMidnight(mr.month + "-01");
     if (start > now) return { error: "هذا الشهر لم يبدأ بعد" };
-    return { from: start, to: Math.min(nextStart, now), label: "شهر " + m };
+    const nextStart = mrMidnight(mrAddDays(mr.month + "-01", 31).slice(0, 7) + "-01");
+    return { from: start, to: Math.min(nextStart, now), label: "شهر " + mr.month };
   }
 
-  const f = mrState.from;
-  const t = mrState.to;
-  if (!f || !t) return { error: "اختر تاريخ البداية والنهاية" };
-  if (!mrValidDay(f) || !mrValidDay(t)) return { error: "صيغة التاريخ غير صحيحة" };
-  if (t < f) return { error: "تاريخ النهاية قبل تاريخ البداية" };
-  const days = (Date.parse(t + "T00:00:00Z") - Date.parse(f + "T00:00:00Z")) / MR_DAY + 1;
-  if (days > MR_MAX_RANGE_DAYS) return { error: "أقصى مدة للعرض 12 شهراً" };
-  const from = mrMidnight(f);
-  if (from > now) return { error: "التاريخ المختار لم يبدأ بعد" };
-  return { from: from, to: Math.min(mrMidnight(mrAddDays(t, 1)), now), label: f + " — " + t };
+  if (!mr.from || !mr.to) return { error: "اختر تاريخ البداية والنهاية" };
+  if (!mrValidDay(mr.from) || !mrValidDay(mr.to)) return { error: "صيغة التاريخ غير صحيحة" };
+  if (mr.to < mr.from) return { error: "تاريخ النهاية قبل تاريخ البداية" };
+  const days = (Date.parse(mr.to + "T00:00:00Z") - Date.parse(mr.from + "T00:00:00Z")) / MR_DAY + 1;
+  if (days > MR_MAX_DAYS) return { error: "أقصى مدة للعرض 12 شهراً" };
+  const start = mrMidnight(mr.from);
+  if (start > now) return { error: "التاريخ المختار لم يبدأ بعد" };
+  return {
+    from: start,
+    to: Math.min(mrMidnight(mrAddDays(mr.to, 1)), now),
+    label: mr.from + " — " + mr.to
+  };
 }
 
-/* ---------- تنسيق ---------- */
+/* ---------- تنسيق وأدوات ---------- */
 
 function mrNum(n) {
   return Number(n || 0).toLocaleString("ar-EG");
@@ -2402,6 +2394,15 @@ function mrMin(m) {
   return mrNum(Math.floor(v / 60)) + " س " + mrNum(v % 60) + " د";
 }
 
+function mrToMs(v) {
+  if (!v) return 0;
+  if (typeof v === "number") return v;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v.seconds === "number") return v.seconds * 1000;
+  const t = Date.parse(v);
+  return isNaN(t) ? 0 : t;
+}
+
 function mrTime(ms) {
   if (!ms) return "—";
   return new Date(ms).toLocaleString("ar-EG", {
@@ -2409,39 +2410,27 @@ function mrTime(ms) {
   });
 }
 
-function mrToMs(v) {
-  if (!v) return 0;
-  if (typeof v === "number") return v;
-  if (typeof v.toMillis === "function") return v.toMillis();
-  if (v.seconds) return v.seconds * 1000;
-  const t = Date.parse(v);
-  return isNaN(t) ? 0 : t;
-}
-
-function mrName(u) {
-  return String(u.name || u.username || "بدون اسم");
-}
-
-function mrUid(u) {
-  return String(u.id || u.uid || "");
-}
-
-function mrAllUsers() {
-  return (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
+function mrUsers() {
+  const list = (typeof allUsers !== "undefined" && Array.isArray(allUsers)) ? allUsers : [];
+  return list.map(function (u) {
+    const name = String(u.name || u.username || "بدون اسم");
+    return { uid: String(u.id || u.uid || ""), name: name, username: String(u.username || "") };
+  }).filter(function (u) { return u.uid; });
 }
 
 function mrNotice(text, warn, title) {
-  return '<div class="mr-notice' + (warn ? ' warn' : '') + '"><b>' + escapeHtml(title || (warn ? "تنبيه" : "ملاحظة")) + '</b>' + escapeHtml(text) + '</div>';
+  return '<div class="mr-notice' + (warn ? " warn" : "") + '"><b>' + escapeHtml(title) + "</b>" + escapeHtml(text) + "</div>";
 }
 
-function mrEmptyBox(msg) {
-  return '<div class="mr-empty">' + escapeHtml(msg) + '</div>';
+function mrEmpty(text) {
+  return '<div class="mr-empty">' + escapeHtml(text) + "</div>";
 }
 
 function mrCard(icon, title, body, tools) {
-  return '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid ' + icon + '"></i> ' + escapeHtml(title) + '</h3>'
-    + (tools ? '<div class="mr-tools">' + tools + '</div>' : '')
-    + '</div>' + body + '</div>';
+  return '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid ' + icon + '"></i> '
+    + escapeHtml(title) + "</h3>"
+    + (tools ? '<div class="mr-tools">' + tools + "</div>" : "")
+    + "</div>" + body + "</div>";
 }
 
 /* ---------- الأنماط (تُحقن مرة واحدة) ---------- */
@@ -2464,6 +2453,7 @@ function ensureMarsadStyles() {
     '.mr-field{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1}',
     '.mr-field label{font-size:.75rem;color:var(--text-muted);font-weight:700}',
     '.mr-field input{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font:600 .85rem var(--font-ar);background:#fff;color:var(--text);max-width:100%}',
+    '.mr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
     '.mr-btn{border:none;background:var(--accent);color:#fff;padding:9px 16px;border-radius:var(--r-sm);font:700 .85rem var(--font-ar);cursor:pointer}',
     '.mr-btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}',
     '.mr-notice{padding:var(--sp-4);border-radius:var(--r-md);background:#fff8e6;border:1px solid #f1d58a;color:#7a5410;font-size:.9rem;line-height:1.7}',
@@ -2518,7 +2508,6 @@ function ensureMarsadStyles() {
     '.mr-pick.on{border-color:var(--accent);background:#fbf5e6}',
     '.mr-pick .box{width:16px;height:16px;border-radius:4px;border:2px solid var(--line);flex:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}',
     '.mr-pick.on .box{background:var(--accent);border-color:var(--accent)}',
-    '.mr-row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
     '.mr-link{background:none;border:none;color:var(--navy);font:700 .8rem var(--font-ar);cursor:pointer;text-decoration:underline}',
     '.mr-empty{text-align:center;color:var(--text-muted);padding:var(--sp-5);font-size:.9rem}',
     '@media (max-width:600px){.mr-kpi .k-val{font-size:1.25rem}.mr-grid2{grid-template-columns:1fr}}'
@@ -2529,265 +2518,269 @@ function ensureMarsadStyles() {
   document.head.appendChild(s);
 }
 
-/* ---------- الرسوم (SVG) ---------- */
+/* ---------- الرسوم البيانية (SVG) ---------- */
 
-function mrSvgOpen(W, H, label) {
-  return '<svg class="mr-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(label) + '">';
-}
-
-function mrGridSvg(W, H, padL, padR, padT, innerH, max) {
+function mrGridLines(W, L, R, T, ih, max) {
   let s = "";
   for (let g = 0; g <= 3; g++) {
-    const y = (padT + innerH * g / 3).toFixed(1);
+    const y = T + ih * g / 3;
     const val = Math.round(max * (1 - g / 3));
-    s += '<line class="mr-grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '"></line>';
-    s += '<text class="mr-axis" x="' + (padL - 6) + '" y="' + (Number(y) + 3) + '" text-anchor="end">' + mrNum(val) + '</text>';
+    s += '<line class="mr-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1)
+      + '" y2="' + y.toFixed(1) + '"></line>';
+    s += '<text class="mr-axis" x="' + (L - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">'
+      + mrNum(val) + "</text>";
   }
   return s;
 }
 
-function mrBarSvg(values, labels, opts) {
-  opts = opts || {};
-  const W = 600, H = 210, padL = 34, padR = 10, padT = 12, padB = 26;
+function mrChartBars(values, labels, label) {
+  const W = 600, H = 210, L = 36, R = 10, T = 12, B = 26;
+  const iw = W - L - R;
+  const ih = H - T - B;
   const n = values.length;
-  const innerW = W - padL - padR;
-  const innerH = H - padT - padB;
-  const bottom = padT + innerH;
-  const bw = innerW / Math.max(n, 1);
+  const bw = iw / Math.max(n, 1);
   let max = 1;
   values.forEach(function (v) { if (Number(v) > max) max = Number(v); });
 
-  let s = mrSvgOpen(W, H, opts.label || "رسم بياني") + mrGridSvg(W, H, padL, padR, padT, innerH, max);
-  for (let i = 0; i < n; i++) {
-    const v = Number(values[i]) || 0;
-    const h = innerH * v / max;
-    const x = padL + i * bw + bw * 0.18;
+  let s = '<svg class="mr-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + escapeHtml(label) + '">';
+  s += mrGridLines(W, L, R, T, ih, max);
+  values.forEach(function (raw, i) {
+    const v = Number(raw) || 0;
+    const h = ih * v / max;
+    const x = L + i * bw + bw * 0.18;
     const w = bw * 0.64;
+    const y = T + ih - h;
     const lbl = labels[i] === undefined ? "" : String(labels[i]);
-    const cls = (v === max && v > 0) ? "mr-bar hi" : "mr-bar";
-    s += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + (bottom - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"><title>' + escapeHtml(lbl) + ': ' + mrNum(v) + '</title></rect>';
+    const cls = (v > 0 && v === max) ? "mr-bar hi" : "mr-bar";
+    s += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1)
+      + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"><title>'
+      + escapeHtml(lbl + ": " + mrNum(v)) + "</title></rect>";
     if (lbl && (n <= 12 || i % 3 === 0)) {
-      s += '<text class="mr-axis" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(lbl) + '</text>';
+      s += '<text class="mr-axis" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8)
+        + '" text-anchor="middle">' + escapeHtml(lbl) + "</text>";
     }
-  }
-  return s + '</svg>';
+  });
+  return s + "</svg>";
 }
 
-function mrLineSvg(values, labels) {
-  const W = 600, H = 210, padL = 34, padR = 12, padT = 14, padB = 26;
+function mrChartLine(values, labels, label) {
+  const W = 600, H = 210, L = 36, R = 12, T = 14, B = 26;
+  const iw = W - L - R;
+  const ih = H - T - B;
   const n = values.length;
-  const innerW = W - padL - padR;
-  const innerH = H - padT - padB;
-  const bottom = padT + innerH;
+  const bottom = T + ih;
   let max = 1;
   values.forEach(function (v) { if (Number(v) > max) max = Number(v); });
 
-  const pts = values.map(function (v, i) {
-    const x = n === 1 ? padL + innerW / 2 : padL + innerW * i / (n - 1);
-    const y = bottom - innerH * (Number(v) || 0) / max;
-    return { x: x, y: y };
+  const pts = values.map(function (raw, i) {
+    const v = Number(raw) || 0;
+    return {
+      x: n === 1 ? L + iw / 2 : L + iw * i / (n - 1),
+      y: bottom - ih * v / max
+    };
   });
 
-  let s = mrSvgOpen(W, H, "منحنى الدخول") + mrGridSvg(W, H, padL, padR, padT, innerH, max);
+  let s = '<svg class="mr-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + escapeHtml(label) + '">';
+  s += mrGridLines(W, L, R, T, ih, max);
+
   if (n > 0) {
-    let line = "M" + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
-    for (let i = 1; i < n; i++) {
-      line += " L" + pts[i].x.toFixed(1) + " " + pts[i].y.toFixed(1);
-    }
-    const area = line + " L" + pts[n - 1].x.toFixed(1) + " " + bottom + " L" + pts[0].x.toFixed(1) + " " + bottom + " Z";
+    let d = "";
+    pts.forEach(function (p, i) {
+      d += (i === 0 ? "M" : " L") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+    });
+    const area = d + " L" + pts[n - 1].x.toFixed(1) + " " + bottom
+      + " L" + pts[0].x.toFixed(1) + " " + bottom + " Z";
     s += '<path class="mr-area" d="' + area + '"></path>';
-    s += '<path class="mr-line" d="' + line + '"></path>';
+    s += '<path class="mr-line" d="' + d + '"></path>';
 
     const step = Math.max(1, Math.ceil(n / 7));
-    for (let i = 0; i < n; i++) {
+    pts.forEach(function (p, i) {
       const lbl = labels[i] === undefined ? "" : String(labels[i]);
-      s += '<circle class="mr-dot" cx="' + pts[i].x.toFixed(1) + '" cy="' + pts[i].y.toFixed(1) + '" r="3.2"><title>' + escapeHtml(lbl) + ': ' + mrNum(values[i]) + '</title></circle>';
+      s += '<circle class="mr-dot" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"><title>'
+        + escapeHtml(lbl + ": " + mrNum(values[i])) + "</title></circle>";
       if (i % step === 0 || i === n - 1) {
-        s += '<text class="mr-axis" x="' + pts[i].x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + escapeHtml(lbl) + '</text>';
+        s += '<text class="mr-axis" x="' + p.x.toFixed(1) + '" y="' + (H - 8)
+          + '" text-anchor="middle">' + escapeHtml(lbl) + "</text>";
       }
-    }
+    });
   }
-  return s + '</svg>';
+  return s + "</svg>";
 }
 
 /* ---------- المؤشرات والجداول ---------- */
 
 function mrKpisHTML(k) {
-  const v = function (x, f) { return (x === null || x === undefined) ? "—" : f(x); };
-  const delta = k ? k.entriesDelta : null;
-  let dHtml = "";
-  if (typeof delta === "number") {
-    const up = delta >= 0;
-    dHtml = '<div class="k-d ' + (up ? 'up' : 'down') + '"><i class="fa-solid ' + (up ? 'fa-arrow-up' : 'fa-arrow-down') + '"></i> '
-      + mrNum(Math.abs(Math.round(delta))) + '% عن الفترة السابقة</div>';
+  const get = function (key, fmt) {
+    return (k && k[key] !== null && k[key] !== undefined) ? fmt(k[key]) : "—";
+  };
+  let delta = "";
+  if (k && typeof k.entriesDelta === "number") {
+    const up = k.entriesDelta >= 0;
+    delta = '<div class="k-d ' + (up ? "up" : "down") + '"><i class="fa-solid '
+      + (up ? "fa-arrow-up" : "fa-arrow-down") + '"></i> '
+      + mrNum(Math.abs(Math.round(k.entriesDelta))) + "% عن الفترة السابقة</div>";
   }
   const items = [
-    ["fa-right-to-bracket", v(k ? k.entries : null, mrNum), "دخول الطلاب", dHtml],
-    ["fa-users", v(k ? k.activeStudents : null, mrNum), "طلاب نشطون", ""],
-    ["fa-clock", v(k ? k.studyMinutes : null, mrMin), "وقت المذاكرة", ""],
-    ["fa-hourglass-half", v(k ? k.avgSessionMinutes : null, mrMin), "متوسط الجلسة", ""],
-    ["fa-file-lines", v(k ? k.filesOpened : null, mrNum), "ملفات مفتوحة", ""]
+    ["fa-right-to-bracket", get("entries", mrNum), "دخول الطلاب", delta],
+    ["fa-users", get("activeStudents", mrNum), "طلاب نشطون", ""],
+    ["fa-clock", get("studyMinutes", mrMin), "وقت المذاكرة", ""],
+    ["fa-hourglass-half", get("avgSessionMinutes", mrMin), "متوسط الجلسة", ""],
+    ["fa-file-lines", get("filesOpened", mrNum), "ملفات مفتوحة", ""]
   ];
   return items.map(function (it) {
     return '<div class="mr-kpi"><div class="k-ico"><i class="fa-solid ' + it[0] + '"></i></div>'
-      + '<div class="k-val">' + it[1] + '</div><div class="k-lbl">' + it[2] + '</div>' + it[3] + '</div>';
+      + '<div class="k-val">' + it[1] + '</div><div class="k-lbl">' + it[2] + "</div>" + it[3] + "</div>";
   }).join("");
 }
 
 function mrFilesHTML(files) {
   let h = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>'
-    + '<th>#</th><th>الملف</th><th>المسار</th><th>عدد الفتحات</th><th>وقت الدراسة</th>'
-    + '</tr></thead><tbody>';
+    + "<th>#</th><th>الملف</th><th>المسار</th><th>عدد الفتحات</th><th>وقت الدراسة</th>"
+    + "</tr></thead><tbody>";
   files.forEach(function (f, i) {
-    h += '<tr><td>' + (i + 1) + '</td>'
-      + '<td><b>' + escapeHtml(f.title || "—") + '</b></td>'
-      + '<td class="mr-small">' + escapeHtml(f.path || "") + '</td>'
-      + '<td>' + mrNum(f.opens) + '</td>'
-      + '<td>' + mrMin(f.minutes) + '</td></tr>';
+    h += "<tr><td>" + (i + 1) + "</td>"
+      + "<td><b>" + escapeHtml(f.title || "—") + "</b></td>"
+      + '<td class="mr-small">' + escapeHtml(f.path || "") + "</td>"
+      + "<td>" + mrNum(f.opens) + "</td>"
+      + "<td>" + mrMin(f.minutes) + "</td></tr>";
   });
-  return h + '</tbody></table></div>';
+  return h + "</tbody></table></div>";
 }
 
 function mrStudentRows() {
-  const d = mrState.data;
-  let rows = (d && Array.isArray(d.students)) ? d.students.slice() : [];
-  const q = mrState.tableSearch.trim().toLowerCase();
-  if (q) {
-    rows = rows.filter(function (s) {
-      return String(s.name || "").toLowerCase().indexOf(q) !== -1;
-    });
-  }
-  const sorters = {
+  const src = (mr.data && Array.isArray(mr.data.students)) ? mr.data.students : [];
+  const q = mr.tableQ.trim().toLowerCase();
+  const rows = src.filter(function (s) {
+    return !q || String(s.name || "").toLowerCase().indexOf(q) !== -1;
+  });
+  const cmp = {
     entries: function (a, b) { return (b.entries || 0) - (a.entries || 0); },
     study: function (a, b) { return (b.studyMinutes || 0) - (a.studyMinutes || 0); },
     last: function (a, b) { return mrToMs(b.lastSeen) - mrToMs(a.lastSeen); },
     name: function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ar"); }
   };
-  rows.sort(sorters[mrState.sort] || sorters.entries);
-  return rows;
+  return rows.sort(cmp[mr.sort] || cmp.entries);
 }
 
-function mrStudentsHTML(rows) {
-  if (!rows.length) return mrEmptyBox("لا توجد نتائج مطابقة للبحث أو الفترة");
+function mrRenderStudents() {
+  const el = document.getElementById("mrStudentsBox");
+  if (!el) return;
+  if (!mr.data) {
+    el.innerHTML = mrEmpty("لا توجد بيانات لعرضها الآن");
+    return;
+  }
+  const rows = mrStudentRows();
+  if (!rows.length) {
+    el.innerHTML = mrEmpty("لا توجد نتائج مطابقة للبحث أو الفترة");
+    return;
+  }
   let h = '<div class="mr-table-wrap"><table class="mr-table"><thead><tr>'
-    + '<th>#</th><th>الطالب</th><th>الدور</th><th>عدد الدخول</th><th>وقت المذاكرة</th>'
-    + '<th>متوسط الجلسة</th><th>آخر ظهور</th><th>الحالة</th><th></th>'
-    + '</tr></thead><tbody>';
+    + "<th>#</th><th>الطالب</th><th>الدور</th><th>عدد الدخول</th><th>وقت المذاكرة</th>"
+    + "<th>متوسط الجلسة</th><th>آخر ظهور</th><th>الحالة</th><th></th>"
+    + "</tr></thead><tbody>";
   rows.forEach(function (s, i) {
     const ms = mrToMs(s.lastSeen);
     const active = ms > 0 && (Date.now() - ms) < 7 * MR_DAY;
     const uid = String(s.uid || s.id || "");
-    h += '<tr>'
-      + '<td>' + (i + 1) + '</td>'
-      + '<td><b>' + escapeHtml(s.name || "—") + '</b></td>'
-      + '<td><span class="mr-badge">' + escapeHtml(MR_ROLE[s.role] || s.role || "STUDENT") + '</span></td>'
-      + '<td>' + mrNum(s.entries) + '</td>'
-      + '<td>' + mrMin(s.studyMinutes) + '</td>'
-      + '<td>' + mrMin(s.avgSessionMinutes) + '</td>'
-      + '<td>' + mrTime(ms) + '</td>'
-      + '<td>' + (active ? '<span class="mr-on">نشط</span>' : '<span class="mr-off">غير نشط</span>') + '</td>'
-      + '<td>' + (uid ? '<button class="mr-link" data-mr-open="' + escapeHtml(uid) + '">الملف والإشعار</button>' : '') + '</td>'
-      + '</tr>';
+    h += "<tr>"
+      + "<td>" + (i + 1) + "</td>"
+      + "<td><b>" + escapeHtml(s.name || "—") + "</b></td>"
+      + '<td><span class="mr-badge">' + escapeHtml(MR_ROLE_LABEL[s.role] || s.role || "STUDENT") + "</span></td>"
+      + "<td>" + mrNum(s.entries) + "</td>"
+      + "<td>" + mrMin(s.studyMinutes) + "</td>"
+      + "<td>" + mrMin(s.avgSessionMinutes) + "</td>"
+      + "<td>" + mrTime(ms) + "</td>"
+      + "<td>" + (active ? '<span class="mr-on">نشط</span>' : '<span class="mr-off">غير نشط</span>') + "</td>"
+      + "<td>" + (uid ? '<button class="mr-link" data-mr-open="' + escapeHtml(uid) + '">الملف والإشعار</button>' : "") + "</td>"
+      + "</tr>";
   });
-  return h + '</tbody></table></div>';
+  el.innerHTML = h + "</tbody></table></div>";
 }
 
-function mrFutureHTML() {
-  return MR_FUTURE.map(function (f) {
-    return '<div class="mr-fut"><i class="fa-solid ' + f.icon + '"></i>'
-      + '<h4>' + escapeHtml(f.title) + ' <span class="mr-soon">قريباً</span></h4>'
-      + '<p>' + escapeHtml(f.text) + '</p></div>';
-  }).join("");
+function mrStudentTools() {
+  const opts = [["entries", "الأكثر دخولاً"], ["study", "الأكثر مذاكرة"], ["last", "الأحدث ظهوراً"], ["name", "الاسم"]];
+  const sortHTML = '<select id="mrSort" aria-label="ترتيب الطلاب">' + opts.map(function (o) {
+    return '<option value="' + o[0] + '"' + (mr.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+  }).join("") + "</select>";
+  return '<input id="mrTableQ" type="search" placeholder="بحث باسم الطالب" value="' + escapeHtml(mr.tableQ) + '">'
+    + sortHTML
+    + '<button class="mr-btn ghost" data-mr-csv="students">تصدير CSV</button>';
 }
 
-/* ---------- الرسم الكامل للصفحة ---------- */
+/* ---------- الشريط الزمني والنطاق ---------- */
 
-function mrShellHTML() {
-  return '<div class="mr-wrap">'
-    + '<div class="mr-hero"><div><h2><i class="fa-solid fa-chart-column"></i> المرصد</h2>'
-    + '<p>تحليل نشاط الطلاب من السجلات الفعلية المحفوظة فقط</p></div>'
-    + '<div class="mr-tag" id="mrRangeText"></div></div>'
-    + '<div class="mr-panel" id="mrToolbar"></div>'
-    + '<div id="mrWindowsBox"></div>'
-    + '<div class="mr-panel" id="mrScope"></div>'
-    + '<div id="mrResults"></div>'
-    + '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid fa-wand-magic-sparkles"></i> ميزات قادمة</h3></div>'
-    + '<div class="mr-future">' + mrFutureHTML() + '</div></div>'
-    + '</div>';
-}
-
-function mrPaintToolbar() {
+function mrRenderToolbar() {
   const el = document.getElementById("mrToolbar");
   if (!el) return;
   const today = mrYMD(Date.now());
-  const p = mrState.period;
   let h = '<div class="mr-chips">';
-  MR_PERIODS.forEach(function (x) {
-    h += '<button class="mr-chip' + (p === x.key ? ' on' : '') + '" data-mr-period="' + x.key + '">' + x.label + '</button>';
+  MR_PERIODS.forEach(function (p) {
+    h += '<button class="mr-chip' + (mr.period === p.key ? " on" : "") + '" data-mr-period="' + p.key + '">'
+      + p.label + "</button>";
   });
-  h += '</div>';
-  if (p === "pick") {
-    h += '<div class="mr-fields"><div class="mr-field"><label for="mrMonth">اختر الشهر</label>'
-      + '<input id="mrMonth" type="month" max="' + today.slice(0, 7) + '" value="' + escapeHtml(mrState.month) + '"></div></div>';
+  h += "</div>";
+
+  if (mr.period === "pick") {
+    h += '<div class="mr-fields"><div class="mr-field"><label for="mrMonth">الشهر</label>'
+      + '<input id="mrMonth" type="month" max="' + today.slice(0, 7) + '" value="' + escapeHtml(mr.month) + '">'
+      + "</div></div>";
   }
-  if (p === "custom") {
+  if (mr.period === "custom") {
     h += '<div class="mr-fields">'
       + '<div class="mr-field"><label for="mrFrom">من</label>'
-      + '<input id="mrFrom" type="date" max="' + today + '" value="' + escapeHtml(mrState.from) + '"></div>'
+      + '<input id="mrFrom" type="date" max="' + today + '" value="' + escapeHtml(mr.from) + '"></div>'
       + '<div class="mr-field"><label for="mrTo">إلى</label>'
-      + '<input id="mrTo" type="date" max="' + today + '" value="' + escapeHtml(mrState.to) + '"></div>'
-      + '</div>';
+      + '<input id="mrTo" type="date" max="' + today + '" value="' + escapeHtml(mr.to) + '"></div>'
+      + "</div>";
   }
   el.innerHTML = h;
 }
 
-function mrPaintScope() {
-  const el = document.getElementById("mrScope");
-  if (!el) return;
-  const isSel = mrState.scopeMode === "selected";
-  let h = '<div class="mr-chips">'
-    + '<button class="mr-chip' + (isSel ? '' : ' on') + '" data-mr-scope-mode="all">كل الحسابات</button>'
-    + '<button class="mr-chip' + (isSel ? ' on' : '') + '" data-mr-scope-mode="selected">حسابات محددة للمقارنة</button>'
-    + '</div>';
-  if (isSel) {
-    h += '<div class="mr-fields">'
-      + '<div class="mr-field"><label for="mrScopeSearch">بحث عن طالب</label>'
-      + '<input id="mrScopeSearch" type="search" placeholder="الاسم أو اسم المستخدم" value="' + escapeHtml(mrState.scopeSearch) + '"></div>'
-      + '<div class="mr-row-actions"><span class="mr-badge">المحدد ' + mrState.selected.length + ' من ' + MR_MAX_COMPARE + '</span>'
-      + '<button class="mr-btn" data-mr-apply="1">تطبيق المقارنة</button>'
-      + '<button class="mr-btn ghost" data-mr-clear-sel="1">إلغاء التحديد</button></div></div>'
-      + '<div class="mr-scope-list" id="mrScopeList"></div>';
-  }
-  el.innerHTML = h;
-  if (isSel) mrPaintScopeList();
-}
-
-function mrPaintScopeList() {
+function mrRenderScopeList() {
   const el = document.getElementById("mrScopeList");
   if (!el) return;
-  const q = mrState.scopeSearch.trim().toLowerCase();
-  const list = mrAllUsers().filter(function (u) {
-    if (!mrUid(u)) return false;
-    if (!q) return true;
-    return (String(u.name || "") + " " + String(u.username || "")).toLowerCase().indexOf(q) !== -1;
+  const q = mr.scopeQ.trim().toLowerCase();
+  const list = mrUsers().filter(function (u) {
+    return !q || (u.name + " " + u.username).toLowerCase().indexOf(q) !== -1;
   });
   if (!list.length) {
-    el.innerHTML = mrEmptyBox("لا توجد حسابات مطابقة");
+    el.innerHTML = mrEmpty("لا توجد حسابات مطابقة");
     return;
   }
   el.innerHTML = list.slice(0, 200).map(function (u) {
-    const uid = mrUid(u);
-    const on = mrState.selected.indexOf(uid) !== -1;
-    return '<button class="mr-pick' + (on ? ' on' : '') + '" data-mr-uid="' + escapeHtml(uid) + '">'
-      + '<span class="box">' + (on ? '<i class="fa-solid fa-check"></i>' : '') + '</span>'
-      + '<span>' + escapeHtml(mrName(u)) + '</span></button>';
+    const on = mr.selected.indexOf(u.uid) !== -1;
+    return '<button class="mr-pick' + (on ? " on" : "") + '" data-mr-uid="' + escapeHtml(u.uid) + '">'
+      + '<span class="box">' + (on ? '<i class="fa-solid fa-check"></i>' : "") + "</span>"
+      + "<span>" + escapeHtml(u.name) + "</span></button>";
   }).join("");
 }
 
-function mrPaintWindows() {
-  const el = document.getElementById("mrWindowsBox");
+function mrRenderScope() {
+  const el = document.getElementById("mrScope");
   if (!el) return;
-  const w = mrState.windows;
+  const sel = mr.scope === "selected";
+  let h = '<div class="mr-chips">'
+    + '<button class="mr-chip' + (sel ? "" : " on") + '" data-mr-scope="all">كل الحسابات</button>'
+    + '<button class="mr-chip' + (sel ? " on" : "") + '" data-mr-scope="selected">حسابات محددة للمقارنة</button>'
+    + "</div>";
+  if (sel) {
+    h += '<div class="mr-fields">'
+      + '<div class="mr-field"><label for="mrScopeQ">بحث عن طالب</label>'
+      + '<input id="mrScopeQ" type="search" placeholder="الاسم أو اسم المستخدم" value="' + escapeHtml(mr.scopeQ) + '"></div>'
+      + '<div class="mr-row"><span class="mr-badge">المحدد ' + mrNum(mr.selected.length)
+      + " من " + mrNum(MR_MAX_COMPARE) + "</span>"
+      + '<button class="mr-btn" data-mr-apply="1">تطبيق المقارنة</button>'
+      + '<button class="mr-btn ghost" data-mr-clear="1">إلغاء التحديد</button></div></div>'
+      + '<div class="mr-scope-list" id="mrScopeList"></div>';
+  }
+  el.innerHTML = h;
+  if (sel) mrRenderScopeList();
+}
+
+function mrRenderWindows() {
+  const el = document.getElementById("mrWindows");
+  if (!el) return;
+  const w = mr.windows;
   const items = [
     ["hour", "دخول آخر ساعة"],
     ["today", "دخول اليوم"],
@@ -2795,39 +2788,31 @@ function mrPaintWindows() {
     ["month", "دخول الشهر الحالي"]
   ];
   el.innerHTML = '<div class="mr-panel"><div class="mr-strip">' + items.map(function (it) {
-    return '<div class="mr-mini"><b>' + (w ? mrNum(w[it[0]]) : "—") + '</b><span>' + it[1] + '</span></div>';
-  }).join("") + '</div></div>';
+    return '<div class="mr-mini"><b>' + (w ? mrNum(w[it[0]]) : "—") + "</b><span>" + it[1] + "</span></div>";
+  }).join("") + "</div></div>";
 }
 
-function mrPaintStudentsBox() {
-  const el = document.getElementById("mrStudentsBox");
-  if (!el) return;
-  if (!mrState.data) {
-    el.innerHTML = mrEmptyBox("لا توجد بيانات لعرضها الآن");
-    return;
-  }
-  el.innerHTML = mrStudentsHTML(mrStudentRows());
-}
+/* ---------- النتائج ---------- */
 
-function mrPaintResults() {
+function mrRenderResults() {
   const el = document.getElementById("mrResults");
   if (!el) return;
-  const d = mrState.data;
-  const sel = mrState.scopeMode === "selected";
-  const students = d && Array.isArray(d.students) ? d.students : [];
-  const hours = d && Array.isArray(d.hours) ? d.hours : [];
-  const daily = d && Array.isArray(d.daily) ? d.daily : [];
-  const files = d && Array.isArray(d.topFiles) ? d.topFiles : [];
-  const none = "لا توجد بيانات لعرضها الآن";
+  const d = mr.data;
+  const students = (d && Array.isArray(d.students)) ? d.students : [];
+  const hours = (d && Array.isArray(d.hours)) ? d.hours : [];
+  const daily = (d && Array.isArray(d.daily)) ? d.daily : [];
+  const files = (d && Array.isArray(d.topFiles)) ? d.topFiles : [];
+  const sel = mr.scope === "selected";
+  const emptyText = "لا توجد بيانات لعرضها الآن";
 
   let notice = "";
-  if (mrState.error) {
-    notice = mrNotice(mrState.error, true, "تنبيه");
+  if (mr.error) {
+    notice = mrNotice(mr.error, true, "تنبيه");
   } else if (!mrSourceReady()) {
-    notice = mrNotice("مصدر بيانات المرصد لم يُفعَّل بعد. ستظهر الأرقام هنا تلقائياً فور تفعيله، ولن يُعرض أي رقم تجريبي.", false, "المرصد بانتظار التفعيل");
-  } else if (sel && !mrState.selected.length) {
+    notice = mrNotice("مصدر بيانات المرصد لم يُفعَّل بعد. ستظهر الأرقام تلقائياً فور تفعيله، ولن يُعرض أي رقم تجريبي.", false, "بانتظار التفعيل");
+  } else if (sel && !mr.selected.length) {
     notice = mrNotice("اختر حساباً واحداً على الأقل، ثم اضغط «تطبيق المقارنة».", false, "لم تُحدَّد حسابات");
-  } else if (mrState.loading) {
+  } else if (mr.loading) {
     notice = mrNotice("يتم الآن تحليل السجلات المحفوظة…", false, "جارٍ التحليل");
   }
 
@@ -2836,41 +2821,43 @@ function mrPaintResults() {
   const dailyLabels = daily.map(function (x) { return x.label; });
   const dailyValues = daily.map(function (x) { return x.value; });
 
-  let body = '<div class="mr-kpis">' + mrKpisHTML(d ? d.kpis : null) + '</div>';
-
-  body += '<div class="mr-grid2">'
+  let h = '<div class="mr-stack">' + notice
+    + '<div class="mr-kpis">' + mrKpisHTML(d ? d.kpis : null) + "</div>"
+    + '<div class="mr-grid2">'
     + mrCard("fa-clock", "ساعات الدخول خلال اليوم",
-        hours.length ? mrBarSvg(hours, hourLabels, { label: "ساعات الدخول" }) : mrEmptyBox(none))
+        hours.length ? mrChartBars(hours, hourLabels, "ساعات الدخول") : mrEmpty(emptyText), "")
     + mrCard("fa-chart-line", "الدخول حسب اليوم",
-        daily.length ? mrLineSvg(dailyValues, dailyLabels) : mrEmptyBox(none))
-    + '</div>';
+        daily.length ? mrChartLine(dailyValues, dailyLabels, "الدخول حسب اليوم") : mrEmpty(emptyText), "")
+    + "</div>";
 
   if (sel && students.length > 1) {
-    body += mrCard("fa-code-compare", "مقارنة الحسابات المحددة",
-      mrBarSvg(
-        students.map(function (s) { return s.entries; }),
-        students.map(function (s) { return s.name; }),
-        { label: "مقارنة الدخول" }
-      ));
+    h += mrCard("fa-code-compare", "مقارنة الحسابات المحددة",
+      mrChartBars(
+        students.map(function (s) { return Number(s.entries) || 0; }),
+        students.map(function (s) { return s.name || ""; }),
+        "مقارنة الدخول"
+      ), "");
   }
 
-  body += mrCard("fa-file-lines", "أكثر الملفات فتحاً ودراسةً",
-    files.length ? mrFilesHTML(files) : mrEmptyBox(none),
-    '<button class="mr-btn ghost" data-mr-csv="files"><i class="fa-solid fa-download"></i> تصدير CSV</button>');
+  h += mrCard("fa-file-lines", "أكثر الملفات فتحاً ودراسةً",
+    files.length ? mrFilesHTML(files) : mrEmpty(emptyText),
+    '<button class="mr-btn ghost" data-mr-csv="files">تصدير CSV</button>');
 
-  const sortOpts = [["entries", "الأكثر دخولاً"], ["study", "الأكثر مذاكرة"], ["last", "الأحدث ظهوراً"], ["name", "الاسم"]];
-  const sortHTML = '<select id="mrSort" aria-label="ترتيب الطلاب">' + sortOpts.map(function (o) {
-    return '<option value="' + o[0] + '"' + (mrState.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-  }).join("") + '</select>';
-  const tools = '<input id="mrTblSearch" type="search" placeholder="بحث باسم الطالب" value="' + escapeHtml(mrState.tableSearch) + '">'
-    + sortHTML
-    + '<button class="mr-btn ghost" data-mr-csv="students"><i class="fa-solid fa-download"></i> تصدير CSV</button>';
-  body += mrCard("fa-users", "الطلاب: التصنيف والترتيب", '<div id="mrStudentsBox"></div>', tools);
+  h += mrCard("fa-users", "الطلاب: البحث والترتيب", '<div id="mrStudentsBox"></div>', mrStudentTools());
+  h += "</div>";
 
-  el.innerHTML = '<div class="mr-stack">' + notice + body + '</div>';
-  mrPaintStudentsBox();
-  const tag = document.getElementById("mrRangeText");
-  if (tag) tag.textContent = mrState.rangeLabel || "";
+  el.innerHTML = h;
+  mrRenderStudents();
+
+  const tag = document.getElementById("mrRangeTag");
+  if (tag) tag.textContent = mr.rangeLabel;
+}
+
+function mrRenderAll() {
+  mrRenderToolbar();
+  mrRenderScope();
+  mrRenderWindows();
+  mrRenderResults();
 }
 
 /* ---------- جلب البيانات ---------- */
@@ -2879,80 +2866,84 @@ function mrLoadWindows(id, uids) {
   if (!mrSourceReady()) return;
   const now = Date.now();
   const today = mrYMD(now);
-  const spans = {
-    hour: [now - MR_HOUR, now],
-    today: [mrMidnight(today), now],
-    week: [now - 7 * MR_DAY, now],
-    month: [mrMidnight(today.slice(0, 7) + "-01"), now]
-  };
-  const keys = Object.keys(spans);
-  Promise.all(keys.map(function (k) {
-    return window.MarsadSource.summary({ from: spans[k][0], to: spans[k][1], uids: uids });
-  })).then(function (res) {
-    if (id !== mrState.reqId) return;
-    const w = {};
-    keys.forEach(function (k, i) {
-      w[k] = (res[i] && res[i].kpis && res[i].kpis.entries) || 0;
+  const spans = [
+    ["hour", now - MR_HOUR],
+    ["today", mrMidnight(today)],
+    ["week", now - 7 * MR_DAY],
+    ["month", mrMidnight(today.slice(0, 7) + "-01")]
+  ];
+  Promise.all(spans.map(function (s) {
+    return Promise.resolve().then(function () {
+      return window.MarsadSource.summary({ from: s[1], to: now, uids: uids });
     });
-    mrState.windows = w;
-    mrPaintWindows();
+  })).then(function (res) {
+    if (id !== mr.seq) return;
+    const w = {};
+    spans.forEach(function (s, i) {
+      w[s[0]] = (res[i] && res[i].kpis && res[i].kpis.entries) || 0;
+    });
+    mr.windows = w;
+    mrRenderWindows();
   }).catch(function (err) {
     console.error("[المرصد] نوافذ الدخول:", err);
   });
 }
 
 function mrLoad() {
-  const id = ++mrState.reqId;
-  mrState.error = "";
-  mrState.data = null;
-  mrState.windows = null;
-  mrPaintWindows();
-
+  const id = ++mr.seq;
   const range = mrRange();
-  mrState.rangeLabel = range.error ? "" : range.label;
+  mr.error = range.error || "";
+  mr.rangeLabel = range.label || "";
+  mr.data = null;
+  mr.windows = null;
+  mr.loading = false;
+  mrRenderAll();
 
-  if (range.error) {
-    mrState.error = range.error;
-    mrState.loading = false;
-    mrPaintResults();
-    return;
-  }
+  if (range.error || !mrSourceReady()) return;
+  if (mr.scope === "selected" && !mr.selected.length) return;
 
-  if (!mrSourceReady() || (mrState.scopeMode === "selected" && !mrState.selected.length)) {
-    mrState.loading = false;
-    mrPaintResults();
-    return;
-  }
+  mr.loading = true;
+  mrRenderResults();
 
-  mrState.loading = true;
-  mrPaintResults();
+  const uids = mr.scope === "selected" ? mr.selected.slice() : null;
 
-  const uids = mrState.scopeMode === "selected" ? mrState.selected.slice() : null;
-
-  Promise.resolve().then(function () {
-    return window.MarsadSource.summary({ from: range.from, to: range.to, uids: uids });
-  }).then(function (res) {
-    if (id !== mrState.reqId) return;
-    mrState.data = res || null;
-  }).catch(function (err) {
-    if (id !== mrState.reqId) return;
-    console.error("[المرصد]", err);
-    mrState.data = null;
-    mrState.error = "تعذّر تحميل بيانات المرصد. حاول مرة أخرى.";
-  }).then(function () {
-    if (id !== mrState.reqId) return;
-    mrState.loading = false;
-    mrPaintResults();
-  });
+  Promise.resolve()
+    .then(function () {
+      return window.MarsadSource.summary({ from: range.from, to: range.to, uids: uids });
+    })
+    .then(function (res) {
+      if (id !== mr.seq) return;
+      mr.data = res || null;
+    })
+    .catch(function (err) {
+      console.error("[المرصد]", err);
+      if (id !== mr.seq) return;
+      mr.error = "تعذّر تحميل بيانات المرصد. حاول مرة أخرى.";
+    })
+    .then(function () {
+      if (id !== mr.seq) return;
+      mr.loading = false;
+      mrRenderResults();
+    });
 
   mrLoadWindows(id, uids);
+}
+
+function mrReset() {
+  mr.seq++;
+  mr.error = "";
+  mr.loading = false;
+  mr.data = null;
+  mr.windows = null;
+  mrRenderAll();
 }
 
 /* ---------- تصدير CSV ---------- */
 
 function mrCsv(kind) {
-  const d = mrState.data;
-  let head, rows;
+  const d = mr.data;
+  let head = [];
+  let rows = [];
   if (kind === "files") {
     head = ["الملف", "المسار", "عدد الفتحات", "دقائق الدراسة"];
     rows = ((d && d.topFiles) || []).map(function (f) {
@@ -2961,8 +2952,14 @@ function mrCsv(kind) {
   } else {
     head = ["الطالب", "الدور", "عدد الدخول", "دقائق المذاكرة", "متوسط الجلسة (دقيقة)", "آخر ظهور"];
     rows = mrStudentRows().map(function (s) {
-      return [s.name, MR_ROLE[s.role] || s.role, s.entries, Math.round(s.studyMinutes || 0),
-        Math.round(s.avgSessionMinutes || 0), mrTime(mrToMs(s.lastSeen))];
+      return [
+        s.name,
+        MR_ROLE_LABEL[s.role] || s.role,
+        s.entries,
+        Math.round(s.studyMinutes || 0),
+        Math.round(s.avgSessionMinutes || 0),
+        mrTime(mrToMs(s.lastSeen))
+      ];
     });
   }
   if (!rows.length) {
@@ -2972,10 +2969,10 @@ function mrCsv(kind) {
   const esc = function (v) {
     return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
   };
-  const lines = [head.map(esc).join(",")].concat(rows.map(function (r) {
+  const text = [head].concat(rows).map(function (r) {
     return r.map(esc).join(",");
-  }));
-  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  }).join("\r\n");
+  const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "marsad-" + kind + "-" + mrYMD(Date.now()) + ".csv";
@@ -2987,35 +2984,26 @@ function mrCsv(kind) {
 
 /* ---------- الأحداث ---------- */
 
-function mrBindEvents() {
-  const c = document.getElementById("analyticsContainer");
-  if (!c || c.dataset.mrBound) return;
-  c.dataset.mrBound = "1";
-
+function mrBind(c) {
   c.addEventListener("click", function (e) {
     const t = e.target;
 
     const per = t.closest("[data-mr-period]");
     if (per) {
-      mrState.period = per.dataset.mrPeriod;
-      mrPaintToolbar();
+      mr.period = per.dataset.mrPeriod;
       mrLoad();
       return;
     }
 
-    const sm = t.closest("[data-mr-scope-mode]");
-    if (sm) {
-      mrState.scopeMode = sm.dataset.mrScopeMode;
-      if (mrState.scopeMode === "all") {
-        mrState.selected = [];
-        mrPaintScope();
+    const sc = t.closest("[data-mr-scope]");
+    if (sc) {
+      if (sc.dataset.mrScope === "all") {
+        mr.scope = "all";
+        mr.selected = [];
         mrLoad();
       } else {
-        mrState.data = null;
-        mrState.windows = null;
-        mrPaintWindows();
-        mrPaintScope();
-        mrPaintResults();
+        mr.scope = "selected";
+        mrReset();
       }
       return;
     }
@@ -3023,16 +3011,16 @@ function mrBindEvents() {
     const pick = t.closest("[data-mr-uid]");
     if (pick) {
       const uid = pick.dataset.mrUid;
-      const i = mrState.selected.indexOf(uid);
+      const i = mr.selected.indexOf(uid);
       if (i !== -1) {
-        mrState.selected.splice(i, 1);
-      } else if (mrState.selected.length >= MR_MAX_COMPARE) {
+        mr.selected.splice(i, 1);
+      } else if (mr.selected.length >= MR_MAX_COMPARE) {
         showToast("أقصى عدد للمقارنة " + MR_MAX_COMPARE + " حسابات");
         return;
       } else {
-        mrState.selected.push(uid);
+        mr.selected.push(uid);
       }
-      mrPaintScope();
+      mrRenderScope();
       return;
     }
 
@@ -3041,13 +3029,9 @@ function mrBindEvents() {
       return;
     }
 
-    if (t.closest("[data-mr-clear-sel]")) {
-      mrState.selected = [];
-      mrState.data = null;
-      mrState.windows = null;
-      mrPaintWindows();
-      mrPaintScope();
-      mrPaintResults();
+    if (t.closest("[data-mr-clear]")) {
+      mr.selected = [];
+      mrReset();
       return;
     }
 
@@ -3061,67 +3045,73 @@ function mrBindEvents() {
     const csv = t.closest("[data-mr-csv]");
     if (csv) {
       mrCsv(csv.dataset.mrCsv);
-      return;
     }
   });
 
   c.addEventListener("change", function (e) {
     const t = e.target;
     if (t.id === "mrMonth") {
-      mrState.month = t.value;
-      if (mrState.period === "pick") mrLoad();
-      return;
-    }
-    if (t.id === "mrFrom") {
-      mrState.from = t.value;
-      if (mrState.period === "custom") mrLoad();
-      return;
-    }
-    if (t.id === "mrTo") {
-      mrState.to = t.value;
-      if (mrState.period === "custom") mrLoad();
-      return;
-    }
-    if (t.id === "mrSort") {
-      mrState.sort = t.value;
-      mrPaintStudentsBox();
+      mr.month = t.value;
+      if (mr.period === "pick") mrLoad();
+    } else if (t.id === "mrFrom") {
+      mr.from = t.value;
+      if (mr.period === "custom") mrLoad();
+    } else if (t.id === "mrTo") {
+      mr.to = t.value;
+      if (mr.period === "custom") mrLoad();
+    } else if (t.id === "mrSort") {
+      mr.sort = t.value;
+      mrRenderStudents();
     }
   });
 
   c.addEventListener("input", function (e) {
     const t = e.target;
-    if (t.id === "mrScopeSearch") {
-      mrState.scopeSearch = t.value;
-      mrPaintScopeList();
-      return;
-    }
-    if (t.id === "mrTblSearch") {
-      mrState.tableSearch = t.value;
-      mrPaintStudentsBox();
+    if (t.id === "mrScopeQ") {
+      mr.scopeQ = t.value;
+      mrRenderScopeList();
+    } else if (t.id === "mrTableQ") {
+      mr.tableQ = t.value;
+      mrRenderStudents();
     }
   });
 }
 
 /* ---------- نقطة الدخول ---------- */
 
+function mrShellHTML() {
+  return '<div class="mr-wrap">'
+    + '<div class="mr-hero"><div><h2><i class="fa-solid fa-chart-column"></i> المرصد</h2>'
+    + "<p>تحليل نشاط الطلاب من السجلات المحفوظة فعلياً فقط</p></div>"
+    + '<div class="mr-tag" id="mrRangeTag"></div></div>'
+    + '<div class="mr-panel" id="mrToolbar"></div>'
+    + '<div id="mrWindows"></div>'
+    + '<div class="mr-panel" id="mrScope"></div>'
+    + '<div id="mrResults"></div>'
+    + '<div class="mr-card"><div class="mr-card-head"><h3><i class="fa-solid fa-wand-magic-sparkles"></i> ميزات قادمة</h3></div>'
+    + '<div class="mr-future">' + MR_FUTURE.map(function (f) {
+        return '<div class="mr-fut"><i class="fa-solid ' + f.icon + '"></i>'
+          + "<h4>" + escapeHtml(f.title) + ' <span class="mr-soon">قريباً</span></h4>'
+          + "<p>" + escapeHtml(f.text) + "</p></div>";
+      }).join("")
+    + "</div></div>"
+    + "</div>";
+}
+
 function renderAnalyticsTab() {
   ensureMarsadStyles();
   const c = document.getElementById("analyticsContainer");
   if (!c) return;
-  if (!mrState.inited) mrInitDefaults();
+  if (!mr.ready) mrInitDefaults();
   if (!c.dataset.mrReady) {
     c.innerHTML = mrShellHTML();
     c.dataset.mrReady = "1";
-    mrBindEvents();
+    mrBind(c);
   }
-  mrPaintToolbar();
-  mrPaintScope();
-  mrPaintWindows();
   mrLoad();
 }
 
-Object.assign(window, { renderAnalyticsTab, marsadReload: mrLoad });
-window.renderAnalyticsTab = renderAnalyticsTab;
+Object.assign(window, { renderAnalyticsTab: renderAnalyticsTab, marsadReload: mrLoad });
   /* =========================================================
    الجزء 7 من 7: الإشعارات وإغلاق النوافذ
    ========================================================= */
