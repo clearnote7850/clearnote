@@ -1,0 +1,396 @@
+/* =========================================================
+   ClearNote — طبقة الحركة (Motion Layer)
+   الملف: css/motion.css
+   ---------------------------------------------------------
+   - تتحرك فقط خصائص transform و opacity لتبقى خفيفة على الهواتف.
+   - لا تغيّر أي ألوان أو خطوط أو تخطيط موجود في styles.css.
+   - كل الأصناف تبدأ بالبادئة cnm- لتجنب أي تعارض.
+   - إذا تعطّل ملف JS لأي سبب، تظهر العناصر بشكلها الطبيعي.
+
+   قاعدة مهمة:
+   لا تضع الصنف cnm-enter على عنصر له transform خاص به في styles.css
+   (مثل نوافذ منتصف الشاشة translate(-50%,-50%)).
+   ضع الصنف على غلاف داخلي بدلاً منه.
+   ========================================================= */
+
+/* ---------- المتغيرات ---------- */
+:root {
+  --cnm-navy-deep: #0c1830;
+  --cnm-navy-mid: #152741;          /* مطابق لـ --navy في styles.css */
+  --cnm-navy-lit: #23395c;
+  --cnm-gold: #d8ad58;
+  --cnm-gold-soft: rgba(216, 173, 88, 0.35);
+
+  --cnm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --cnm-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  --cnm-dur: 620ms;                  /* مدة ظهور العنصر */
+  --cnm-stagger: 70ms;               /* الفاصل بين العناصر المتتالية */
+}
+
+/* =========================================================
+   1) الشاشة الافتتاحية (Splash)
+   التوقيت الكامل ≈ 2.5 ثانية:
+   0.00s  ظهور الشعار والوهج
+   0.70s  بداية كتابة ClearNote حرفاً حرفاً (كل حرف 85ms)
+   1.90s  بداية الانسحاب (يضيف motion.js الصنف is-leaving)
+   2.50s  اختفاء الطبقة نهائياً (يحذفها motion.js)
+   ========================================================= */
+
+.cnm-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    var(--cnm-navy-lit) 0%,
+    var(--cnm-navy-mid) 45%,
+    var(--cnm-navy-deep) 100%
+  );
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cnm-splash[hidden] {
+  display: none;
+}
+
+/* وهج ذهبي هادئ خلف الشعار */
+.cnm-splash-glow {
+  position: absolute;
+  width: min(72vw, 460px);
+  height: min(72vw, 460px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--cnm-gold-soft) 0%,
+    rgba(216, 173, 88, 0.08) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  animation: cnm-glow 2.2s var(--cnm-ease-soft) forwards;
+}
+
+@keyframes cnm-glow {
+  0%   { opacity: 0;    transform: scale(0.6); }
+  40%  { opacity: 1;    transform: scale(1); }
+  100% { opacity: 0.55; transform: scale(1.08); }
+}
+
+.cnm-splash-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 3vw, 22px);
+  padding: 24px;
+  text-align: center;
+}
+
+/* الشعار */
+.cnm-splash-logo {
+  width: clamp(96px, 24vw, 148px);
+  height: auto;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.6);
+  filter: drop-shadow(0 0 18px var(--cnm-gold-soft));
+  animation: cnm-logo-in 0.9s var(--cnm-ease-out) 0.05s forwards;
+}
+
+@keyframes cnm-logo-in {
+  0%   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.6); }
+  70%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* اسم المنصة ClearNote */
+.cnm-splash-name {
+  display: inline-flex;
+  align-items: center;
+  direction: ltr;
+  margin: 0;
+  margin-inline-end: -0.14em;   /* تعويض المسافة بعد آخر حرف حتى يبقى الاسم في المنتصف */
+  font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(26px, 7vw, 40px);
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* كل حرف من ClearNote يظهر وحده (الاسم إنجليزي، فلا يتأثر بالربط) */
+.cnm-ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  animation: cnm-letter-in 0.34s var(--cnm-ease-out) forwards;
+  animation-delay: calc(700ms + var(--i, 0) * 85ms);
+}
+
+@keyframes cnm-letter-in {
+  0%   { opacity: 0; transform: translate3d(0, 0.3em, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* مؤشر الكتابة الذهبي بعد الاسم */
+.cnm-caret-wrap {
+  display: inline-block;
+  width: 3px;
+  height: 0.95em;
+  margin-inline-start: 6px;
+  opacity: 0;
+  animation: cnm-fade-in 0.2s linear 0.7s forwards;
+}
+
+.cnm-caret {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cnm-gold);
+  animation: cnm-caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes cnm-caret-blink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* تلميح صغير للتخطي */
+.cnm-splash-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: cnm-fade-in 0.5s ease 0.9s forwards;
+  pointer-events: none;
+}
+
+/* الانسحاب: المحتوى يرتفع ويتلاشى، ثم تتلاشى الطبقة */
+.cnm-splash.is-leaving {
+  pointer-events: none;
+  animation: cnm-veil-out 0.55s var(--cnm-ease-soft) 0.08s forwards;
+}
+
+.cnm-splash.is-leaving .cnm-splash-inner {
+  will-change: transform, opacity;
+  animation: cnm-content-out 0.45s var(--cnm-ease-soft) forwards;
+}
+
+@keyframes cnm-veil-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes cnm-content-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, -28px, 0) scale(1.02); }
+}
+
+@keyframes cnm-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* قفل التمرير أثناء ظهور الشاشة الافتتاحية */
+html.cnm-lock,
+html.cnm-lock body {
+  overflow: hidden;
+}
+
+/* =========================================================
+   2) القوائم والقوائم المنسدلة
+   تنسدل من الأعلى بحركة واضحة وسريعة، ثم تظهر عناصرها واحداً بعد آخر
+   ========================================================= */
+
+.cnm-drop {
+  transform-origin: top center;
+  animation: cnm-drop-in 0.32s var(--cnm-ease-out) backwards;
+}
+
+.cnm-drop.is-closing {
+  pointer-events: none;
+  animation: cnm-drop-out 0.18s var(--cnm-ease-soft) forwards;
+}
+
+@keyframes cnm-drop-in {
+  0%   { opacity: 0; transform: translate3d(0, -14px, 0) scaleY(0.9); }
+  60%  { opacity: 1; transform: translate3d(0, 3px, 0) scaleY(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes cnm-drop-out {
+  to { opacity: 0; transform: translate3d(0, -10px, 0) scaleY(0.94); }
+}
+
+/* عناصر داخل القائمة المنسدلة */
+.cnm-drop-item {
+  animation: cnm-item-in 0.4s var(--cnm-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 60ms);
+}
+
+@keyframes cnm-item-in {
+  from { opacity: 0; transform: translate3d(0, -8px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* قائمة عناصر تظهر واحداً بعد آخر (تعمل على أول 12 عنصراً) */
+.cnm-stagger > * {
+  --i: 0;
+  animation: cnm-item-in 0.42s var(--cnm-ease-out) backwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+.cnm-stagger > :nth-child(2)  { --i: 1; }
+.cnm-stagger > :nth-child(3)  { --i: 2; }
+.cnm-stagger > :nth-child(4)  { --i: 3; }
+.cnm-stagger > :nth-child(5)  { --i: 4; }
+.cnm-stagger > :nth-child(6)  { --i: 5; }
+.cnm-stagger > :nth-child(7)  { --i: 6; }
+.cnm-stagger > :nth-child(8)  { --i: 7; }
+.cnm-stagger > :nth-child(9)  { --i: 8; }
+.cnm-stagger > :nth-child(10) { --i: 9; }
+.cnm-stagger > :nth-child(11) { --i: 10; }
+.cnm-stagger > :nth-child(12) { --i: 11; }
+
+/* =========================================================
+   3) ظهور عناصر الصفحة من اتجاهات مختلفة
+   الأساس: .cnm-enter  ثم اتجاه واحد من الأربعة أو التكبير
+   الترتيب: <div class="cnm-enter cnm-from-right" style="--i:2">
+   ========================================================= */
+
+.cnm-enter {
+  animation-name: cnm-from-bottom;       /* الافتراضي إذا لم يُحدَّد اتجاه */
+  animation-duration: var(--cnm-dur);
+  animation-timing-function: var(--cnm-ease-out);
+  animation-fill-mode: backwards;        /* لا يترك أثراً بعد الانتهاء فلا يعطّل hover */
+  animation-delay: calc(var(--i, 0) * var(--cnm-stagger) + var(--cnm-delay, 0ms));
+}
+
+.cnm-from-bottom { animation-name: cnm-from-bottom; }
+.cnm-from-top    { animation-name: cnm-from-top; }
+.cnm-from-right  { animation-name: cnm-from-right; }
+.cnm-from-left   { animation-name: cnm-from-left; }
+.cnm-zoom        { animation-name: cnm-zoom-in; }
+
+/* ارتداد خفيف وواضح في النهاية (overshoot صغير، غير مبالغ فيه) */
+@keyframes cnm-from-bottom {
+  0%   { opacity: 0; transform: translate3d(0, 36px, 0); }
+  65%  { opacity: 1; transform: translate3d(0, -5px, 0); }
+  85%  { transform: translate3d(0, 1.5px, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes cnm-from-top {
+  0%   { opacity: 0; transform: translate3d(0, -36px, 0); }
+  65%  { opacity: 1; transform: translate3d(0, 5px, 0); }
+  85%  { transform: translate3d(0, -1.5px, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes cnm-from-right {
+  0%   { opacity: 0; transform: translate3d(56px, 0, 0); }
+  65%  { opacity: 1; transform: translate3d(-5px, 0, 0); }
+  85%  { transform: translate3d(1.5px, 0, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes cnm-from-left {
+  0%   { opacity: 0; transform: translate3d(-56px, 0, 0); }
+  65%  { opacity: 1; transform: translate3d(5px, 0, 0); }
+  85%  { transform: translate3d(-1.5px, 0, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes cnm-zoom-in {
+  0%   { opacity: 0; transform: scale(0.82); }
+  65%  { opacity: 1; transform: scale(1.03); }
+  85%  { transform: scale(0.99); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* عنصر انتهى ظهوره: يُضاف له cnm-done من motion.js فتتوقف حركته نهائياً */
+.cnm-enter.cnm-done {
+  animation: none;
+}
+
+/* =========================================================
+   4) الكتابة الظاهرة للعناوين
+   العناوين العربية تظهر كلمة كلمة لا حرفاً حرفاً،
+   لأن تقسيم الحروف يكسر ربط الحروف العربية ببعضها.
+   motion.js يلف كل كلمة في <span class="cnm-word"> ويضيف مؤشر الكتابة.
+   ========================================================= */
+
+.cnm-type .cnm-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.35em, 0);
+  animation: cnm-word-in 0.42s var(--cnm-ease-out) forwards;
+  animation-delay: calc(var(--cnm-type-start, 120ms) + var(--i, 0) * var(--cnm-type-step, 160ms));
+}
+
+@keyframes cnm-word-in {
+  0%   { opacity: 0; transform: translate3d(0, 0.35em, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* مؤشر الكتابة بلون الهوية (الذهبي الغامق من styles.css) */
+.cnm-type .cnm-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-inline-start: 4px;
+  vertical-align: -0.1em;
+  border-radius: 1px;
+  background: var(--accent, #a8741a);
+  animation: cnm-caret-blink 1s steps(1, end) infinite;
+}
+
+/* =========================================================
+   5) تفضيل تقليل الحركة (إعدادات الجهاز)
+   من يفعّل "تقليل الحركة" في جهازه يرى الصفحة بدون حركة مزعجة
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cnm-splash-glow,
+  .cnm-splash-logo,
+  .cnm-ch,
+  .cnm-caret-wrap,
+  .cnm-splash-hint,
+  .cnm-splash.is-leaving .cnm-splash-inner,
+  .cnm-drop,
+  .cnm-drop-item,
+  .cnm-stagger > *,
+  .cnm-enter,
+  .cnm-type .cnm-word {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cnm-splash-glow {
+    display: none !important;
+  }
+
+  .cnm-caret-wrap,
+  .cnm-type .cnm-caret {
+    display: none !important;
+  }
+
+  .cnm-splash.is-leaving {
+    animation: cnm-veil-out 0.3s linear forwards !important;
+  }
+}
