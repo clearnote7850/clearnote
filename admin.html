@@ -2815,14 +2815,14 @@ Object.assign(window, {
  
   /* ============================================================
    الجزء 6 من 8 — المرصد (التحليلات)
+   يقرأ البيانات من window.MarsadSource الذي يوفّره js/marsad-data.js
    ============================================================ */
-
 const MR_TZ = "Africa/Cairo";
 const MR_HOUR = 3600000;
 const MR_DAY = 86400000;
 const MR_MAX_COMPARE = 5;
 const MR_MAX_DAYS = 366;
-
+const MR_LIST_LIMIT = 50;
 const MR_PERIODS = [
   ["hour", "آخر ساعة"],
   ["today", "اليوم"],
@@ -2831,20 +2831,9 @@ const MR_PERIODS = [
   ["pick", "شهر محدد"],
   ["custom", "فترة مخصصة"]
 ];
-
 const MR_ROLE_LABEL = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
 
-const MR_FUTURE = [
-  { icon: "fa-rotate-left", title: "عودة الطلاب", desc: "نسبة من عادوا بعد أسبوع وبعد شهر من آخر دخول." },
-  { icon: "fa-user-clock", title: "الطلاب غير النشطين", desc: "طلاب لم يدخلوا منذ 7 أيام، مع زر إرسال إشعار لهم." },
-  { icon: "fa-scale-balanced", title: "مقارنة الفترات", desc: "مقارنة أي فترتين مع نسبة التغيّر بينهما." },
-  { icon: "fa-route", title: "مصادر الوصول", desc: "من أين دخل الطالب: بحث، رابط مشارك، أو دعوة." },
-  { icon: "fa-file-circle-question", title: "الملفات الأقل فتحاً", desc: "الملفات التي لم يفتحها أحد لمراجعة المحتوى." },
-  { icon: "fa-circle-dot", title: "المتصلون الآن", desc: "يُضاف لاحقاً بعد تفعيل تتبّع الحضور المباشر." }
-];
-
 const mr = {
-  ready: false,
   period: "today",
   month: "",
   from: "",
@@ -2854,16 +2843,24 @@ const mr = {
   scopeQ: "",
   tableQ: "",
   sort: "entries",
+  inactiveDays: 7,
   seq: 0,
+  cmpSeq: 0,
   loading: false,
   error: "",
   rangeLabel: "",
   data: null,
-  windows: {}
+  windows: {},
+  extra: {},
+  cmpA: { from: "", to: "" },
+  cmpB: { from: "", to: "" },
+  cmp: null,
+  cmpError: "",
+  cmpLoading: false,
+  sourceFailed: false
 };
 
 /* ---------- الوقت (توقيت القاهرة) ---------- */
-
 const mrFmtParts = new Intl.DateTimeFormat("en-US", {
   timeZone: MR_TZ,
   hourCycle: "h23",
@@ -2874,25 +2871,20 @@ const mrFmtParts = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
   second: "2-digit"
 });
-
 function mrParts(ms) {
   const o = {};
   mrFmtParts.formatToParts(new Date(ms)).forEach(p => { o[p.type] = p.value; });
-  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };
+  return { y: +o.year, m: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, s: +o.second };
 }
-
 function mrPad(n) { return String(n).padStart(2, "0"); }
-
 function mrYMD(ms) {
   const p = mrParts(ms);
   return `${p.y}-${mrPad(p.m)}-${mrPad(p.d)}`;
 }
-
 function mrAddDays(ymd, n) {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
-
 // منتصف الليل بتوقيت القاهرة لتاريخ YYYY-MM-DD
 function mrMidnight(ymd) {
   const [y, m, d] = ymd.split("-").map(Number);
@@ -2905,32 +2897,38 @@ function mrMidnight(ymd) {
   }
   return x;
 }
-
 function mrValidDay(s) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return false;
   const t = Date.parse(s);
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s;
 }
-
 function mrValidMonth(s) {
-  if (!/^\d{4}-\d{2}$/.test(s)) return false;
+  if (!/^\d{4}-\d{2}$/.test(s || "")) return false;
   const m = Number(s.slice(5));
   return m >= 1 && m <= 12;
 }
-
+// فترة بين يومين (YYYY-MM-DD) شاملة اليومين
+function mrDaySpan(a, b) {
+  if (!mrValidDay(a) || !mrValidDay(b)) return { error: "صيغة التاريخ غير صحيحة" };
+  if (b < a) return { error: "تاريخ النهاية قبل تاريخ البداية" };
+  const days = Math.round((Date.parse(b) - Date.parse(a)) / MR_DAY) + 1;
+  if (days > MR_MAX_DAYS) return { error: "أقصى مدة للعرض 12 شهراً" };
+  const now = Date.now();
+  const from = mrMidnight(a);
+  if (from > now) return { error: "التاريخ المختار لم يبدأ بعد" };
+  return { from, to: Math.min(mrMidnight(mrAddDays(b, 1)), now), label: `${a} إلى ${b}` };
+}
 function mrInitDefaults() {
   const today = mrYMD(Date.now());
   if (!mr.month) mr.month = today.slice(0, 7);
   if (!mr.from) mr.from = mrAddDays(today, -6);
   if (!mr.to) mr.to = today;
-  mr.ready = true;
+  if (!mr.cmpA.from) mr.cmpA = { from: mrAddDays(today, -6), to: today };
+  if (!mr.cmpB.from) mr.cmpB = { from: mrAddDays(today, -13), to: mrAddDays(today, -7) };
 }
-
 function mrRange() {
   const now = Date.now();
   const today = mrYMD(now);
-  const fail = msg => ({ error: msg });
-
   switch (mr.period) {
     case "hour":
       return { from: now - MR_HOUR, to: now, label: "آخر ساعة" };
@@ -2941,33 +2939,24 @@ function mrRange() {
     case "month":
       return { from: mrMidnight(mrAddDays(today, -29)), to: now, label: "آخر 30 يوماً" };
     case "pick": {
-      if (!mr.month) return fail("اختر الشهر المطلوب");
-      if (!mrValidMonth(mr.month)) return fail("صيغة الشهر غير صحيحة");
+      if (!mr.month) return { error: "اختر الشهر المطلوب" };
+      if (!mrValidMonth(mr.month)) return { error: "صيغة الشهر غير صحيحة" };
       const [y, m] = mr.month.split("-").map(Number);
       const start = mrMidnight(`${y}-${mrPad(m)}-01`);
-      if (start > now) return fail("هذا الشهر لم يبدأ بعد");
+      if (start > now) return { error: "هذا الشهر لم يبدأ بعد" };
       const nextY = m === 12 ? y + 1 : y;
       const nextM = m === 12 ? 1 : m + 1;
       const end = Math.min(mrMidnight(`${nextY}-${mrPad(nextM)}-01`), now);
       return { from: start, to: end, label: `شهر ${mr.month}` };
     }
-    case "custom": {
-      if (!mr.from || !mr.to) return fail("اختر تاريخ البداية والنهاية");
-      if (!mrValidDay(mr.from) || !mrValidDay(mr.to)) return fail("صيغة التاريخ غير صحيحة");
-      if (mr.to < mr.from) return fail("تاريخ النهاية قبل تاريخ البداية");
-      const days = Math.round((Date.parse(mr.to) - Date.parse(mr.from)) / MR_DAY) + 1;
-      if (days > MR_MAX_DAYS) return fail("أقصى مدة للعرض 12 شهراً");
-      const start = mrMidnight(mr.from);
-      if (start > now) return fail("التاريخ المختار لم يبدأ بعد");
-      const end = Math.min(mrMidnight(mrAddDays(mr.to, 1)), now);
-      return { from: start, to: end, label: `${mr.from} إلى ${mr.to}` };
-    }
+    case "custom":
+      if (!mr.from || !mr.to) return { error: "اختر تاريخ البداية والنهاية" };
+      return mrDaySpan(mr.from, mr.to);
   }
-  return fail("فترة غير معروفة");
+  return { error: "فترة غير معروفة" };
 }
 
 /* ---------- تنسيق ---------- */
-
 function mrToMs(v) {
   if (!v) return 0;
   if (typeof v.toMillis === "function") return v.toMillis();
@@ -2977,96 +2966,95 @@ function mrToMs(v) {
   const t = new Date(v).getTime();
   return Number.isNaN(t) ? 0 : t;
 }
-
 function mrNum(n) {
   if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
   return Math.round(Number(n)).toLocaleString("ar-EG");
 }
-
 function mrMin(n) {
   if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
   const m = Math.round(Number(n));
   if (m < 60) return `${mrNum(m)} د`;
   return `${mrNum(Math.floor(m / 60))} س ${mrNum(m % 60)} د`;
 }
-
 function mrTime(ms) {
   if (!ms) return "—";
-  return new Date(ms).toLocaleString("ar-EG", {
-    timeZone: MR_TZ,
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
+  return new Date(ms).toLocaleString("ar-EG", { timeZone: MR_TZ, dateStyle: "medium", timeStyle: "short" });
 }
-
+// التغيّر من a إلى b بالنسبة المئوية
+function mrChange(a, b) {
+  if (!a && !b) return { txt: "—", cls: "" };
+  if (!a) return { txt: "جديد", cls: "mr-up" };
+  const p = Math.round(((b - a) / a) * 100);
+  return { txt: `${p > 0 ? "+" : ""}${mrNum(p)}%`, cls: p >= 0 ? "mr-up" : "mr-down" };
+}
 function mrUsers() {
   return Array.isArray(allUsers) ? allUsers : [];
 }
-
 function mrSourceReady() {
   return !!window.MarsadSource && typeof window.MarsadSource.summary === "function";
 }
-
 function mrNotice(text, kind) {
   return `<div class="mr-notice${kind === "warn" ? " warn" : ""}">${escapeHtml(text)}</div>`;
 }
-
 function mrEmpty(text) {
   return `<div class="mr-empty">${escapeHtml(text)}</div>`;
 }
-
+function mrNote(text) {
+  return `<p class="mr-note">${escapeHtml(text)}</p>`;
+}
 function mrCard(title, icon, body, actions, id) {
   return `<section class="mr-card"${id ? ` id="${id}"` : ""}>
     <header class="mr-card-h"><h4><i class="fa-solid ${icon}"></i> ${escapeHtml(title)}</h4>${actions || ""}</header>
     <div class="mr-card-b">${body}</div>
   </section>`;
 }
+// يعرض قسماً من بيانات التحليل الإضافية مع رسالة خطأ خاصة به إن فشل
+function mrCardBody(key, render) {
+  const x = mr.extra[key];
+  if (!x) return mrEmpty(mrSourceReady() ? "لا توجد بيانات بعد" : "المرصد غير متصل بعد");
+  if (!x.ok) return mrNotice("تعذّر تحميل هذا القسم: " + x.error, "warn");
+  return render(x.value);
+}
+function mrOpenStudent(uid) {
+  if (typeof openStudent === "function") return openStudent(uid);
+  if (typeof window.openStudent === "function") return window.openStudent(uid);
+  showToast("نافذة الطالب غير متاحة");
+}
 
 /* ---------- الرسوم ---------- */
-
 let mrGidSeq = 0;
 function mrGid() {
   mrGidSeq += 1;
   return "mrg" + mrGidSeq;
 }
-
 function mrFrame(W, H, P, max, inner, labels, xOf, title) {
   const n = labels.length;
-  const pw = W - P.l - P.r;
   const ph = H - P.t - P.b;
   let g = "";
-
   for (let i = 0; i <= 4; i++) {
     const y = P.t + (ph * i) / 4;
     const val = Math.round(max * (1 - i / 4));
     g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e9ecef" stroke-width="1"/>`;
     g += `<text x="${P.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#8a93a0">${val}</text>`;
   }
-
   const step = Math.max(1, Math.ceil(n / 8));
   for (let i = 0; i < n; i += step) {
     g += `<text x="${xOf(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#8a93a0">${escapeHtml(labels[i])}</text>`;
   }
-
   return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(title || "")}">${g}${inner}</svg>`;
 }
-
 function mrChartBars(values, labels, title) {
   const vals = values.map(v => Number(v) || 0);
   if (!vals.length) return mrEmpty("لا توجد بيانات لعرض الرسم");
-
   const W = 600, H = 210, P = { l: 34, r: 10, t: 12, b: 26 };
   const max = Math.max(1, ...vals);
-  const pw = W - P.l - P.r;
   const ph = H - P.t - P.b;
   const n = vals.length;
-  const slot = pw / n;
+  const slot = (W - P.l - P.r) / n;
   const bw = Math.max(3, slot * 0.62);
   const gid = mrGid();
   const L = vals.map((_, i) => String(labels[i] ?? ""));
-
   const xOf = i => P.l + i * slot + slot / 2;
-
   let bars = "";
   vals.forEach((v, i) => {
     const h = (v / max) * ph;
@@ -3074,77 +3062,63 @@ function mrChartBars(values, labels, title) {
     const y = P.t + ph - h;
     bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="url(#${gid})"><title>${escapeHtml(L[i])}: ${mrNum(v)}</title></rect>`;
   });
-
   const defs = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3f5f"/><stop offset="1" stop-color="#152741"/></linearGradient></defs>`;
-
   return mrFrame(W, H, P, max, defs + bars, L, xOf, title);
 }
-
 function mrChartLine(values, labels, title) {
   const vals = values.map(v => Number(v) || 0);
   if (!vals.length) return mrEmpty("لا توجد بيانات لعرض الرسم");
-
   const W = 600, H = 210, P = { l: 34, r: 12, t: 14, b: 26 };
   const max = Math.max(1, ...vals);
   const pw = W - P.l - P.r;
   const ph = H - P.t - P.b;
   const n = vals.length;
   const L = vals.map((_, i) => String(labels[i] ?? ""));
-
   const xOf = i => (n === 1 ? P.l + pw / 2 : P.l + (pw * i) / (n - 1));
   const yOf = v => P.t + ph - (v / max) * ph;
   const pts = vals.map((v, i) => ({ x: xOf(i), y: yOf(v) }));
-
   const line = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
   const base = P.t + ph;
   const area = `${line} L${pts[n - 1].x.toFixed(1)},${base} L${pts[0].x.toFixed(1)},${base} Z`;
-
   const gid = mrGid();
   const defs = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8741a" stop-opacity="0.35"/><stop offset="1" stop-color="#a8741a" stop-opacity="0"/></linearGradient></defs>`;
-
   const dots = n <= 60
     ? pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#a8741a"><title>${escapeHtml(L[i])}: ${mrNum(vals[i])}</title></circle>`).join("")
     : "";
-
   const inner = defs
     + `<path d="${area}" fill="url(#${gid})"/>`
     + `<path d="${line}" fill="none" stroke="#a8741a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`
     + dots;
-
   return mrFrame(W, H, P, max, inner, L, xOf, title);
 }
 
-/* ---------- المؤشرات والجداول ---------- */
-
+/* ---------- المؤشرات ---------- */
 function mrKpisHTML(k) {
   const v = key => (k && k[key] !== null && k[key] !== undefined ? k[key] : null);
   const delta = v("entriesDelta");
-
   let dHtml = "—";
   let dCls = "";
   if (delta !== null) {
     dCls = delta >= 0 ? "mr-up" : "mr-down";
     dHtml = `${delta > 0 ? "+" : ""}${Math.round(delta)}%`;
   }
-
   const items = [
     ["fa-door-open", "الدخول", mrNum(v("entries")), `<small><span class="${dCls}">${dHtml}</span> مقارنة بالفترة السابقة</small>`],
     ["fa-user-check", "طلاب نشطون", mrNum(v("activeStudents")), "<small>طالب دخل خلال الفترة</small>"],
-    ["fa-hourglass-half", "دقائق المذاكرة", mrMin(v("studyMinutes")), "<small>إجمالي الفترة</small>"],
+    ["fa-hourglass-half", "دقائق المذاكرة", mrMin(v("studyMinutes")), "<small>وقت الحضور في المنصة</small>"],
     ["fa-stopwatch", "متوسط الجلسة", mrMin(v("avgSessionMinutes")), "<small>لكل جلسة</small>"],
-    ["fa-file-lines", "ملفات مفتوحة", mrNum(v("filesOpened")), "<small>فتحة ملف</small>"]
+    ["fa-file-lines", "ملفات مفتوحة", mrNum(v("filesOpened")), "<small>فتحة ملف أو درس</small>"]
   ];
-
   return `<div class="mr-kpis">${items.map(([icon, label, val, note]) =>
     `<div class="mr-kpi"><i class="fa-solid ${icon}"></i><b>${val}</b><span>${label}</span>${note}</div>`
   ).join("")}</div>`;
 }
 
+/* ---------- الطلاب والملفات ---------- */
 function mrStudentRows() {
   const list = (mr.data && mr.data.students) || [];
   const q = mr.tableQ.trim().toLowerCase();
   const rows = list.filter(r => !q || String(r.name || "").toLowerCase().includes(q));
-
   const keyOf = {
     entries: r => Number(r.entries) || 0,
     study: r => Number(r.studyMinutes) || 0,
@@ -3152,13 +3126,10 @@ function mrStudentRows() {
     last: r => mrToMs(r.lastSeen)
   };
   const key = keyOf[mr.sort] || keyOf.entries;
-
   return rows.slice().sort((a, b) => key(b) - key(a));
 }
-
 function mrStudentsTable(rows) {
   if (!rows.length) return mrEmpty("لا توجد بيانات طلاب لهذه الفترة");
-
   const body = rows.map(r => {
     const role = r.role || "student";
     return `<tr>
@@ -3171,29 +3142,24 @@ function mrStudentsTable(rows) {
       <td><button type="button" class="mr-link" data-mr-open="${escapeHtml(r.uid)}">فتح</button></td>
     </tr>`;
   }).join("");
-
   return `<div class="mr-table-wrap"><table class="mr-table">
     <thead><tr><th>الطالب</th><th>الدور</th><th>الدخول</th><th>المذاكرة</th><th>متوسط الجلسة</th><th>آخر ظهور</th><th></th></tr></thead>
     <tbody>${body}</tbody>
   </table></div>`;
 }
-
 function mrFilesHTML(files) {
   if (!files.length) return mrEmpty("لا توجد ملفات مفتوحة في هذه الفترة");
-
   const body = files.slice(0, 50).map(f => `<tr>
       <td><strong>${escapeHtml(f.title || "ملف")}</strong></td>
       <td class="mr-path">${escapeHtml(f.path || "—")}</td>
       <td>${mrNum(f.opens)}</td>
       <td>${mrMin(f.minutes)}</td>
     </tr>`).join("");
-
   return `<div class="mr-table-wrap"><table class="mr-table">
     <thead><tr><th>الملف</th><th>المسار</th><th>الفتحات</th><th>الدقائق</th></tr></thead>
     <tbody>${body}</tbody>
   </table></div>`;
 }
-
 function mrStudentTools() {
   const opts = [
     ["entries", "الأكثر دخولاً"],
@@ -3201,29 +3167,24 @@ function mrStudentTools() {
     ["avg", "أطول متوسط جلسة"],
     ["last", "الأحدث ظهوراً"]
   ].map(([k, l]) => `<option value="${k}"${mr.sort === k ? " selected" : ""}>${l}</option>`).join("");
-
   return `<div class="mr-tools">
     <input type="search" id="mrTableQ" placeholder="بحث باسم الطالب" value="${escapeHtml(mr.tableQ)}">
     <select id="mrSort">${opts}</select>
     <button type="button" class="mr-btn" data-mr-csv="students"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button>
   </div>`;
 }
-
 function mrRenderStudents() {
   const el = document.getElementById("mrStudentsList");
   if (el) el.innerHTML = mrStudentsTable(mrStudentRows());
 }
 
-/* ---------- الشريط والنطاق والنوافذ ---------- */
-
+/* ---------- الشريط والنطاق ---------- */
 function mrRenderToolbar() {
   const el = document.getElementById("mrToolbar");
   if (!el) return;
-
   const chips = MR_PERIODS.map(([k, l]) =>
     `<button type="button" class="mr-chip${mr.period === k ? " active" : ""}" data-mr-period="${k}">${l}</button>`
   ).join("");
-
   let extra = "";
   if (mr.period === "pick") {
     extra = `<label class="mr-field">الشهر <input type="month" id="mrMonth" value="${escapeHtml(mr.month)}"></label>`;
@@ -3231,26 +3192,21 @@ function mrRenderToolbar() {
     extra = `<label class="mr-field">من <input type="date" id="mrFrom" value="${escapeHtml(mr.from)}"></label>
       <label class="mr-field">إلى <input type="date" id="mrTo" value="${escapeHtml(mr.to)}"></label>`;
   }
-
   el.innerHTML = `<div class="mr-chips">${chips}</div>${extra ? `<div class="mr-dates">${extra}</div>` : ""}`;
 }
-
 function mrPaintScopeList() {
   const el = document.getElementById("mrScopeList");
   if (!el) return;
-
   const q = mr.scopeQ.trim().toLowerCase();
   const users = mrUsers().filter(u => {
     const n = String(u.name || "").toLowerCase();
     const h = String(u.username || "").toLowerCase();
     return !q || n.includes(q) || h.includes(q);
   }).slice(0, 40);
-
   if (!users.length) {
     el.innerHTML = mrEmpty("لا توجد نتائج");
     return;
   }
-
   el.innerHTML = users.map(u => {
     const uid = u.uid || u.id;
     const on = mr.selected.has(uid);
@@ -3261,11 +3217,9 @@ function mrPaintScopeList() {
     </button>`;
   }).join("");
 }
-
 function mrRenderScope() {
   const el = document.getElementById("mrScope");
   if (!el) return;
-
   const sel = mr.scope === "selected";
   el.innerHTML = `
     <div class="mr-scope-top">
@@ -3282,10 +3236,8 @@ function mrRenderScope() {
         <button type="button" class="mr-btn primary" data-mr-apply><i class="fa-solid fa-check"></i> تطبيق</button>
         <button type="button" class="mr-btn" data-mr-clear><i class="fa-solid fa-xmark"></i> مسح الاختيار</button>
       </div>` : ""}`;
-
   if (sel) mrPaintScopeList();
 }
-
 function mrToggleUid(uid) {
   if (mr.selected.has(uid)) {
     mr.selected.delete(uid);
@@ -3298,30 +3250,24 @@ function mrToggleUid(uid) {
   }
   mrRenderScope();
 }
-
 function mrRenderWindows() {
   const el = document.getElementById("mrWindows");
   if (!el) return;
-
   const items = [
     ["hour", "آخر ساعة", "fa-bolt"],
     ["today", "اليوم", "fa-sun"],
     ["week", "آخر 7 أيام", "fa-calendar-week"],
     ["month", "آخر 30 يوماً", "fa-calendar"]
   ];
-
   el.innerHTML = `<div class="mr-win-grid">${items.map(([k, label, icon]) =>
     `<div class="mr-win"><i class="fa-solid ${icon}"></i><b>${mrNum(mr.windows[k])}</b><span>دخول ${label}</span></div>`
   ).join("")}</div>`;
 }
-
-async function mrLoadWindows(uids) {
+async function mrLoadWindows(uids, seq) {
   if (!mrSourceReady()) {
     mr.windows = {};
-    mrRenderWindows();
     return;
   }
-
   const now = Date.now();
   const today = mrYMD(now);
   const ranges = {
@@ -3330,12 +3276,11 @@ async function mrLoadWindows(uids) {
     week: [mrMidnight(mrAddDays(today, -6)), now],
     month: [mrMidnight(mrAddDays(today, -29)), now]
   };
-
   const keys = Object.keys(ranges);
   const results = await Promise.allSettled(keys.map(k =>
     window.MarsadSource.summary({ from: ranges[k][0], to: ranges[k][1], uids })
   ));
-
+  if (seq !== mr.seq) return;
   const out = {};
   keys.forEach((k, i) => {
     const r = results[i];
@@ -3343,79 +3288,233 @@ async function mrLoadWindows(uids) {
       ? (Number(r.value.kpis.entries) || 0)
       : null;
   });
-
   mr.windows = out;
-  mrRenderWindows();
+}
+// التحليلات الإضافية: كل قسم له حالته المستقلة
+async function mrLoadExtras(r, uids, seq) {
+  if (!mrSourceReady()) {
+    mr.extra = {};
+    return;
+  }
+  const S = window.MarsadSource;
+  const jobs = {
+    sources: S.sources({ from: r.from, to: r.to, uids }),
+    least: S.leastOpened({ from: r.from, to: r.to, uids, limit: 10 }),
+    retention: S.retention({ uids }),
+    inactive: S.inactive({ days: mr.inactiveDays, uids }),
+    online: S.online({ uids })
+  };
+  const keys = Object.keys(jobs);
+  const res = await Promise.allSettled(keys.map(k => jobs[k]));
+  if (seq !== mr.seq) return;
+  const out = {};
+  keys.forEach((k, i) => {
+    const x = res[i];
+    if (x.status === "fulfilled") {
+      out[k] = { ok: true, value: x.value };
+    } else {
+      console.error("المرصد - " + k, x.reason);
+      out[k] = { ok: false, error: (x.reason && x.reason.message) || String(x.reason) };
+    }
+  });
+  mr.extra = out;
+}
+
+/* ---------- مقارنة فترتين ---------- */
+function mrCompareTable(cmp) {
+  const rows = [
+    ["entries", "الدخول", "n"],
+    ["activeStudents", "الطلاب النشطون", "n"],
+    ["studyMinutes", "دقائق المذاكرة", "m"],
+    ["avgSessionMinutes", "متوسط الجلسة", "m"],
+    ["filesOpened", "ملفات مفتوحة", "n"]
+  ];
+  const fmt = (kind, v) => (kind === "m" ? mrMin(v) : mrNum(v));
+  const body = rows.map(([k, label, kind]) => {
+    const a = Number(cmp.a.kpis[k]) || 0;
+    const b = Number(cmp.b.kpis[k]) || 0;
+    const ch = mrChange(a, b);
+    return `<tr><td><strong>${label}</strong></td><td>${fmt(kind, a)}</td><td>${fmt(kind, b)}</td><td class="${ch.cls}">${ch.txt}</td></tr>`;
+  }).join("");
+  return `<div class="mr-table-wrap"><table class="mr-table">
+    <thead><tr><th>المؤشر</th><th>${escapeHtml(cmp.a.label)}</th><th>${escapeHtml(cmp.b.label)}</th><th>التغيّر (الثانية مقابل الأولى)</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+function mrCompareHTML() {
+  const dateIn = (id, label, val) =>
+    `<label class="mr-field">${label} <input type="date" id="${id}" value="${escapeHtml(val)}"></label>`;
+  let body = `<div class="mr-cmp-form">
+      <div class="mr-cmp-row"><b>الفترة الأولى</b>${dateIn("mrCmpAFrom", "من", mr.cmpA.from)}${dateIn("mrCmpATo", "إلى", mr.cmpA.to)}</div>
+      <div class="mr-cmp-row"><b>الفترة الثانية</b>${dateIn("mrCmpBFrom", "من", mr.cmpB.from)}${dateIn("mrCmpBTo", "إلى", mr.cmpB.to)}</div>
+      <div><button type="button" class="mr-btn primary" data-mr-cmp><i class="fa-solid fa-scale-balanced"></i> قارن</button></div>
+    </div>`;
+  if (mr.cmpLoading) body += mrNotice("جارٍ المقارنة...");
+  else if (mr.cmpError) body += mrNotice(mr.cmpError, "warn");
+  else if (mr.cmp) body += mrCompareTable(mr.cmp);
+  else body += mrEmpty("اختر فترتين ثم اضغط قارن لعرض نسبة التغيّر");
+  return body;
+}
+async function mrRunCompare() {
+  const seq = ++mr.cmpSeq;
+  const a = mrDaySpan(mr.cmpA.from, mr.cmpA.to);
+  const b = mrDaySpan(mr.cmpB.from, mr.cmpB.to);
+  const errs = [];
+  if (a.error) errs.push("الفترة الأولى: " + a.error);
+  if (b.error) errs.push("الفترة الثانية: " + b.error);
+  if (errs.length) {
+    mr.cmp = null;
+    mr.cmpError = errs.join(" — ");
+    mrRenderResults();
+    return;
+  }
+  if (!mrSourceReady()) {
+    mr.cmp = null;
+    mr.cmpError = "مصدر بيانات المرصد غير متصل";
+    mrRenderResults();
+    return;
+  }
+  mr.cmpError = "";
+  mr.cmpLoading = true;
+  mrRenderResults();
+  try {
+    const uids = mr.scope === "selected" && mr.selected.size ? Array.from(mr.selected) : null;
+    const out = await window.MarsadSource.compare({
+      periods: [
+        { label: a.label, from: a.from, to: a.to },
+        { label: b.label, from: b.from, to: b.to }
+      ],
+      uids
+    });
+    if (seq !== mr.cmpSeq) return;
+    mr.cmp = {
+      a: { label: a.label, kpis: out[0].kpis },
+      b: { label: b.label, kpis: out[1].kpis }
+    };
+  } catch (e) {
+    if (seq !== mr.cmpSeq) return;
+    console.error(e);
+    mr.cmp = null;
+    mr.cmpError = "تعذّرت المقارنة: " + ((e && e.message) || e);
+  } finally {
+    if (seq === mr.cmpSeq) {
+      mr.cmpLoading = false;
+      mrRenderResults();
+    }
+  }
+}
+
+/* ---------- أقسام التحليل الإضافية ---------- */
+function mrSourcesBody(list) {
+  const total = list.reduce((s, x) => s + (Number(x.count) || 0), 0);
+  if (!total) return mrEmpty("لا توجد جلسات منصة في هذه الفترة");
+  const rows = list.map(x => {
+    const p = Math.round((x.count / total) * 100);
+    return `<div class="mr-bar-row"><span>${escapeHtml(x.label)}</span><div class="mr-bar"><i style="width:${p}%"></i></div><b>${mrNum(x.count)} · ${p}%</b></div>`;
+  }).join("");
+  return rows + mrNote("يُسجَّل المصدر من تحديث app.html. الجلسات الأقدم تُعد \"مباشر\".");
+}
+function mrRetentionBody(v) {
+  const row = (label, x) => {
+    if (!x || !x.cohort) {
+      return `<div class="mr-bar-row"><span>${label}</span><div class="mr-bar"></div><b>لا توجد بيانات كافية</b></div>`;
+    }
+    const p = Math.round(x.rate);
+    return `<div class="mr-bar-row"><span>${label}</span><div class="mr-bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>
+      ${mrNote(`عاد ${mrNum(x.back)} من ${mrNum(x.cohort)} طالباً كانوا نشطين قبل ذلك`)}`;
+  };
+  return row("بعد أسبوع", v.week) + row("بعد شهر", v.month);
+}
+function mrLeastBody(list) {
+  if (!list.length) return mrEmpty("لا توجد دروس لعرضها");
+  const body = list.map(x => `<tr><td><strong>${escapeHtml(x.title)}</strong></td><td>${mrNum(x.opens)}</td></tr>`).join("");
+  return `<div class="mr-table-wrap"><table class="mr-table">
+    <thead><tr><th>الدرس</th><th>الفتحات</th></tr></thead><tbody>${body}</tbody>
+  </table></div>` + mrNote("تشمل الدروس والفيديوهات فقط. ملفات PDF والصور لم تُربط بالتتبع بعد.");
+}
+function mrOnlineBody(v) {
+  const names = (v.list || []).slice(0, 30)
+    .map(x => `<span class="mr-chip-s">${escapeHtml(x.name || "—")}</span>`).join("");
+  return `<div class="mr-big"><b>${mrNum(v.count)}</b><span>طالب في المنصة الآن</span></div>
+    ${names ? `<div class="mr-chip-list">${names}</div>` : mrEmpty("لا أحد متصل الآن")}
+    ${mrNote("تقريبي بدقة 5 دقائق.")}`;
+}
+function mrInactiveBody(v) {
+  const list = v.list || [];
+  if (!list.length) return mrEmpty("لا يوجد طلاب غير نشطين في هذه المدة");
+  const rows = list.slice(0, MR_LIST_LIMIT).map(x => `<tr>
+      <td><strong>${escapeHtml(x.name || "طالب")}</strong></td>
+      <td>${x.lastSeen ? mrTime(mrToMs(x.lastSeen)) : "قبل أكثر من 30 يوماً"}</td>
+      <td><button type="button" class="mr-link" data-mr-open="${escapeHtml(x.uid)}">فتح وإرسال إشعار</button></td>
+    </tr>`).join("");
+  const more = list.length > MR_LIST_LIMIT
+    ? mrNote(`يعرض أول ${MR_LIST_LIMIT} من ${mrNum(list.length)} طالب`)
+    : "";
+  return `${mrNote(`عدد غير النشطين: ${mrNum(v.count)}`)}
+    <div class="mr-table-wrap"><table class="mr-table">
+      <thead><tr><th>الطالب</th><th>آخر ظهور</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>${more}`;
+}
+function mrInactiveSelect() {
+  const opts = [7, 14, 30].map(n =>
+    `<option value="${n}"${mr.inactiveDays === n ? " selected" : ""}>منذ ${n} يوماً</option>`
+  ).join("");
+  return `<select id="mrInactiveDays" class="mr-sel" aria-label="مدة الغياب">${opts}</select>`;
 }
 
 /* ---------- النتائج ---------- */
-
-function mrFutureHTML() {
-  return `<section class="mr-future">
-    <header class="mr-future-h"><h4><i class="fa-solid fa-wand-magic-sparkles"></i> قريباً في المرصد</h4></header>
-    <div class="mr-future-grid">${MR_FUTURE.map(f => `
-      <div class="mr-future-card">
-        <span class="mr-soon">قريباً</span>
-        <i class="fa-solid ${f.icon}"></i>
-        <b>${escapeHtml(f.title)}</b>
-        <p>${escapeHtml(f.desc)}</p>
-      </div>`).join("")}
-    </div>
-  </section>`;
-}
-
 function mrRenderResults() {
   const box = document.getElementById("mrResults");
   if (!box) return;
-
   if (mr.error) {
-    box.innerHTML = `<div class="mr-results">${mrNotice(mr.error, "warn")}${mrFutureHTML()}</div>`;
+    box.innerHTML = `<div class="mr-results">${mrNotice(mr.error, "warn")}</div>`;
     return;
   }
   if (mr.loading) {
     box.innerHTML = `<div class="mr-results">${mrNotice("جارٍ تحليل البيانات...")}</div>`;
     return;
   }
-
   const d = mr.data;
-  const notReady = !mrSourceReady();
-
   let notice = "";
-  if (notReady) {
-    notice = mrNotice("مصدر بيانات المرصد لم يُفعَّل بعد. ستظهر الأرقام تلقائياً عند تفعيله، ولا تُعرض أرقام تجريبية.");
-  } else if (!d) {
-    notice = mrNotice("لا توجد بيانات لعرضها في هذه الفترة");
+  if (!mrSourceReady()) {
+    notice = mr.sourceFailed
+      ? mrNotice("مصدر بيانات المرصد غير متصل. افتح Console وأرسل أول رسالة حمراء تظهر.", "warn")
+      : mrNotice("جارٍ تهيئة مصدر بيانات المرصد...");
+  } else if (d && !d.kpis.entries) {
+    notice = mrNotice("لا توجد جلسات مسجلة في هذه الفترة");
   }
 
   const hoursLabels = Array.from({ length: 24 }, (_, i) => String(i));
-  const hoursBody = d ? mrChartBars(d.hours, hoursLabels, "ساعات الدخول") : mrEmpty("—");
-
+  const hoursBody = d ? mrChartBars(d.hours, hoursLabels, "الدخول حسب الساعة") : mrEmpty("—");
   let dailyBody = mrEmpty("لا توجد بيانات يومية");
   if (d && d.daily.length) {
     const dv = d.daily.map(x => Number(x.value) || 0);
     const dl = d.daily.map(x => x.label);
-    dailyBody = dv.length > 1
-      ? mrChartLine(dv, dl, "الدخول اليومي")
-      : mrChartBars(dv, dl, "الدخول اليومي");
+    dailyBody = dv.length > 1 ? mrChartLine(dv, dl, "الدخول اليومي") : mrChartBars(dv, dl, "الدخول اليومي");
   }
 
   let compare = "";
   if (d && mr.scope === "selected" && d.students.length > 1) {
     const top = d.students.slice(0, MR_MAX_COMPARE);
-    compare = `<div class="mr-grid-full">${mrCard(
+    compare = mrCard(
       "مقارنة الحسابات المحددة (الدخول)",
       "fa-scale-balanced",
       mrChartBars(top.map(s => s.entries), top.map(s => s.name || "مستخدم"), "مقارنة الحسابات")
-    )}</div>`;
+    );
   }
 
+  const retentionCard = mrCard("عودة الطلاب", "fa-rotate-left", mrCardBody("retention", mrRetentionBody));
+  const sourcesCard = mrCard("مصادر الوصول", "fa-route", mrCardBody("sources", mrSourcesBody));
+  const onlineCard = mrCard("المتصلون الآن", "fa-circle-dot", mrCardBody("online", mrOnlineBody));
+  const leastCard = mrCard("الدروس الأقل فتحاً", "fa-file-circle-question", mrCardBody("least", mrLeastBody));
+  const inactiveCard = mrCard("الطلاب غير النشطين", "fa-user-clock", mrCardBody("inactive", mrInactiveBody), mrInactiveSelect());
   const filesCard = mrCard(
     "الملفات الأكثر فتحاً",
     "fa-file-lines",
     d ? mrFilesHTML(d.topFiles) : mrEmpty("لا توجد بيانات"),
     `<button type="button" class="mr-btn" data-mr-csv="files"><i class="fa-solid fa-file-csv"></i> CSV</button>`
   );
-
   const studentsCard = mrCard(
     "الطلاب وأوقات الدراسة",
     "fa-users",
@@ -3429,15 +3528,18 @@ function mrRenderResults() {
       ${notice}
       ${mrKpisHTML(d ? d.kpis : null)}
       <div class="mr-grid2">
-        ${mrCard("ساعات الدخول خلال اليوم", "fa-clock", hoursBody)}
+        ${mrCard("الدخول حسب الساعة", "fa-clock", hoursBody)}
         ${mrCard("الدخول حسب اليوم", "fa-calendar-days", dailyBody)}
       </div>
       ${compare}
-      <div class="mr-grid2">${filesCard}${studentsCard}</div>
-      ${mrFutureHTML()}
+      <div class="mr-grid2">${retentionCard}${sourcesCard}</div>
+      ${mrCard("مقارنة فترتين", "fa-scale-balanced", mrCompareHTML())}
+      <div class="mr-grid2">${onlineCard}${leastCard}</div>
+      ${inactiveCard}
+      ${filesCard}
+      ${studentsCard}
     </div>`;
 }
-
 function mrRenderAll() {
   mrRenderToolbar();
   mrRenderScope();
@@ -3448,12 +3550,10 @@ function mrRenderAll() {
 }
 
 /* ---------- التحميل ---------- */
-
 function mrNormalize(s) {
   const k = s.kpis || {};
   const pick = key => (k[key] === undefined ? null : k[key]);
   const hoursIn = Array.isArray(s.hours) ? s.hours : [];
-
   return {
     kpis: {
       entries: pick("entries"),
@@ -3481,11 +3581,9 @@ function mrNormalize(s) {
       .sort((a, b) => b.entries - a.entries)
   };
 }
-
 async function mrLoad() {
   const seq = ++mr.seq;
   const r = mrRange();
-
   if (r.error) {
     mr.error = r.error;
     mr.data = null;
@@ -3494,9 +3592,7 @@ async function mrLoad() {
     mrRenderAll();
     return;
   }
-
   mr.rangeLabel = `${r.label} · ${mrYMD(r.from)} إلى ${mrYMD(r.to)}`;
-
   let uids = null;
   if (mr.scope === "selected") {
     if (!mr.selected.size) {
@@ -3508,17 +3604,18 @@ async function mrLoad() {
     }
     uids = Array.from(mr.selected);
   }
-
   mr.error = "";
   mr.loading = true;
   mrRenderAll();
-
   try {
     const mainP = mrSourceReady()
       ? window.MarsadSource.summary({ from: r.from, to: r.to, uids })
       : Promise.resolve(null);
-
-    const [main] = await Promise.all([mainP, mrLoadWindows(uids)]);
+    const [main] = await Promise.all([
+      mainP,
+      mrLoadWindows(uids, seq),
+      mrLoadExtras(r, uids, seq)
+    ]);
     if (seq !== mr.seq) return;
     mr.data = main ? mrNormalize(main) : null;
   } catch (e) {
@@ -3534,8 +3631,49 @@ async function mrLoad() {
   }
 }
 
-/* ---------- تصدير CSV ---------- */
+/* ---------- تفعيل مصدر البيانات ---------- */
+function mrInstallSource() {
+  if (window.MarsadSource) return;
+  if (!window.MarsadData) {
+    mr.sourceFailed = true;
+    return;
+  }
+  if (typeof db === "undefined" || typeof collection !== "function" || typeof query !== "function" ||
+      typeof where !== "function" || typeof getDocs !== "function") {
+    mr.sourceFailed = true;
+    console.error("المرصد: استيرادات Firestore (db, collection, query, where, getDocs) غير متاحة في هذه الصفحة");
+    return;
+  }
+  try {
+    window.MarsadData.install({ db, collection, query, where, getDocs });
+    mr.sourceFailed = false;
+  } catch (e) {
+    mr.sourceFailed = true;
+    console.error("المرصد: تعذّر التفعيل", e);
+    return;
+  }
+  mrLoad();
+}
+function mrEnsureSource() {
+  if (window.MarsadSource) return;
+  if (window.MarsadData) {
+    mrInstallSource();
+    return;
+  }
+  if (document.getElementById("mr-data-script")) return;
+  const s = document.createElement("script");
+  s.id = "mr-data-script";
+  s.src = "js/marsad-data.js";
+  s.onload = mrInstallSource;
+  s.onerror = () => {
+    mr.sourceFailed = true;
+    console.error("المرصد: تعذّر تحميل js/marsad-data.js");
+    mrRenderResults();
+  };
+  document.head.appendChild(s);
+}
 
+/* ---------- تصدير CSV ---------- */
 function mrCsv(kind) {
   let rows;
   if (kind === "students") {
@@ -3549,22 +3687,24 @@ function mrCsv(kind) {
         mrTime(mrToMs(r.lastSeen))
       ])
     );
+  } else if (kind === "inactive") {
+    const list = (mrExtraValue("inactive") || {}).list || [];
+    rows = [["الاسم", "آخر ظهور"]].concat(
+      list.map(x => [x.name || "", x.lastSeen ? mrTime(mrToMs(x.lastSeen)) : "قبل أكثر من 30 يوماً"])
+    );
   } else {
     const files = (mr.data && mr.data.topFiles) || [];
     rows = [["الملف", "المسار", "الفتحات", "الدقائق"]].concat(
       files.map(f => [f.title || "", f.path || "", f.opens || 0, Math.round(f.minutes || 0)])
     );
   }
-
   if (rows.length < 2) {
     showToast("لا توجد بيانات للتصدير");
     return;
   }
-
   const csv = "\ufeff" + rows
     .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
     .join("\r\n");
-
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -3574,13 +3714,15 @@ function mrCsv(kind) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function mrExtraValue(key) {
+  const x = mr.extra[key];
+  return x && x.ok ? x.value : null;
+}
 
 /* ---------- الأحداث ---------- */
-
 function mrBind(root) {
   root.addEventListener("click", (e) => {
     const t = e.target;
-
     const per = t.closest("[data-mr-period]");
     if (per) {
       mr.period = per.dataset.mrPeriod;
@@ -3588,7 +3730,6 @@ function mrBind(root) {
       mrLoad();
       return;
     }
-
     const sc = t.closest("[data-mr-scope]");
     if (sc) {
       if (sc.dataset.mrScope === "all") {
@@ -3600,36 +3741,34 @@ function mrBind(root) {
       mrLoad();
       return;
     }
-
     const pk = t.closest("[data-mr-uid]");
     if (pk) {
       mrToggleUid(pk.dataset.mrUid);
       return;
     }
-
     if (t.closest("[data-mr-apply]")) {
       mrLoad();
       return;
     }
-
     if (t.closest("[data-mr-clear]")) {
       mr.selected.clear();
       mrLoad();
       return;
     }
-
+    if (t.closest("[data-mr-cmp]")) {
+      mrRunCompare();
+      return;
+    }
     const cs = t.closest("[data-mr-csv]");
     if (cs) {
       mrCsv(cs.dataset.mrCsv);
       return;
     }
-
     const op = t.closest("[data-mr-open]");
     if (op) {
-      if (typeof window.openStudent === "function") window.openStudent(op.dataset.mrOpen);
+      mrOpenStudent(op.dataset.mrOpen);
     }
   });
-
   root.addEventListener("input", (e) => {
     if (e.target.id === "mrTableQ") {
       mr.tableQ = e.target.value;
@@ -3639,27 +3778,37 @@ function mrBind(root) {
       mrPaintScopeList();
     }
   });
-
   root.addEventListener("change", (e) => {
     const id = e.target.id;
+    const v = e.target.value;
     if (id === "mrSort") {
-      mr.sort = e.target.value;
+      mr.sort = v;
       mrRenderStudents();
     } else if (id === "mrMonth") {
-      mr.month = e.target.value;
+      mr.month = v;
       mrLoad();
     } else if (id === "mrFrom") {
-      mr.from = e.target.value;
+      mr.from = v;
       mrLoad();
     } else if (id === "mrTo") {
-      mr.to = e.target.value;
+      mr.to = v;
+      mrLoad();
+    } else if (id === "mrCmpAFrom") {
+      mr.cmpA.from = v;
+    } else if (id === "mrCmpATo") {
+      mr.cmpA.to = v;
+    } else if (id === "mrCmpBFrom") {
+      mr.cmpB.from = v;
+    } else if (id === "mrCmpBTo") {
+      mr.cmpB.to = v;
+    } else if (id === "mrInactiveDays") {
+      mr.inactiveDays = Number(v) || 7;
       mrLoad();
     }
   });
 }
 
 /* ---------- الهيكل والأنماط ---------- */
-
 function mrShellHTML() {
   return `
     <div class="mr-wrap">
@@ -3676,7 +3825,6 @@ function mrShellHTML() {
       <div id="mrResults"></div>
     </div>`;
 }
-
 function ensureMarsadStyles() {
   if (document.getElementById("mr-styles")) return;
   const s = document.createElement("style");
@@ -3695,7 +3843,7 @@ function ensureMarsadStyles() {
     .mr-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
     .mr-dates{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
     .mr-field{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)}
-    .mr-field input,.mr-input,.mr-tools input,.mr-tools select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;background:#fff;color:var(--text);max-width:100%}
+    .mr-field input,.mr-input,.mr-tools input,.mr-tools select,.mr-sel{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;background:#fff;color:var(--text);max-width:100%}
     .mr-win-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0}
     .mr-win{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
     .mr-win i{color:var(--accent);font-size:14px}
@@ -3725,7 +3873,6 @@ function ensureMarsadStyles() {
     .mr-up{color:var(--green);font-weight:700}
     .mr-down{color:var(--red);font-weight:700}
     .mr-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .mr-grid-full{display:block}
     .mr-card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-sm);min-width:0;display:flex;flex-direction:column}
     .mr-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
     .mr-card-h h4{margin:0;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
@@ -3742,14 +3889,19 @@ function ensureMarsadStyles() {
     .mr-path{direction:ltr;text-align:right;color:var(--text-muted);font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
     .mr-link{border:none;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;font-size:12.5px}
     .mr-empty{text-align:center;color:var(--text-muted);font-size:13px;padding:24px 10px}
-    .mr-future{background:var(--card);border:1px dashed #d7dbe2;border-radius:12px;padding:14px}
-    .mr-future-h h4{margin:0 0 10px;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
-    .mr-future-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-    .mr-future-card{position:relative;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px;opacity:.9}
-    .mr-future-card > i{color:var(--navy-light);font-size:16px}
-    .mr-future-card b{display:block;margin:6px 0 2px;font-size:13px;color:var(--navy)}
-    .mr-future-card p{margin:0;font-size:12px;color:var(--text-muted)}
-    .mr-soon{position:absolute;top:8px;left:8px;font-size:10px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px}
+    .mr-note{margin:10px 0 0;font-size:12px;color:var(--text-muted)}
+    .mr-bar-row{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+    .mr-bar{height:8px;background:#eef1f5;border-radius:999px;overflow:hidden}
+    .mr-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy-light),var(--accent));border-radius:999px}
+    .mr-bar-row b{font-size:12.5px;color:var(--navy);white-space:nowrap}
+    .mr-big{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+    .mr-big b{font-size:30px;color:var(--navy);line-height:1.1}
+    .mr-big span{font-size:12.5px;color:var(--text-muted)}
+    .mr-chip-list{display:flex;flex-wrap:wrap;gap:6px}
+    .mr-chip-s{background:#f4f6f8;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--navy);font-weight:600}
+    .mr-cmp-form{display:flex;flex-direction:column;gap:10px}
+    .mr-cmp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .mr-cmp-row > b{font-size:13px;color:var(--navy);min-width:110px}
     @media (max-width:900px){
       .mr-kpis{grid-template-columns:repeat(2,1fr)}
       .mr-grid2{grid-template-columns:1fr}
@@ -3757,29 +3909,26 @@ function ensureMarsadStyles() {
     @media (max-width:480px){
       .mr-win-grid{grid-template-columns:repeat(2,1fr)}
       .mr-head{padding:14px}
+      .mr-bar-row{grid-template-columns:90px 1fr auto}
     }
   `;
   document.head.appendChild(s);
 }
 
 /* ---------- نقطة الدخول ---------- */
-
 function renderAnalyticsTab() {
   const box = document.getElementById("analyticsContainer");
   if (!box) return;
-
   ensureMarsadStyles();
   mrInitDefaults();
-
+  mrEnsureSource();
   if (!box.dataset.mrReady) {
     box.innerHTML = mrShellHTML();
     box.dataset.mrReady = "1";
     mrBind(box);
   }
-
   mrLoad();
 }
-
 Object.assign(window, {
   renderAnalyticsTab,
   marsadReload: mrLoad
