@@ -882,6 +882,7 @@ function showPlayerMessage(text) {
 /* ===== فتح المشغل ===== */
 function openPlayer(node) {
   currentLessonNodeId = node.id;
+  startContentSession(node);
   document.getElementById('playerTitle').textContent = node.title || 'المحتوى';
   document.getElementById('lessonPlayer').classList.add('active');
   NavBack.openLayer('player', hidePlayer);
@@ -891,7 +892,7 @@ function openPlayer(node) {
   const frame = document.getElementById('htmlContentFrame');
 
   // إعادة تعيين عدادات الجلسة
-  studySessionTime = 0;
+ 
   sessionVideosCompleted = 0;
 
   if (node.type === 'module_video') {
