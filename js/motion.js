@@ -35,7 +35,7 @@ const TIMING = Object.freeze({
   splashTotalReduced: 900,    // عند تفعيل تقليل الحركة
   splashLeaveReduced: 500,
   dropOutMs: 200,             // يطابق مدة cnm-drop-out في CSS
-  enterDurationMs: 720,       // يطابق --cnm-dur في CSS
+  enterDurationMs: 820,       // يطابق --cnm-dur في CSS
   enterStepMs: 170             // يطابق --cnm-stagger في CSS
 });
 
