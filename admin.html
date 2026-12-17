@@ -1695,28 +1695,7 @@ function stuDataRowsHTML(u) {
 
 /* ===== تفاصيل الطالب: عرض كامل + تحليل العمر + عرض الصورة ===== */
 
-function stuXStyles() {
-  if (document.getElementById("stx-styles")) return;
-  const s = document.createElement("style");
-  s.id = "stx-styles";
-  s.textContent = `
-    .stx-head { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-    .stx-head strong { display: block; font-size: 16px; color: var(--navy); overflow-wrap: anywhere; }
-    .stx-head span { font-size: 12px; color: var(--text-muted); }
-    .stx-avatar-btn { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--line); overflow: hidden; padding: 0; cursor: zoom-in; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--text-light); font-size: 24px; }
-    .stx-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .stx-mono { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; unicode-bidi: isolate; letter-spacing: 0.5px; }
-    .stx-check { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
-    .stx-check.ok { color: var(--green); }
-    .stx-check.bad { color: var(--red); font-weight: 700; }
-    #stx-lightbox { position: fixed; inset: 0; z-index: 10000; background: rgba(10, 18, 32, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; }
-    #stx-lightbox.active { display: flex; }
-    #stx-lightbox img { max-width: 92vw; max-height: 82vh; border-radius: var(--r-md); object-fit: contain; background: #fff; box-shadow: var(--sh-lg); }
-    #stx-lightbox .stx-lb-x { position: absolute; top: 16px; left: 16px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: var(--navy); font-size: 18px; cursor: pointer; }
-    #stx-lightbox .stx-lb-name { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #fff; font-weight: 700; font-size: 15px; }
-  `;
-  document.head.appendChild(s);
-}
+
 
 
 
