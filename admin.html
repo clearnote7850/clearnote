@@ -662,6 +662,7 @@ applyTabVisibility(currentTab);
 // =====================================================================
 // (تكمل الأجزاء التالية داخل نفس الكود: الجزء 3 يبدأ بالمحتوى والشجرة)
 // =====================================================================
+</script>
 // ===================== الجزء 3 من 8: الشجرة والسحب والإفلات والمحتوى والمحررات والفيديو =====================
 
 // ===================== الشجرة والسحب والإفلات =====================
@@ -1209,7 +1210,7 @@ window.saveVideos = async function() {
     showToast('فشل الحفظ: ' + (e.message || 'خطأ غير معروف'), 'error');
   }
 };
-  // ===================== الجزء 4 من 8: تبويب المستخدمين (الطلاب) =====================
+    // ===================== الجزء 4 من 8: تبويب المستخدمين (الطلاب) =====================
 
 // ---------- الثوابت ----------
 const STU_PAGE = 40;
@@ -1695,54 +1696,6 @@ function stuDataRowsHTML(u) {
 
 /* ===== تفاصيل الطالب: عرض كامل + تحليل العمر + عرض الصورة ===== */
 
-
-
-
-
-
-
-
-function stuXDate(v) {
-  let ms = 0;
-  if (v && typeof v.toMillis === "function") ms = v.toMillis();
-  else if (v && typeof v.seconds === "number") ms = v.seconds * 1000;
-  else ms = new Date(v).getTime();
-  if (!ms || isNaN(ms)) return "";
-  return new Date(ms).toLocaleString("ar-EG", {
-    timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
-  });
-}
-
-
-
-function stuXGov(code) {
-  if (typeof STU_GOV === "undefined") return "";
-  return (STU_GOV instanceof Map ? STU_GOV.get(code) : STU_GOV[code]) || "";
-}
-
-
-
-
-
-
-let stxAvatarBound = false;
-
-/* ===== تفاصيل الطالب: كل البيانات + تحليل العمر + عرض الصورة ===== */
-
-const STX_GOV = {
-  "01": "القاهرة", "02": "الإسكندرية", "03": "بورسعيد", "04": "السويس",
-  "11": "دمياط", "12": "الدقهلية", "13": "الشرقية", "14": "القليوبية",
-  "15": "كفر الشيخ", "16": "الغربية", "17": "المنوفية", "18": "البحيرة",
-  "19": "الإسماعيلية", "21": "الجيزة", "22": "بني سويف", "23": "الفيوم",
-  "24": "المنيا", "25": "أسيوط", "26": "سوهاج", "27": "قنا", "28": "أسوان",
-  "29": "الأقصر", "31": "البحر الأحمر", "32": "الوادي الجديد", "33": "مطروح",
-  "34": "شمال سيناء", "35": "جنوب سيناء", "88": "خارج الجمهورية"
-};
-
-const STX_DAY_FMT = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
-});
-
 function stuXStyles() {
   if (document.getElementById("stx-styles")) return;
   const s = document.createElement("style");
@@ -1757,10 +1710,6 @@ function stuXStyles() {
     .stx-check { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
     .stx-check.ok { color: var(--green); }
     .stx-check.bad { color: var(--red); font-weight: 700; }
-    .stx-err { background: #fdf2f2; border: 1px solid #f5c2c2; color: var(--red); border-radius: var(--r-md); padding: var(--sp-3); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
-    .st-loading { padding: var(--sp-8); text-align: center; color: var(--text-muted); }
-    .st-dev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .st-dev-row { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3); margin-bottom: var(--sp-2); }
     #stx-lightbox { position: fixed; inset: 0; z-index: 10000; background: rgba(10, 18, 32, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; }
     #stx-lightbox.active { display: flex; }
     #stx-lightbox img { max-width: 92vw; max-height: 82vh; border-radius: var(--r-md); object-fit: contain; background: #fff; box-shadow: var(--sh-lg); }
@@ -1769,6 +1718,10 @@ function stuXStyles() {
   `;
   document.head.appendChild(s);
 }
+
+const STX_DAY_FMT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+});
 
 function stuXToday() {
   const p = {};
@@ -1780,12 +1733,12 @@ function stuXNum(n) {
   return Number(n || 0).toLocaleString("ar-EG");
 }
 
-function stuXDateText(v) {
+function stuXDate(v) {
   let ms = 0;
   if (v && typeof v.toMillis === "function") ms = v.toMillis();
   else if (v && typeof v.seconds === "number") ms = v.seconds * 1000;
-  else if (v) ms = new Date(v).getTime();
-  if (!ms || Number.isNaN(ms)) return "";
+  else ms = new Date(v).getTime();
+  if (!ms || isNaN(ms)) return "";
   return new Date(ms).toLocaleString("ar-EG", {
     timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
   });
@@ -1794,23 +1747,23 @@ function stuXDateText(v) {
 function stuXFmt(v) {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean") return v ? "نعم" : "لا";
-  if (typeof v === "number") return Number.isFinite(v) ? stuXNum(v) : "—";
+  if (typeof v === "number") return stuXNum(v);
   if (typeof v === "object") {
-    if (typeof v.toMillis === "function" || typeof v.seconds === "number") return stuXDateText(v) || "—";
+    if (typeof v.toMillis === "function" || typeof v.seconds === "number") return stuXDate(v) || "—";
     if (Array.isArray(v)) return v.length ? v.map((x) => stuXFmt(x)).join("، ") : "—";
-    const entries = Object.entries(v);
-    return entries.length ? entries.map(([k, x]) => `${k}: ${stuXFmt(x)}`).join(" · ") : "—";
+    const parts = Object.entries(v).map(([k, x]) => `${k}: ${stuXFmt(x)}`);
+    return parts.length ? parts.join(" · ") : "—";
   }
   return String(v);
 }
 
-function stuXRow(label, text, mono) {
-  const value = text === null || text === undefined || text === "" ? "—" : String(text);
-  return `<div class="st-kv-row"><span class="st-kv-k">${escapeHtml(label)}</span><span class="st-kv-v${mono ? " stx-mono" : ""}">${escapeHtml(value)}</span></div>`;
+function stuXGov(code) {
+  if (typeof STU_GOV === "undefined") return "";
+  return (STU_GOV instanceof Map ? STU_GOV.get(code) : STU_GOV[code]) || "";
 }
 
 function stuXDup(nid) {
-  if (!nid || !(stuPriv instanceof Map)) return 0;
+  if (!nid) return 0;
   let n = 0;
   stuPriv.forEach((p) => { if (p && p.nationalId === nid) n++; });
   return n;
@@ -1818,89 +1771,55 @@ function stuXDup(nid) {
 
 function stuXAnalyze(nid, dupCount) {
   const raw = String(nid || "").trim();
-  const t = stuXToday();
-  const todayUTC = Date.UTC(t.y, t.m - 1, t.d);
+  if (!raw) {
+    return { status: "missing", checks: [], birthText: "", age: null, daysToBday: null, govCode: "", govName: "", gender: "" };
+  }
   const checks = [];
   const add = (ok, text) => checks.push({ ok: !!ok, text });
+  const t = stuXToday();
+  const todayUTC = Date.UTC(t.y, t.m - 1, t.d);
 
   const lenOk = /^\d{14}$/.test(raw);
   add(lenOk, "14 رقماً فقط");
 
   const c = raw.charAt(0);
-  add(c === "2" || c === "3", "الرقم الأول 2 (1900) أو 3 (2000)");
+  const centuryOk = c === "2" || c === "3";
+  add(centuryOk, "الرقم الأول 2 (1900) أو 3 (2000)");
 
-  const century = c === "3" ? 2000 : 1900;
-  const year = century + Number(raw.slice(1, 3));
+  const year = (c === "3" ? 2000 : 1900) + Number(raw.slice(1, 3));
   const mm = Number(raw.slice(3, 5));
   const dd = Number(raw.slice(5, 7));
   const monthOk = mm >= 1 && mm <= 12;
-  const lastDay = monthOk ? new Date(Date.UTC(year, mm, 0)).getUTCDate() : 0;
-  const dateOk = monthOk && dd >= 1 && dd <= lastDay;
+  const dim = monthOk ? new Date(Date.UTC(year, mm, 0)).getUTCDate() : 0;
+  const dateOk = monthOk && dd >= 1 && dd <= dim;
   add(dateOk, "شهر ويوم صحيحان");
 
   const govCode = raw.slice(7, 9);
-  const govName = STX_GOV[govCode] || "";
+  const govName = stuXGov(govCode);
   add(!!govName, "كود المحافظة معروف");
+
+  const birthUTC = dateOk ? Date.UTC(year, mm - 1, dd) : 0;
+  add(dateOk && birthUTC <= todayUTC, "تاريخ الميلاد ليس في المستقبل");
 
   let age = null;
   let daysToBday = null;
-  let birthText = "";
   if (dateOk) {
-    const birthUTC = Date.UTC(year, mm - 1, dd);
-    add(birthUTC <= todayUTC, "تاريخ الميلاد ليس في المستقبل");
     age = t.y - year - ((t.m < mm || (t.m === mm && t.d < dd)) ? 1 : 0);
     let next = Date.UTC(t.y, mm - 1, dd);
     if (next < todayUTC) next = Date.UTC(t.y + 1, mm - 1, dd);
     daysToBday = Math.round((next - todayUTC) / 86400000);
-    birthText = new Date(birthUTC).toLocaleDateString("ar-EG", {
-      timeZone: "UTC", year: "numeric", month: "long", day: "numeric"
-    });
-  } else {
-    add(false, "تاريخ الميلاد ليس في المستقبل");
   }
-
   add(age !== null && age >= 10 && age <= 100, "العمر بين 10 و100 سنة");
   add((dupCount || 0) <= 1, "الرقم غير مكرر في حسابات أخرى");
 
   const gd = lenOk ? Number(raw.charAt(12)) : NaN;
-  const gender = Number.isNaN(gd) ? "" : (gd % 2 === 1 ? "ذكر" : "أنثى");
+  const gender = isNaN(gd) ? "" : (gd % 2 === 1 ? "ذكر" : "أنثى");
+  const birthText = dateOk
+    ? new Date(birthUTC).toLocaleDateString("ar-EG", { timeZone: "UTC", dateStyle: "long" })
+    : "";
+  const status = checks.every((x) => x.ok) ? "ok" : "review";
 
-  return {
-    status: checks.every((x) => x.ok) ? "ok" : "review",
-    checks, birthText, age, daysToBday, govCode, govName, gender
-  };
-}
-
-function stuXAnalysisHTML(nid, privError) {
-  if (privError) {
-    return `<div class="stx-err">تعذّر قراءة البيانات الخاصة لهذا الحساب: ${escapeHtml(privError)}</div>`;
-  }
-  if (!nid) {
-    return `<div class="st-verdict missing">لا يوجد رقم هوية في هذا الحساب</div>`;
-  }
-  const an = stuXAnalyze(nid, stuXDup(nid));
-  const ok = an.status === "ok";
-  let bday = "—";
-  if (an.daysToBday === 0) bday = "اليوم 🎉";
-  else if (an.daysToBday !== null) bday = `بعد ${stuXNum(an.daysToBday)} يوم`;
-
-  const rows = [
-    stuXRow("تاريخ الميلاد", an.birthText),
-    stuXRow("العمر", an.age === null ? "—" : `${stuXNum(an.age)} سنة`),
-    stuXRow("عيد الميلاد القادم", bday),
-    stuXRow("المحافظة", an.govName ? `${an.govName} (${an.govCode})` : "—"),
-    stuXRow("الجنس", an.gender)
-  ].join("");
-
-  const checks = an.checks.map((c) =>
-    `<div class="stx-check ${c.ok ? "ok" : "bad"}"><i class="fa-solid ${c.ok ? "fa-circle-check" : "fa-circle-xmark"}"></i><span>${escapeHtml(c.text)}</span></div>`
-  ).join("");
-
-  return `
-    <div class="st-verdict ${ok ? "ok" : "review"}">${ok ? "الهوية تجتاز كل الفحوص المنطقية" : "يحتاج مراجعة بشرية"}</div>
-    <div class="st-kv">${rows}</div>
-    <div class="st-checks">${checks}</div>
-    <p class="st-hint">فحص منطقي فقط، ولا يتحقق النظام من صحة الرقم لدى الجهات الرسمية.</p>`;
+  return { status, checks, birthText, age, daysToBday, govCode, govName, gender };
 }
 
 function stuXShowAvatar(src, name) {
@@ -1921,10 +1840,10 @@ function stuXShowAvatar(src, name) {
   box.classList.add("active");
 }
 
-let stxBound = false;
+let stxAvatarBound = false;
 function stuXBindAvatar() {
-  if (stxBound) return;
-  stxBound = true;
+  if (stxAvatarBound) return;
+  stxAvatarBound = true;
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-stx-avatar]");
     if (btn) {
@@ -1936,50 +1855,70 @@ function stuXBindAvatar() {
       lb.classList.remove("active");
     }
   });
-  document.addEventListener("keydown", (e) => {
-    const lb = document.getElementById("stx-lightbox");
-    if (e.key === "Escape" && lb && lb.classList.contains("active")) {
-      lb.classList.remove("active");
-      e.stopImmediatePropagation();
-    }
-  }, true);
 }
 
-function stuModalHTML(u, uid, ctx = {}) {
+function stuModalHTML(u, uid) {
   stuXStyles();
   stuXBindAvatar();
 
   const data = u || {};
-  const priv = ctx.priv || {};
-  const nid = priv.nationalId ? String(priv.nationalId) : "";
-  const email = priv.email ? String(priv.email) : (data.email ? String(data.email) : "");
+  const priv = stuPriv.get(uid) || {};
+  const nid = priv.nationalId || data.nationalId || "";
+  const email = priv.email || data.email || "";
   const name = data.name || "بدون اسم";
   const avatar = data.avatarUrl || "";
+  const esc = (v) => escapeHtml(String(v ?? ""));
+  const row = (label, html) =>
+    `<div class="st-kv-row"><span class="st-kv-k">${esc(label)}</span><span class="st-kv-v">${html}</span></div>`;
+  const sec = (title, icon, body) =>
+    `<section class="st-sec"><div class="st-sec-title"><i class="fa-solid ${icon}"></i> ${esc(title)}</div>${body}</section>`;
+
+  const avatarHTML = avatar
+    ? `<button type="button" class="stx-avatar-btn" data-stx-avatar="${esc(avatar)}" data-stx-name="${esc(name)}" title="عرض الصورة"><img src="${esc(avatar)}" alt="${esc(name)}"></button>`
+    : `<span class="stx-avatar-btn"><i class="fa-solid fa-user"></i></span>`;
+
   const roleText = (typeof STU_ROLE_LABEL !== "undefined" && STU_ROLE_LABEL[data.role]) || data.role || "";
   const subText = [data.username ? "@" + data.username : "", roleText].filter(Boolean).join(" · ");
 
-  const sec = (title, icon, body) =>
-    `<section class="st-sec"><div class="st-sec-title"><i class="fa-solid ${icon}"></i> ${escapeHtml(title)}</div>${body}</section>`;
-
-  const avatarHTML = avatar
-    ? `<button type="button" class="stx-avatar-btn" data-stx-avatar="${escapeHtml(avatar)}" data-stx-name="${escapeHtml(name)}" title="عرض الصورة"><img src="${escapeHtml(avatar)}" alt=""></button>`
-    : `<span class="stx-avatar-btn"><i class="fa-solid fa-user"></i></span>`;
-
   const idRows = [
-    stuXRow("المعرّف (uid)", uid, true),
-    stuXRow("رقم الهوية الوطنية", nid, true),
-    stuXRow("البريد الإلكتروني", email, true),
-    stuXRow("رقم الهاتف", ctx.phone, true),
-    stuXRow("البريد الجامعي", ctx.uniEmail, true)
+    row("المعرّف (uid)", `<span class="stx-mono">${esc(uid)}</span>`),
+    row("رقم الهوية الوطنية", nid ? `<span class="stx-mono">${esc(nid)}</span>` : "—"),
+    row("البريد الإلكتروني", `<span id="stuEmail">${email ? esc(email) : "—"}</span>`),
+    row("رقم الهاتف", `<span id="stuPhone">جارٍ التحميل…</span>`),
+    row("البريد الجامعي", `<span id="stuUniEmail">جارٍ التحميل…</span>`)
   ].join("");
 
-  const analysis = stuXAnalysisHTML(nid, ctx.privError);
+  const an = stuXAnalyze(nid, stuXDup(nid));
+  const verdictClass = an.status === "ok" ? "ok" : (nid ? "review" : "missing");
+  const verdictText = an.status === "ok"
+    ? "الهوية تجتاز كل الفحوص المنطقية"
+    : (nid ? "يحتاج مراجعة بشرية" : "لا يوجد رقم هوية");
+  const ageText = an.age !== null && an.age >= 0 ? `${stuXNum(an.age)} سنة` : "—";
+  const bdayText = an.daysToBday === null
+    ? "—"
+    : (an.daysToBday === 0 ? "اليوم 🎉" : `بعد ${stuXNum(an.daysToBday)} يوم`);
+  const analysisRows = [
+    row("تاريخ الميلاد", esc(an.birthText || "—")),
+    row("العمر", esc(ageText)),
+    row("عيد الميلاد القادم", esc(bdayText)),
+    row("المحافظة", esc(an.govName ? `${an.govName} (${an.govCode})` : "—")),
+    row("الجنس", esc(an.gender || "—"))
+  ].join("");
+  const checksHTML = an.checks.map((c) =>
+    `<div class="stx-check ${c.ok ? "ok" : "bad"}"><i class="fa-solid ${c.ok ? "fa-circle-check" : "fa-circle-xmark"}"></i><span>${esc(c.text)}</span></div>`
+  ).join("");
+  const nidBody = `
+    <div id="stuNidBox">
+      <div class="st-verdict ${verdictClass}">${esc(verdictText)}</div>
+      <div class="st-kv">${analysisRows}</div>
+      <div class="st-checks">${checksHTML}</div>
+      <p class="st-hint">فحص منطقي فقط، ولا يتحقق النظام من صحة الرقم لدى الجهات الرسمية.</p>
+    </div>`;
 
   const SKIP = ["nationalId", "email", "phone", "uniEmail"];
-  const labels = typeof STU_FIELD_LABELS !== "undefined" ? STU_FIELD_LABELS : {};
   const rawRows = Object.keys(data)
     .filter((k) => !SKIP.includes(k))
-    .map((k) => stuXRow(labels[k] || k, stuXFmt(data[k])))
+    .map((k) => row((typeof STU_FIELD_LABELS !== "undefined" && STU_FIELD_LABELS[k]) || k, esc(stuXFmt(data[k]))))
     .join("");
 
   return `
@@ -1987,70 +1926,80 @@ function stuModalHTML(u, uid, ctx = {}) {
       <div class="stx-head">
         ${avatarHTML}
         <div>
-          <strong>${escapeHtml(name)}</strong>
-          <span>${escapeHtml(subText)}</span>
+          <strong>${esc(name)}</strong>
+          <span>${esc(subText)}</span>
         </div>
       </div>
       <button type="button" class="st-x" onclick="closeStudent()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    ${sec("الهوية والتواصل (كاملة)", "fa-id-card", `<div class="st-kv">${idRows}</div>`)}
-    ${sec("تحليل تاريخ الميلاد والعمر", "fa-cake-candles", analysis)}
-    ${sec("جميع بيانات الحساب", "fa-database", `<div class="st-kv">${rawRows || stuXRow("البيانات", "لا توجد بيانات")}</div>`)}
+    ${sec("الهوية والتواصل", "fa-id-card", `<div class="st-kv">${idRows}</div>`)}
+    ${sec("تحليل تاريخ الميلاد والعمر", "fa-cake-candles", nidBody)}
+    ${sec("جميع بيانات الحساب", "fa-database", `<div class="st-kv">${rawRows || row("—", "لا توجد بيانات")}</div>`)}
 
-    ${sec("الأجهزة", "fa-mobile-screen", `<div id="stuDevicesBox"><div class="st-loading">جارٍ التحميل…</div></div>`)}
-    ${sec("سجل التعديلات", "fa-clock-rotate-left", `<div id="stuHistoryBox"><div class="st-loading">جارٍ التحميل…</div></div>`)}
+    ${sec("الأجهزة", "fa-mobile-screen", `<div id="stuDevicesBox"></div>`)}
+    ${sec("سجل التعديلات", "fa-clock-rotate-left", `<div id="stuHistoryBox"></div>`)}
 
     <section class="st-sec">
       <div class="st-sec-title"><i class="fa-solid fa-paper-plane"></i> إشعار شخصي لهذا الطالب فقط</div>
       <input id="stuNoticeTitle" class="st-msg-input" maxlength="80" placeholder="عنوان الإشعار">
       <textarea id="stuNoticeBody" class="st-msg-input" rows="3" maxlength="500" placeholder="نص الإشعار"></textarea>
-      <button type="button" class="st-btn-sm" onclick="stuSendNotice('${escapeHtml(uid)}')">إرسال للطالب</button>
+      <button type="button" class="st-btn-sm" onclick="stuSendNotice('${esc(uid)}')">إرسال للطالب</button>
     </section>
   `;
 }
-
-function stuXDevRow(uid, devId, d) {
-  const status = d.status === "approved" ? "approved" : (d.status === "blocked" ? "blocked" : "pending");
-  const label = { approved: "مُعتمد", blocked: "محظور", pending: "قيد الانتظار" }[status];
-  const fields = Object.entries(d)
-    .filter(([k]) => k !== "status")
-    .map(([k, v]) => stuXRow(k, stuXFmt(v)))
-    .join("");
-  const uidE = escapeHtml(uid);
-  const devE = escapeHtml(devId);
-  return `
-    <div class="st-dev-row">
-      <div class="st-dev-head">
-        <span class="st-dev-status ${status}">${label}</span>
-        <span class="stx-mono">${devE}</span>
-      </div>
-      <div class="st-kv">${fields || stuXRow("البيانات", "لا توجد بيانات")}</div>
-      <div class="st-dev-acts">
-        ${status !== "approved" ? `<button type="button" class="st-dev-ok" onclick="stuSetDevice('${uidE}','${devE}','approved')">اعتماد</button>` : ""}
-        ${status !== "blocked" ? `<button type="button" class="st-dev-no" onclick="stuSetDevice('${uidE}','${devE}','blocked')">حظر</button>` : ""}
-        <button type="button" class="st-dev-no" onclick="stuDeleteDevice('${uidE}','${devE}')"><i class="fa-solid fa-trash"></i> حذف</button>
-      </div>
-    </div>`;
-}
-
-async function stuXLoadDevices(uid) {
-  const box = document.getElementById("stuDevicesBox");
+function stuPaintNid() {
+  const box = document.getElementById("stuNidBox");
   if (!box) return;
-  try {
-    const snap = await getDocs(collection(db, "devices", uid, "list"));
-    if (snap.empty) {
-      box.innerHTML = `<p class="st-hint">لا توجد أجهزة مسجّلة لهذا الحساب</p>`;
-      return;
-    }
-    box.innerHTML = snap.docs.map((d) => stuXDevRow(uid, d.id, d.data() || {})).join("");
-  } catch (err) {
-    console.error(err);
-    box.innerHTML = `<div class="stx-err">تعذّر تحميل الأجهزة: ${escapeHtml(err?.message || String(err))}</div>`;
+
+  if (!stuOpenPrivOk) {
+    box.innerHTML = `<div class="st-verdict review"><i class="fas fa-triangle-exclamation"></i> تعذّر قراءة الهوية الوطنية (تحقق من صلاحيات القراءة)</div>`;
+    return;
   }
+  if (!stuOpenNid || !stuOpenAn) {
+    box.innerHTML = `<div class="st-verdict missing"><i class="fas fa-id-card"></i> لا توجد هوية وطنية محفوظة لهذا الحساب</div>`;
+    return;
+  }
+
+  const nid = stuOpenNid;
+  const an = stuOpenAn;
+  const masked = "••••••••••" + nid.slice(-4);
+  const shown = stuNidRevealed ? nid : masked;
+
+  const verdict = an.status === "ok"
+    ? { cls: "ok", icon: "fa-circle-check", text: "الهوية تجتاز كل الفحوص المنطقية" }
+    : { cls: "review", icon: "fa-triangle-exclamation", text: "يحتاج مراجعة بشرية" };
+
+  const checks = Object.keys(STU_CHECK_LABELS)
+    .filter(k => an.checks[k] !== null && an.checks[k] !== undefined)
+    .map(k => {
+      const ok = an.checks[k] === true;
+      return `<div class="st-check ${ok ? "ok" : "bad"}"><i class="fas ${ok ? "fa-check" : "fa-xmark"}"></i> ${STU_CHECK_LABELS[k]}</div>`;
+    })
+    .join("");
+
+  box.innerHTML = `
+    <div class="st-nid-box">
+      <div class="st-nid" dir="ltr">${escapeHtml(shown)}</div>
+      <button class="st-btn-sm" onclick="stuToggleNid()">
+        <i class="fas fa-eye${stuNidRevealed ? "-slash" : ""}"></i> ${stuNidRevealed ? "إخفاء" : "إظهار"}
+      </button>
+    </div>
+    <div class="st-verdict ${verdict.cls}"><i class="fas ${verdict.icon}"></i> ${verdict.text}</div>
+    <div class="st-kv">
+      ${stuKvRow("تاريخ الميلاد", an.birth ? `${an.birth.d}/${an.birth.m}/${an.birth.y}` : "—")}
+      ${stuKvRow("العمر", an.age !== null ? `${an.age} سنة` : "—")}
+      ${stuKvRow("المحافظة", an.govName ? `${escapeHtml(an.govName)} (${escapeHtml(an.govCode)})` : "—")}
+      ${stuKvRow("النوع", escapeHtml(an.gender || "—"))}
+    </div>
+    <div class="st-checks">${checks}</div>
+    <div class="st-hint">فحص منطقي فقط، ولا يتحقق النظام من صحة الرقم لدى الجهات الرسمية.</div>`;
 }
 
-
+function stuToggleNid() {
+  stuNidRevealed = !stuNidRevealed;
+  stuPaintNid();
+}
 
 // ---------- الأجهزة ----------
 function stuDevRowHTML(d) {
@@ -2287,7 +2236,583 @@ Object.assign(window, {
   stuSendNotice,
   runMigration
 });
-/* ============================================================
+    /* ===================== الجزء 5 من 8: طلبات الاشتراك والتوثيق والأجهزة ===================== */
+
+const REQ_ROLE_RANK = { founder: 5, admin: 4, doctor: 3, ta: 2, student: 1 };
+const REQ_ROLE_LABELS = { founder: "Founder", admin: "Admin", doctor: "Doctor", ta: "TA", student: "Student" };
+const REQ_STATUS_LABELS = { pending: "قيد الانتظار", approved: "مقبول", rejected: "مرفوض", blocked: "محظور" };
+const REQ_TYPE_KEYS = ["all", "subscription", "verification", "device"];
+const REQ_TYPE_LABELS = { all: "الكل", subscription: "الاشتراكات", verification: "التوثيق", device: "الأجهزة" };
+const REQ_TYPE_ICONS = { subscription: "fa-crown", verification: "fa-certificate", device: "fa-mobile-screen" };
+const REQ_TYPE_TITLES = { subscription: "طلب اشتراك", verification: "طلب توثيق حساب", device: "جهاز جديد" };
+const REQ_STATUS_FILTERS = [
+  ["pending", "قيد الانتظار"],
+  ["approved", "مقبول"],
+  ["rejected", "مرفوض"],
+  ["all", "الكل"]
+];
+const reqBusy = new Set();
+
+/* ---------- قراءة البيانات ---------- */
+
+function reqSubs() { return Array.isArray(allSubRequests) ? allSubRequests : []; }
+function reqVerifs() { return Array.isArray(allVerifications) ? allVerifications : []; }
+function reqDevices() { return Array.isArray(allDevices) ? allDevices : []; }
+function reqUsers() { return Array.isArray(allUsers) ? allUsers : []; }
+
+function reqUserOf(uid) {
+  if (!uid) return null;
+  return reqUsers().find(u => (u.uid || u.id) === uid) || null;
+}
+
+function reqToMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  const d = new Date(ts);
+  return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
+function reqFormatDate(ms) {
+  if (!ms) return "—";
+  try {
+    return new Date(ms).toLocaleString("ar-EG", {
+      timeZone: "Africa/Cairo",
+      year: "numeric", month: "short", day: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  } catch (e) {
+    return "—";
+  }
+}
+
+// الأجهزة: approved أو blocked أو pending فقط. لا يوجد "مرفوض" للأجهزة.
+function reqDeviceStatus(s) {
+  if (s === "approved") return "approved";
+  if (s === "blocked") return "blocked";
+  return "pending";
+}
+
+function reqUserInfo(uid, fallbackName) {
+  const u = reqUserOf(uid);
+  let roleKey = "student";
+  if (u) roleKey = u.badgeType === "founder" ? "founder" : (u.role || "student");
+  if (!REQ_ROLE_RANK[roleKey]) roleKey = "student";
+  return {
+    name: (u && u.name) || fallbackName || "مستخدم",
+    username: (u && u.username) || "",
+    roleKey,
+    rank: REQ_ROLE_RANK[roleKey],
+    verified: u ? isVerifiedUser(u) : false
+  };
+}
+
+function buildUnifiedRequests() {
+  const items = [];
+
+  reqSubs().forEach(r => {
+    const info = reqUserInfo(r.uid, r.userName);
+    items.push({
+      kind: "subscription",
+      id: r.id,
+      uid: r.uid || "",
+      status: r.status || "pending",
+      ms: reqToMillis(r.createdAt),
+      subjectId: r.subjectId || "",
+      subjectName: r.subjectName || r.subjectId || "",
+      note: r.note || "",
+      ...info
+    });
+  });
+
+  reqVerifs().forEach(r => {
+    const info = reqUserInfo(r.uid, r.userName);
+    items.push({
+      kind: "verification",
+      id: r.id,
+      uid: r.uid || "",
+      status: r.status || "pending",
+      ms: reqToMillis(r.createdAt),
+      note: r.reason || r.note || "",
+      ...info
+    });
+  });
+
+  reqDevices().forEach(d => {
+    const uid = d._uid || d.uid || "";
+    const info = reqUserInfo(uid, d._userName);
+    items.push({
+      kind: "device",
+      id: d.id,
+      uid,
+      status: reqDeviceStatus(d.status),
+      ms: reqToMillis(d.createdAt || d.lastSeen || d.addedAt),
+      ua: d.ua || d.userAgent || "",
+      ...info
+    });
+  });
+
+  // ترتيب: المعلّق أولاً، ثم الموثّق، ثم الدور، ثم الأحدث
+  items.sort((a, b) => {
+    const pa = a.status === "pending" ? 0 : 1;
+    const pb = b.status === "pending" ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (a.verified !== b.verified) return a.verified ? -1 : 1;
+    if (a.rank !== b.rank) return b.rank - a.rank;
+    return b.ms - a.ms;
+  });
+
+  return items;
+}
+
+function reqFind(kind, id, uid) {
+  if (kind === "subscription") return reqSubs().find(r => r.id === id && (r.uid || "") === uid) || null;
+  if (kind === "verification") return reqVerifs().find(r => r.id === id && (r.uid || "") === uid) || null;
+  return reqDevices().find(d => d.id === id && (d._uid || d.uid || "") === uid) || null;
+}
+
+/* ---------- الفلاتر ---------- */
+
+function reqTypeMatchFor(it, key) {
+  return key === "all" || it.kind === key;
+}
+
+function reqStatusMatchFor(it, key) {
+  if (key === "all") return true;
+  if (key === "rejected") return it.status === "rejected" || it.status === "blocked";
+  return it.status === key;
+}
+
+/* ---------- الواجهة ---------- */
+
+function ensureRequestStyles() {
+  if (document.getElementById("rq-styles")) return;
+  const style = document.createElement("style");
+  style.id = "rq-styles";
+  style.textContent = `
+    .rq-toolbar { margin-bottom: 14px; }
+    .rq-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .rq-sum-item {
+      background: var(--card, #fff); border: 1px solid var(--line, #e9ecef);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rq-sum-item i { color: var(--accent, #a8741a); font-size: 14px; }
+    .rq-sum-item b { font-size: 20px; color: var(--navy, #152741); }
+    .rq-sum-item span { font-size: 12px; color: var(--muted, #5b6472); }
+    .rq-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .rq-chip {
+      background: #fff; border: 1px solid var(--line, #e9ecef); color: var(--navy, #152741);
+      border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+    }
+    .rq-chip span {
+      background: var(--bg, #f4f6f8); border-radius: 999px; padding: 1px 8px; font-size: 11px;
+    }
+    .rq-chip.active { background: var(--navy, #152741); color: #fff; border-color: var(--navy, #152741); }
+    .rq-chip.active span { background: rgba(255,255,255,0.2); color: #fff; }
+    .rq-count { font-size: 12px; color: var(--muted, #5b6472); margin: 4px 0 10px; }
+    .rq-list { display: flex; flex-direction: column; gap: 12px; }
+    .rq-card {
+      background: var(--card, #fff); border: 1px solid var(--line, #e9ecef);
+      border-radius: 14px; padding: 14px 16px; box-shadow: var(--sh-sm, 0 1px 3px rgba(0,0,0,0.06));
+    }
+    .rq-card.status-pending { border-right: 4px solid var(--accent, #a8741a); }
+    .rq-card.status-approved { border-right: 4px solid var(--green, #1f6b45); }
+    .rq-card.status-rejected, .rq-card.status-blocked { border-right: 4px solid var(--red, #b91c1c); }
+    .rq-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rq-type-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--bg, #f4f6f8);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--navy, #152741); flex-shrink: 0;
+    }
+    .rq-card-title { font-weight: 700; color: var(--navy, #152741); flex: 1; min-width: 0; }
+    .rq-status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .rq-status-pending { background: #fdf3e1; color: #8a5a0c; }
+    .rq-status-approved { background: #e6f4ec; color: var(--green, #1f6b45); }
+    .rq-status-rejected { background: #fdecec; color: var(--red, #b91c1c); }
+    .rq-card-meta {
+      font-size: 12.5px; color: var(--muted, #5b6472); margin-top: 8px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .rq-verified { color: var(--blue, #2980b9); font-weight: 700; }
+    .rq-details { font-size: 13px; color: var(--text, #1a1a1a); margin-top: 8px; line-height: 1.7; }
+    .rq-ua {
+      font-size: 12px; color: var(--muted, #5b6472); direction: ltr; text-align: right;
+      word-break: break-word; background: var(--bg, #f4f6f8); border-radius: 8px;
+      padding: 6px 8px; margin-top: 6px;
+    }
+    .rq-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .rq-btn {
+      border: none; border-radius: 8px; padding: 8px 14px; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .rq-btn.rq-approve { background: var(--green, #1f6b45); color: #fff; }
+    .rq-btn.rq-reject { background: #fdecec; color: var(--red, #b91c1c); }
+    .rq-empty { text-align: center; padding: 40px 16px; color: var(--muted, #5b6472); }
+    .rq-empty i { font-size: 34px; color: var(--line, #e9ecef); margin-bottom: 10px; display: block; }
+    @media (max-width: 480px) { .rq-summary { grid-template-columns: repeat(2, 1fr); } }
+  `;
+  document.head.appendChild(style);
+}
+
+function reqSummaryHTML(items) {
+  const pend = k => items.filter(i => i.kind === k && i.status === "pending").length;
+  const cells = [
+    ["fa-crown", "طلبات اشتراك معلّقة", pend("subscription")],
+    ["fa-certificate", "طلبات توثيق معلّقة", pend("verification")],
+    ["fa-mobile-screen", "أجهزة بانتظار الاعتماد", pend("device")],
+    ["fa-list-check", "إجمالي العناصر", items.length]
+  ];
+  return cells.map(([icon, label, val]) =>
+    `<div class="rq-sum-item"><i class="fas ${icon}"></i><b>${val}</b><span>${label}</span></div>`
+  ).join("");
+}
+
+function reqToolbarHTML(all) {
+  return `<div class="rq-toolbar"><div class="rq-summary">${reqSummaryHTML(all)}</div></div>`;
+}
+
+function reqChipHTML(attr, value, label, count, active) {
+  return `<button type="button" class="rq-chip${active ? " active" : ""}" ${attr}="${value}">${label} <span>${count}</span></button>`;
+}
+
+function reqActionsHTML(it) {
+  const btn = (act, cls, icon, label) =>
+    `<button type="button" class="rq-btn ${cls}" data-act="${act}"><i class="fas ${icon}"></i> ${label}</button>`;
+
+  if (it.kind === "subscription" && it.status === "pending") {
+    return `<div class="rq-actions">${btn("approveSub", "rq-approve", "fa-check", "تفعيل 30 يوماً")}${btn("rejectSub", "rq-reject", "fa-xmark", "رفض")}</div>`;
+  }
+  if (it.kind === "verification" && it.status === "pending") {
+    return `<div class="rq-actions">${btn("approveVerification", "rq-approve", "fa-check", "توثيق الحساب")}${btn("rejectVerificationPrompt", "rq-reject", "fa-xmark", "رفض")}</div>`;
+  }
+  if (it.kind === "device") {
+    if (it.status === "pending") {
+      return `<div class="rq-actions">${btn("approveDevice", "rq-approve", "fa-check", "اعتماد الجهاز")}${btn("rejectDevicePrompt", "rq-reject", "fa-ban", "حظر الجهاز")}</div>`;
+    }
+    if (it.status === "approved") {
+      return `<div class="rq-actions">${btn("rejectDevicePrompt", "rq-reject", "fa-ban", "حظر الجهاز")}</div>`;
+    }
+    if (it.status === "blocked") {
+      return `<div class="rq-actions">${btn("approveDevice", "rq-approve", "fa-check", "اعتماد الجهاز")}</div>`;
+    }
+  }
+  return "";
+}
+
+function reqCardHTML(it) {
+  const statusLabel = REQ_STATUS_LABELS[it.status] || it.status;
+  const badgeCls = it.status === "blocked" ? "rejected" : it.status;
+  const role = REQ_ROLE_LABELS[it.roleKey] || "Student";
+  const handle = it.username ? ` · @${escapeHtml(it.username)}` : "";
+  const verified = it.verified ? ` <span class="rq-verified"><i class="fas fa-circle-check"></i> موثّق</span>` : "";
+
+  let details = "";
+  if (it.kind === "subscription") {
+    details = `<div class="rq-details">المادة: <b>${escapeHtml(it.subjectName || "غير محددة")}</b></div>`
+      + (it.note ? `<div class="rq-details">ملاحظة: ${escapeHtml(it.note)}</div>` : "");
+  } else if (it.kind === "verification") {
+    details = `<div class="rq-details">طلب توثيق الحساب.</div>`
+      + (it.note ? `<div class="rq-details">ملاحظة: ${escapeHtml(it.note)}</div>` : "");
+  } else {
+    details = `<div class="rq-details">جهاز مسجّل على هذا الحساب.</div>`
+      + `<div class="rq-ua">${escapeHtml((it.ua || "جهاز غير معروف").slice(0, 160))}</div>`;
+  }
+
+  return `
+    <article class="unified-req-card rq-card status-${it.status}" data-req-kind="${it.kind}" data-req-id="${escapeHtml(it.id)}" data-req-uid="${escapeHtml(it.uid)}">
+      <div class="rq-card-head">
+        <span class="rq-type-icon"><i class="fas ${REQ_TYPE_ICONS[it.kind]}"></i></span>
+        <span class="rq-card-title">${REQ_TYPE_TITLES[it.kind]}</span>
+        <span class="rq-status rq-status-${badgeCls}">${escapeHtml(statusLabel)}</span>
+      </div>
+      <div class="rq-card-meta">
+        <span><b>${escapeHtml(it.name)}</b>${handle}</span>
+        <span class="user-role-chip role-${it.roleKey}">${role}</span>${verified}
+        <span>· ${reqFormatDate(it.ms)}</span>
+      </div>
+      ${details}
+      ${reqActionsHTML(it)}
+    </article>`;
+}
+
+function renderRequests() {
+  const box = document.getElementById("requestsContainer");
+  if (!box) return;
+  ensureRequestStyles();
+
+  const all = buildUnifiedRequests();
+  const shown = all.filter(it => reqTypeMatchFor(it, reqTypeFilter) && reqStatusMatchFor(it, reqStatusFilter));
+
+  const typeChips = REQ_TYPE_KEYS.map(k => {
+    const n = all.filter(it => reqStatusMatchFor(it, reqStatusFilter) && reqTypeMatchFor(it, k)).length;
+    return reqChipHTML("data-type-filter", k, REQ_TYPE_LABELS[k], n, reqTypeFilter === k);
+  }).join("");
+
+  const statusChips = REQ_STATUS_FILTERS.map(([k, label]) => {
+    const n = all.filter(it => reqTypeMatchFor(it, reqTypeFilter) && reqStatusMatchFor(it, k)).length;
+    return reqChipHTML("data-status-filter", k, label, n, reqStatusFilter === k);
+  }).join("");
+
+  const listHTML = shown.length
+    ? shown.map(reqCardHTML).join("")
+    : `<div class="rq-empty"><i class="fas fa-inbox"></i><p>لا توجد عناصر تطابق الفلتر الحالي</p></div>`;
+
+  box.innerHTML = `
+    ${reqToolbarHTML(all)}
+    <div class="rq-filters">${typeChips}</div>
+    <div class="rq-filters">${statusChips}</div>
+    <div class="rq-count">${shown.length} عنصر</div>
+    <div class="rq-list">${listHTML}</div>`;
+
+  bindRequestsEvents(box);
+}
+
+function setReqTypeFilter(v) {
+  if (!REQ_TYPE_KEYS.includes(v)) return;
+  reqTypeFilter = v;
+  renderRequests();
+}
+
+function setReqStatusFilter(v) {
+  if (!REQ_STATUS_FILTERS.some(([k]) => k === v)) return;
+  reqStatusFilter = v;
+  renderRequests();
+}
+
+function bindRequestsEvents(box) {
+  if (box.dataset.reqBound === "1") return;
+  box.dataset.reqBound = "1";
+
+  box.addEventListener("click", (e) => {
+    const typeBtn = e.target.closest("[data-type-filter]");
+    if (typeBtn) { setReqTypeFilter(typeBtn.dataset.typeFilter); return; }
+
+    const statusBtn = e.target.closest("[data-status-filter]");
+    if (statusBtn) { setReqStatusFilter(statusBtn.dataset.statusFilter); return; }
+
+    const actBtn = e.target.closest("[data-act]");
+    if (!actBtn) return;
+    const card = actBtn.closest("[data-req-kind]");
+    if (!card) return;
+
+    const handler = REQ_ACTIONS[actBtn.dataset.act];
+    if (handler) handler(card.dataset.reqId, card.dataset.reqUid);
+  });
+}
+
+/* ---------- عمليات مساعدة ---------- */
+
+async function guarded(key, fn) {
+  if (reqBusy.has(key)) return;
+  reqBusy.add(key);
+  try {
+    await fn();
+  } finally {
+    reqBusy.delete(key);
+  }
+}
+
+function patchLocal(list, id, changes) {
+  const r = list.find(x => x.id === id);
+  if (r) Object.assign(r, changes);
+}
+
+function patchDevice(uid, fp, changes) {
+  const d = reqDevices().find(x => x.id === fp && (x._uid || x.uid || "") === uid);
+  if (d) Object.assign(d, changes);
+}
+
+function patchUser(uid, changes) {
+  const u = reqUserOf(uid);
+  if (u) Object.assign(u, changes);
+}
+
+async function notifyUser(uid, type, title, message) {
+  try {
+    await addDoc(collection(db, "notifications", uid, "items"), {
+      type,
+      title,
+      message,
+      link: "app.html",
+      read: false,
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    console.warn("تعذّر إرسال الإشعار:", e);
+  }
+}
+
+function afterReqChange() {
+  safeRender("requests", renderRequests);
+  safeRender("users", renderUsers);
+  safeRender("badges", updateAllBadges);
+}
+
+/* ---------- الإجراءات ---------- */
+
+async function approveSub(id, uid) {
+  const req = reqFind("subscription", id, uid);
+  if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
+  if (!confirm("تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟")) return;
+
+  await guarded(`sub:${id}`, async () => {
+    try {
+      await activateSubscription(uid, req.subjectId, 30);
+      await updateDoc(doc(db, "subscription_requests", id), {
+        status: "approved",
+        reviewedAt: serverTimestamp()
+      });
+      patchLocal(reqSubs(), id, { status: "approved" });
+      await notifyUser(uid, "subscription_approved", "تم تفعيل اشتراكك",
+        `تم تفعيل اشتراك ${req.subjectName || "المادة"} لمدة 30 يوماً`);
+      showToast("تم تفعيل الاشتراك ✓");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل تفعيل الاشتراك: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+async function rejectSub(id, uid) {
+  const req = reqFind("subscription", id, uid);
+  if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
+  if (!confirm("رفض طلب الاشتراك؟")) return;
+
+  await guarded(`sub:${id}`, async () => {
+    try {
+      await updateDoc(doc(db, "subscription_requests", id), {
+        status: "rejected",
+        reviewedAt: serverTimestamp()
+      });
+      patchLocal(reqSubs(), id, { status: "rejected" });
+      await notifyUser(uid, "subscription_rejected", "تعذّر تفعيل الاشتراك",
+        "تم رفض طلب الاشتراك. للاستفسار تواصل مع الإدارة.");
+      showToast("تم رفض الطلب");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل رفض الطلب: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+async function approveVerification(id, uid) {
+  const req = reqFind("verification", id, uid);
+  if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
+  if (!confirm("تأكيد توثيق هذا الحساب؟")) return;
+
+  await guarded(`ver:${id}`, async () => {
+    try {
+      // null يعني توثيق دائم (مجاني)
+      await updateDoc(doc(db, "users", uid), {
+        isVerified: true,
+        verifiedAt: serverTimestamp(),
+        verifiedUntil: null
+      });
+      await updateDoc(doc(db, "verification_requests", id), {
+        status: "approved",
+        reviewedAt: serverTimestamp()
+      });
+      patchLocal(reqVerifs(), id, { status: "approved" });
+      patchUser(uid, { isVerified: true, verifiedUntil: null });
+      await notifyUser(uid, "verification_approved", "تم توثيق حسابك", "تم توثيق حسابك بنجاح ✓");
+      showToast("تم توثيق الحساب ✓");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل التوثيق: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+async function rejectVerificationPrompt(id, uid) {
+  const req = reqFind("verification", id, uid);
+  if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
+
+  const input = prompt("سبب رفض التوثيق:", "لم يتم التحقق من الهوية");
+  if (input === null) return;
+  const reason = input.trim().slice(0, 200) || "لم يتم التحقق من الهوية";
+
+  await guarded(`ver:${id}`, async () => {
+    try {
+      await updateDoc(doc(db, "verification_requests", id), {
+        status: "rejected",
+        rejectReason: reason,
+        reviewedAt: serverTimestamp()
+      });
+      patchLocal(reqVerifs(), id, { status: "rejected", rejectReason: reason });
+      await notifyUser(uid, "verification_rejected", "لم يُقبل طلب التوثيق", reason);
+      showToast("تم رفض طلب التوثيق");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل الرفض: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+async function approveDevice(fp, uid) {
+  const dev = reqFind("device", fp, uid);
+  if (!dev) { showToast("الجهاز غير موجود، حدّث الصفحة"); return; }
+
+  await guarded(`dev:${uid}:${fp}`, async () => {
+    try {
+      await updateDoc(doc(db, "devices", uid, "list", fp), { status: "approved" });
+      patchDevice(uid, fp, { status: "approved" });
+      await notifyUser(uid, "device_approved", "تم اعتماد جهازك",
+        "يمكنك الآن استخدام حسابك من هذا الجهاز.");
+      showToast("تم اعتماد الجهاز ✓");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل اعتماد الجهاز: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+async function rejectDevicePrompt(fp, uid) {
+  const dev = reqFind("device", fp, uid);
+  if (!dev) { showToast("الجهاز غير موجود، حدّث الصفحة"); return; }
+  if (!confirm("حظر هذا الجهاز؟")) return;
+
+  await guarded(`dev:${uid}:${fp}`, async () => {
+    try {
+      await updateDoc(doc(db, "devices", uid, "list", fp), { status: "blocked" });
+      patchDevice(uid, fp, { status: "blocked" });
+      await notifyUser(uid, "device_blocked", "تم حظر جهاز",
+        "تم حظر أحد أجهزتك. راجع الإدارة إن كان ذلك خطأ.");
+      showToast("تم حظر الجهاز");
+    } catch (e) {
+      console.error(e);
+      showToast("فشل حظر الجهاز: " + e.message);
+    }
+    afterReqChange();
+  });
+}
+
+const REQ_ACTIONS = {
+  approveSub,
+  rejectSub,
+  approveVerification,
+  rejectVerificationPrompt,
+  approveDevice,
+  rejectDevicePrompt
+};
+
+Object.assign(window, {
+  renderRequests,
+  setReqTypeFilter,
+  setReqStatusFilter,
+  approveSub,
+  rejectSub,
+  approveVerification,
+  rejectVerificationPrompt,
+  approveDevice,
+  rejectDevicePrompt
+});
+    /* ============================================================
    الجزء 5 من 8 — تبويب الطلبات (الاشتراكات، التوثيق، الأجهزة)
    ============================================================ */
 
@@ -2799,7 +3324,7 @@ Object.assign(window, {
   approveDevice,
   rejectDevicePrompt
 });
-/* ============================================================
+    /* ============================================================
    الجزء 6 من 8 — المرصد (التحليلات)
    ============================================================ */
 
@@ -3770,7 +4295,310 @@ Object.assign(window, {
   renderAnalyticsTab,
   marsadReload: mrLoad
 });
-/* ==================== الإشعارات ==================== */
+    /* ===== الجزء 7 من 8: الإشعارات ===== */
+
+const NT_TYPES = {
+  new_subscription_request: { icon: "fa-crown", color: "#a8741a", label: "طلب اشتراك" },
+  new_verification_request: { icon: "fa-certificate", color: "#2980b9", label: "طلب توثيق" },
+  new_device: { icon: "fa-mobile-screen", color: "#8e44ad", label: "جهاز جديد" },
+  new_student: { icon: "fa-user-plus", color: "#1f6b45", label: "طالب جديد" },
+  new_report: { icon: "fa-flag", color: "#b91c1c", label: "بلاغ" },
+};
+const NT_DEFAULT = { icon: "fa-bell", color: "#152741", label: "إشعار" };
+const NT_MODAL_IDS = ["deviceModal", "historyModal", "nodeModal", "manageModal", "codeModal", "videoModal"];
+
+function ntTypeOf(type) {
+  return NT_TYPES[type] || NT_DEFAULT;
+}
+
+function ntMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v.seconds === "number") return v.seconds * 1000;
+  const t = new Date(v).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function ntFmt(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("ar-EG", {
+    timeZone: "Africa/Cairo",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function ntNum(n) {
+  return Number(n || 0).toLocaleString("ar-EG");
+}
+
+function ntItems() {
+  return [...adminNotifs].sort((a, b) => ntMs(b.createdAt) - ntMs(a.createdAt));
+}
+
+function ntUnreadCount() {
+  return adminNotifs.filter((n) => !n.read).length;
+}
+
+function notifPanelOpen() {
+  return !!document.getElementById("notifPanel")?.classList.contains("active");
+}
+
+function ensureNotifStyles() {
+  if (document.getElementById("nt-styles")) return;
+  const s = document.createElement("style");
+  s.id = "nt-styles";
+  s.textContent = `
+    .nt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:1}
+    .nt-count{font-size:13px;color:var(--text-muted)}
+    .nt-count strong{color:var(--accent)}
+    .nt-allbtn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:var(--r-full);padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .nt-allbtn:hover{border-color:var(--accent);color:var(--accent)}
+    .nt-list{display:flex;flex-direction:column}
+    .nt-item{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line-soft);background:none;font:inherit;text-align:right;cursor:pointer}
+    .nt-item:hover{background:#fafbfc}
+    .nt-item.unread{background:#fdf9f1}
+    .nt-ico{flex:0 0 38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:15px}
+    .nt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+    .nt-title{font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+    .nt-msg{font-size:12.5px;color:var(--text-muted);line-height:1.6;overflow-wrap:anywhere}
+    .nt-time{font-size:11px;color:var(--text-light)}
+    .nt-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px}
+    .nt-empty{padding:40px 16px;text-align:center;color:var(--text-muted)}
+    .nt-empty i{font-size:34px;color:var(--text-light);margin-bottom:10px}
+    .nt-highlight{animation:ntPulse 2.6s ease-out 1}
+    @keyframes ntPulse{0%{box-shadow:0 0 0 0 rgba(168,116,26,.55)}70%{box-shadow:0 0 0 14px rgba(168,116,26,0)}100%{box-shadow:0 0 0 0 rgba(168,116,26,0)}}
+  `;
+  document.head.appendChild(s);
+}
+
+function renderNotifBadges() {
+  const dot = document.getElementById("notifDot");
+  if (!dot) return;
+  const c = ntUnreadCount();
+  dot.textContent = c > 99 ? "99+" : ntNum(c);
+  dot.style.display = c ? "" : "none";
+}
+
+function ntItemHTML(n) {
+  const t = ntTypeOf(n.type);
+  const unread = !n.read;
+  return `
+    <button type="button" class="nt-item${unread ? " unread" : ""}" data-nt-open="${escapeHtml(n.id)}">
+      <span class="nt-ico" style="background:${t.color}"><i class="fa-solid ${t.icon}"></i></span>
+      <span class="nt-body">
+        <span class="nt-title">${escapeHtml(n.title || t.label)}</span>
+        ${n.message ? `<span class="nt-msg">${escapeHtml(n.message)}</span>` : ""}
+        <span class="nt-time">${escapeHtml(ntFmt(ntMs(n.createdAt)))}</span>
+      </span>
+      ${unread ? '<span class="nt-dot"></span>' : ""}
+    </button>`;
+}
+
+function renderNotifPanel() {
+  ensureNotifStyles();
+  const body = document.getElementById("notifBody");
+  if (!body) return;
+  const items = ntItems();
+  const unread = ntUnreadCount();
+  const head = `
+    <div class="nt-head">
+      <div class="nt-count">
+        ${unread ? `<strong>${ntNum(unread)}</strong> غير مقروء` : "لا توجد إشعارات غير مقروءة"}
+        · إجمالي ${ntNum(items.length)}
+      </div>
+      <button type="button" class="nt-allbtn" data-nt-all>
+        <i class="fa-solid fa-check-double"></i> تعليم الكل كمقروء
+      </button>
+    </div>`;
+  const list = items.length
+    ? `<div class="nt-list">${items.map(ntItemHTML).join("")}</div>`
+    : `<div class="nt-empty"><i class="fa-regular fa-bell-slash"></i><p>لا توجد إشعارات</p></div>`;
+  body.innerHTML = head + list;
+}
+
+function ntRefresh() {
+  renderNotifBadges();
+  if (notifPanelOpen()) renderNotifPanel();
+}
+
+function openNotifPanel() {
+  ensureNotifStyles();
+  renderNotifPanel();
+  document.getElementById("notifPanel")?.classList.add("active");
+  document.getElementById("notifOverlay")?.classList.add("active");
+}
+
+function closeNotifPanel() {
+  document.getElementById("notifPanel")?.classList.remove("active");
+  document.getElementById("notifOverlay")?.classList.remove("active");
+}
+
+async function ntMarkRead(id) {
+  const n = adminNotifs.find((x) => x.id === id);
+  if (!n || n.read) return;
+  n.read = true;
+  ntRefresh();
+  try {
+    await markAdminNotificationRead(id);
+  } catch (e) {
+    console.error(e);
+    n.read = false;
+    ntRefresh();
+    showToast("تعذّر تحديث الإشعار");
+  }
+}
+
+async function markAllRead() {
+  if (!ntUnreadCount()) {
+    showToast("لا توجد إشعارات غير مقروءة");
+    return;
+  }
+  try {
+    await markAllAdminNotificationsRead();
+    adminNotifs.forEach((n) => { n.read = true; });
+    ntRefresh();
+    showToast("تم تعليم الكل كمقروء");
+  } catch (e) {
+    console.error(e);
+    showToast("تعذّر تحديث الإشعارات");
+  }
+}
+
+function ntFlash(el) {
+  el.classList.remove("nt-highlight");
+  void el.offsetWidth;
+  el.classList.add("nt-highlight");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.classList.remove("nt-highlight"), 2600);
+}
+
+function ntHighlightFirst(containerId, pairs, makeSel) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  for (const p of pairs || []) {
+    const sel = makeSel(p);
+    if (!sel) continue;
+    let el = null;
+    try { el = box.querySelector(sel); } catch (e) { el = null; }
+    if (el) {
+      ntFlash(el);
+      return;
+    }
+  }
+}
+
+function ntReqSel(p) {
+  const k = p.kind ? `[data-req-kind="${CSS.escape(p.kind)}"]` : "";
+  if (p.id) return `.unified-req-card${k}[data-req-id="${CSS.escape(p.id)}"]`;
+  if (p.uid) return `.unified-req-card${k}[data-req-uid="${CSS.escape(p.uid)}"]`;
+  return "";
+}
+
+function ntStuSel(p) {
+  return p.uid ? `[data-uid="${CSS.escape(p.uid)}"]` : "";
+}
+
+function ntGoRequests(type, pairs) {
+  reqTypeFilter = type;
+  reqStatusFilter = "pending";
+  window.switchTab("requests");
+  safeRender("الطلبات", renderRequests);
+  setTimeout(() => ntHighlightFirst("requestsContainer", pairs, ntReqSel), 250);
+}
+
+function ntGoStudents(uid) {
+  window.switchTab("students");
+  safeRender("المستخدمون", renderUsers);
+  setTimeout(() => ntHighlightFirst("studentsContainer", [{ uid }], ntStuSel), 250);
+}
+
+function highlightRequest(kind, id, uid) {
+  ntHighlightFirst("requestsContainer", [{ kind, id, uid }], ntReqSel);
+}
+
+function highlightByUid(uid) {
+  ntHighlightFirst("studentsContainer", [{ uid }], ntStuSel);
+}
+
+function handleNotif(id) {
+  const n = adminNotifs.find((x) => x.id === id);
+  if (!n) return;
+  ntMarkRead(id);
+  closeNotifPanel();
+  const m = n.meta || {};
+  const uid = n.uid || n.userId || m.uid || m.userId || "";
+  switch (n.type) {
+    case "new_subscription_request":
+      ntGoRequests("subscription", [{ id: m.requestId || m.reqId || m.docId || "", uid }]);
+      return;
+    case "new_verification_request":
+      ntGoRequests("verification", [{ id: m.requestId || m.reqId || m.docId || "", uid }]);
+      return;
+    case "new_device":
+      ntGoRequests("device", [{ id: m.deviceId || "", uid: uid || m.docId || "" }]);
+      return;
+    case "new_student":
+      ntGoStudents(uid);
+      return;
+    case "new_report":
+      showToast("شاشة البلاغات لم تُفعَّل بعد، وستُضاف لاحقاً");
+      return;
+    default:
+      return;
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove("active");
+}
+
+function bindNotifEvents() {
+  document.addEventListener("click", (e) => {
+    const open = e.target.closest("[data-nt-open]");
+    if (open) {
+      handleNotif(open.dataset.ntOpen);
+      return;
+    }
+    if (e.target.closest("[data-nt-all]")) {
+      markAllRead();
+    }
+  });
+
+  document.getElementById("notifOverlay")?.addEventListener("click", closeNotifPanel);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (notifPanelOpen()) {
+      closeNotifPanel();
+      return;
+    }
+    for (const id of NT_MODAL_IDS) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains("active")) {
+        closeModal(id);
+        break;
+      }
+    }
+  });
+}
+
+Object.assign(window, {
+  renderNotifBadges,
+  renderNotifPanel,
+  handleNotif,
+  markAllRead,
+  openNotifPanel,
+  closeNotifPanel,
+  closeModal,
+  highlightRequest,
+  highlightByUid,
+});
+
+ensureNotifStyles();
+bindNotifEvents();
+renderNotifBadges();
+    /* ==================== الإشعارات ==================== */
 
 const NT_TYPES = {
   new_subscription_request: { icon: "fa-crown", color: "#a8741a", label: "طلب اشتراك" },
@@ -4056,6 +4884,6 @@ Object.assign(window, {
   highlightRequest,
   highlightByUid
 });
-</script>
+    </script>
 </body>
 </html>
