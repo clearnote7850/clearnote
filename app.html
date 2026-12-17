@@ -457,7 +457,7 @@ onAuth(async (user, userData) => {
   }
 
   renderHome();
-
+startPlatformSession();
   // روابط الدخول من صفحات أخرى: ?subject=ID أو ?view=content|pomodoro
   const params = new URLSearchParams(location.search);
   const openSubject = params.get('subject');
