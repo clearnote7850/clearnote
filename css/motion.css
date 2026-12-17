@@ -24,8 +24,8 @@
   --cnm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --cnm-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
 
-  --cnm-dur: 820ms;                  /* مدة ظهور العنصر */
-  --cnm-stagger: 170ms;               /* الفاصل بين العناصر المتتالية */
+  --cnm-dur: 1000ms;                  /* مدة ظهور العنصر */
+  --cnm-stagger: 270ms;               /* الفاصل بين العناصر المتتالية */
 }
 
 /* =========================================================
@@ -391,7 +391,7 @@ html.cnm-lock body {
   }
 
   .cnm-splash.is-leaving {
-    animation: cnm-veil-out 0.3s linear forwards !important;
+    animation: cnm-veil-out 0.4s linear forwards !important;
   }
 }
 /* إصلاح خلفية الشعار: تجعل الخلفية السوداء شفافة فوق الخلفية الكحلية */
