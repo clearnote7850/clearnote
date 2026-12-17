@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ClearNote — منصة المذاكرة</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- ✅ سكربت YouTube API للمشغل المخصص -->
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -74,31 +75,31 @@
   .player-title { margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
   .player-close { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .player-close:hover { background: rgba(255,255,255,.3); }
-  
+
   .player-body { flex: 1; display: flex; flex-direction: column; background: #0f1e33; overflow: hidden; }
-  
+
   /* حاوية الفيديو */
   .video-wrapper { flex: 1; display: flex; flex-direction: column; background: #000; position: relative; min-height: 250px; }
   .iframe-container { flex: 1; position: relative; width: 100%; overflow: hidden; }
   #ytPlayerContainer iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
   #html5Player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; background: #000; }
-  
+
   /* وضع ملء الشاشة */
   .video-wrapper:fullscreen, .video-wrapper.force-fullscreen { width: 100vw; height: 100vh; min-height: 100vh; }
   .video-wrapper:fullscreen ~ .bookmarks-panel, .video-wrapper.force-fullscreen ~ .bookmarks-panel { display: none; }
-  
+
   .custom-controls { background: #152741; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; z-index: 10; }
   .cc-btn { background: transparent; border: none; color: #fff; font-size: 16px; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; transition: 0.2s; border-radius: 6px; }
   .cc-btn:hover { background: rgba(255,255,255,0.1); color: var(--accent); }
   .cc-time { font-size: 12px; font-family: monospace; font-weight: 700; color: #b0c4de; direction: ltr; }
-  
+
   .cc-seek-container { flex: 1; position: relative; height: 20px; display: flex; align-items: center; min-width: 100px; }
   .cc-seek { width: 100%; -webkit-appearance: none; background: transparent; position: relative; z-index: 2; cursor: pointer; }
   .cc-seek::-webkit-slider-runnable-track { width: 100%; height: 6px; background: #2c3e50; border-radius: 3px; }
   .cc-seek::-webkit-slider-thumb { -webkit-appearance: none; height: 14px; width: 14px; background: var(--accent); border-radius: 50%; margin-top: -4px; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
-  
+
   .cc-speed-select { background: #0f1e33; color: #fff; border: 1px solid #2c3e50; padding: 6px 10px; border-radius: 6px; font-family: inherit; font-size: 12px; cursor: pointer; outline: none; }
-  
+
   /* العلامات المرجعية */
   .bookmarks-panel { flex: 0.8; background: #f8f9fa; overflow-y: auto; padding: 16px; border-top: 2px solid #0f1e33; }
   .bookmarks-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -109,16 +110,34 @@
   .bookmark-note { font-size: 13.5px; color: #333; line-height: 1.5; margin-bottom: 4px; }
   .bookmark-actions { display: flex; gap: 6px; }
   .bookmark-del-btn { background: #fbeaea; color: var(--red); border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  
+
   /* واجهة الفيديوهات للاختيار */
   .video-list-container { padding: 16px; overflow-y: auto; flex: 1; background: var(--bg); }
   .video-list-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
   .video-list-item:hover { border-color: var(--navy); box-shadow: 0 2px 8px rgba(21,39,65,0.1); }
   .video-list-icon { width: 40px; height: 40px; border-radius: 50%; background: #eef2fa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
   .video-list-title { font-weight: 800; color: var(--navy); font-size: 14.5px; flex: 1; }
-  
+
   /* محتوى HTML العادي */
   #htmlContentFrame { flex: 1; width: 100%; height: 100%; border: none; display: none; background: #fff; }
+
+  /* ===== ✅ إضافات: مشغل الصوت المدمج مع الفيديو ===== */
+  .audio-art { display: none; position: absolute; inset: 0; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: radial-gradient(ellipse at 50% 40%, #23395c 0%, #152741 55%, #0c1830 100%); color: #fff; }
+  .video-wrapper.is-audio .audio-art { display: flex; }
+  .video-wrapper.is-audio #html5Player { opacity: 0; pointer-events: none; }
+  .audio-art-icon { width: 96px; height: 96px; border-radius: 50%; background: rgba(216,173,88,.15); border: 1px solid rgba(216,173,88,.45); display: flex; align-items: center; justify-content: center; font-size: 36px; color: #d8ad58; }
+  .audio-art-title { font-weight: 800; font-size: 16px; max-width: 90%; line-height: 1.5; }
+  .audio-art-sub { font-size: 12px; color: rgba(255,255,255,.6); }
+
+  /* ===== ✅ إضافات: نافذة تهنئة عيد الميلاد ===== */
+  .bday-overlay { position: fixed; inset: 0; background: rgba(8,14,28,.72); z-index: 10050; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .bday-overlay.active { display: flex; }
+  .bday-box { position: relative; width: 100%; max-width: 380px; border-radius: 20px; padding: 30px 24px 24px; text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 0%, #23395c 0%, #152741 60%, #0c1830 100%); border: 1px solid rgba(216,173,88,.45); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .bday-close { position: absolute; top: 10px; left: 10px; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; }
+  .bday-icon { width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; background: rgba(216,173,88,.15); border: 1px solid rgba(216,173,88,.5); display: flex; align-items: center; justify-content: center; font-size: 30px; color: #d8ad58; }
+  .bday-title { margin: 0 0 10px; font-size: 21px; font-weight: 800; color: #fff; }
+  .bday-text { margin: 0; font-size: 14px; line-height: 1.8; color: rgba(255,255,255,.8); }
+  .bday-btn { margin-top: 20px; background: linear-gradient(135deg, #d8ad58, #a8741a); color: #152741; border: none; border-radius: 12px; padding: 11px 26px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -153,32 +172,33 @@
   <section class="view active" id="homeView">
     <div class="content-wrap">
       <div class="error-banner" id="errorBanner"></div>
-      <div class="greeting-card">
+
+      <div class="greeting-card" data-cnm-enter="bottom">
         <div class="greet-small" id="greetSmall">صباح الخير ☀️</div>
-        <h1 class="greet-name">أهلاً، <span id="greetName">...</span></h1>
+        <h1 class="greet-name"><span id="greetHeading">أهلاً،</span> <span id="greetName">...</span></h1>
         <p class="greet-sub">جاهز تكمل مذاكرتك النهاردة؟</p>
         <button class="greet-cta" onclick="switchView('content')"><i class="fas fa-play"></i> ابدأ المذاكرة</button>
       </div>
-      
+
       <div class="section">
-        <h2 class="section-title"><i class="fas fa-chart-line"></i> إحصائياتك</h2>
+        <h2 class="section-title" data-cnm-enter="right"><i class="fas fa-chart-line"></i> إحصائياتك</h2>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-icon pts"><i class="fas fa-star"></i></div><div class="stat-value" id="statPoints">0</div><div class="stat-label">نقطة</div></div>
-          <div class="stat-card"><div class="stat-icon days"><i class="fas fa-calendar"></i></div><div class="stat-value" id="statDays">0</div><div class="stat-label">يوم معانا</div></div>
-          <div class="stat-card"><div class="stat-icon lessons"><i class="fas fa-check-circle"></i></div><div class="stat-value" id="statLessons">0</div><div class="stat-label">درس مكتمل</div></div>
-          <div class="stat-card"><div class="stat-icon available"><i class="fas fa-book"></i></div><div class="stat-value" id="statAvailable">0</div><div class="stat-label">درس متاح</div></div>
+          <div class="stat-card" data-cnm-enter="bottom"><div class="stat-icon pts"><i class="fas fa-star"></i></div><div class="stat-value" id="statPoints">0</div><div class="stat-label">نقطة</div></div>
+          <div class="stat-card" data-cnm-enter="bottom"><div class="stat-icon days"><i class="fas fa-calendar"></i></div><div class="stat-value" id="statDays">0</div><div class="stat-label">يوم معانا</div></div>
+          <div class="stat-card" data-cnm-enter="bottom"><div class="stat-icon lessons"><i class="fas fa-check-circle"></i></div><div class="stat-value" id="statLessons">0</div><div class="stat-label">درس مكتمل</div></div>
+          <div class="stat-card" data-cnm-enter="bottom"><div class="stat-icon available"><i class="fas fa-book"></i></div><div class="stat-value" id="statAvailable">0</div><div class="stat-label">درس متاح</div></div>
         </div>
-        
+
         <!-- ✅ إحصائيات المذاكرة الجديدة (تصميم احترافي) -->
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:14px;">
-          <div style="background:linear-gradient(135deg, #e0f2f1, #b2dfdb); border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+          <div data-cnm-enter="left" style="background:linear-gradient(135deg, #e0f2f1, #b2dfdb); border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
             <div>
               <div style="font-size:22px; font-weight:800; color:#004d40;" id="statStudyTime">0</div>
               <div style="font-size:12px; color:#00695c; font-weight:700;">دقيقة مذاكرة</div>
             </div>
             <i class="fas fa-clock" style="font-size:28px; color:#00897b; opacity:0.8;"></i>
           </div>
-          <div style="background:linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+          <div data-cnm-enter="right" style="background:linear-gradient(135deg, #fff3e0, #ffe0b2); border-radius:14px; padding:16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
             <div>
               <div style="font-size:22px; font-weight:800; color:#bf360c;" id="statVideosCompleted">0</div>
               <div style="font-size:12px; color:#e65100; font-weight:700;">فيديو مكتمل</div>
@@ -187,30 +207,35 @@
           </div>
         </div>
       </div>
+
       <div class="section">
-        <h2 class="section-title"><i class="fas fa-bolt"></i> إجراءات سريعة</h2>
+        <h2 class="section-title" data-cnm-enter="right"><i class="fas fa-bolt"></i> إجراءات سريعة</h2>
         <div class="quick-grid">
-          <div class="quick-card" onclick="switchView('content')"><div class="quick-icon" style="background:linear-gradient(135deg,#2980b9,#5dade2)"><i class="fas fa-book-open"></i></div><div class="quick-label">تصفح المحتوى</div></div>
-          <div class="quick-card" onclick="showToast('قريباً')"><div class="quick-icon" style="background:linear-gradient(135deg,#d35400,#e67e22)"><i class="fas fa-magic"></i></div><div class="quick-label">طلب مخصوص</div></div>
-          <div class="quick-card" onclick="switchView('pomodoro')"><div class="quick-icon" style="background:linear-gradient(135deg,#8e44ad,#9b59b6)"><i class="fas fa-clock"></i></div><div class="quick-label">بومودورو</div></div>
-          <div class="quick-card" onclick="switchView('chats')"><div class="quick-icon" style="background:linear-gradient(135deg,#1f6b45,#27ae60)"><i class="fas fa-comments"></i></div><div class="quick-label">الدردشات</div></div>
+          <div class="quick-card" data-cnm-enter="zoom" onclick="switchView('content')"><div class="quick-icon" style="background:linear-gradient(135deg,#2980b9,#5dade2)"><i class="fas fa-book-open"></i></div><div class="quick-label">تصفح المحتوى</div></div>
+          <div class="quick-card" data-cnm-enter="zoom" onclick="showToast('قريباً')"><div class="quick-icon" style="background:linear-gradient(135deg,#d35400,#e67e22)"><i class="fas fa-magic"></i></div><div class="quick-label">طلب مخصوص</div></div>
+          <div class="quick-card" data-cnm-enter="zoom" onclick="switchView('pomodoro')"><div class="quick-icon" style="background:linear-gradient(135deg,#8e44ad,#9b59b6)"><i class="fas fa-clock"></i></div><div class="quick-label">بومودورو</div></div>
+          <div class="quick-card" data-cnm-enter="zoom" onclick="switchView('chats')"><div class="quick-icon" style="background:linear-gradient(135deg,#1f6b45,#27ae60)"><i class="fas fa-comments"></i></div><div class="quick-label">الدردشات</div></div>
         </div>
       </div>
+
       <div class="section">
-        <h2 class="section-title"><i class="fas fa-lightbulb"></i> مقترح ليك <span class="see-all" onclick="switchView('content')">عرض الكل ←</span></h2>
+        <h2 class="section-title" data-cnm-enter="left"><i class="fas fa-lightbulb"></i> مقترح ليك <span class="see-all" onclick="switchView('content')">عرض الكل ←</span></h2>
         <div class="content-grid" id="suggestedGrid"></div>
       </div>
     </div>
   </section>
+
   <section class="view" id="contentView">
     <div class="content-wrap">
       <div class="breadcrumbs" id="breadcrumbs"></div>
       <div class="content-grid" id="cardsContainer"></div>
     </div>
   </section>
-  <section class="view" id="chatsView"><div class="content-wrap"><div class="empty-state"><i class="fas fa-comments"></i><h3>الدردشات قريباً</h3></div></div></section>
-  <section class="view" id="pomodoroView"><div class="content-wrap"><div class="empty-state"><i class="fas fa-clock"></i><h3>بومودورو قريباً</h3></div></div></section>
+
+  <section class="view" id="chatsView"><div class="content-wrap"><div class="empty-state" data-cnm-enter="bottom"><i class="fas fa-comments"></i><h3>الدردشات قريباً</h3></div></div></section>
+  <section class="view" id="pomodoroView"><div class="content-wrap"><div class="empty-state" data-cnm-enter="bottom"><i class="fas fa-clock"></i><h3>بومودورو قريباً</h3></div></div></section>
 </main>
+
 <nav class="bottom-nav">
   <button class="nav-item active" data-view="home" onclick="switchView('home')"><i class="fas fa-home"></i><span>الرئيسية</span></button>
   <button class="nav-item" data-view="content" onclick="switchView('content')"><i class="fas fa-book-open"></i><span>المحتوى</span></button>
@@ -218,25 +243,34 @@
   <button class="nav-item" data-view="pomodoro" onclick="switchView('pomodoro')"><i class="fas fa-clock"></i><span>بومودورو</span></button>
   <button class="nav-item" onclick="goPage('profile.html')"><i class="fas fa-user"></i><span>حسابي</span></button>
 </nav>
-<!-- ✅ مشغل الفيديو المخصص الجديد -->
+
+<!-- ✅ مشغل الصوت والفيديو المدمج -->
 <div id="lessonPlayer" class="lesson-player-container">
   <div class="player-header">
     <h2 class="player-title" id="playerTitle">المحتوى</h2>
     <button class="player-close" onclick="closePlayer()"><i class="fas fa-times"></i> خروج</button>
   </div>
-  
+
   <div class="player-body" id="playerBody">
-    <!-- قائمة اختيار الفيديوهات -->
+    <!-- قائمة اختيار الفيديوهات أو الملفات الصوتية -->
     <div id="videoListContainer" class="video-list-container" style="display:none;"></div>
-    <!-- مشغل الفيديو -->
+
+    <!-- المشغل الموحد: فيديو أو صوت -->
     <div id="videoPlayerArea" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
-      
+
       <div class="video-wrapper" id="videoWrapper">
         <div class="iframe-container" id="iframeContainer">
            <div id="ytPlayerContainer" style="width:100%; height:100%;"></div>
            <video id="html5Player" playsinline controlsList="nodownload"></video>
         </div>
-        
+
+        <!-- واجهة الصوت (تظهر بدل الصورة عندما يكون الملف صوتياً فقط) -->
+        <div class="audio-art" id="audioArt">
+          <div class="audio-art-icon"><i class="fas fa-headphones"></i></div>
+          <div class="audio-art-title" id="audioArtTitle"></div>
+          <div class="audio-art-sub">مقطع صوتي</div>
+        </div>
+
         <div class="custom-controls" id="videoControls">
           <button class="cc-btn" id="ccPlayBtn" onclick="togglePlay()"><i class="fas fa-play"></i></button>
           <span class="cc-time" id="ccTime">0:00 / 0:00</span>
@@ -259,19 +293,21 @@
           <button class="cc-btn" onclick="toggleFullscreen()" title="ملء الشاشة"><i class="fas fa-expand" id="fsIcon"></i></button>
         </div>
       </div>
-      
+
       <!-- لوحة العلامات -->
       <div class="bookmarks-panel" id="bookmarksPanel">
         <div class="bookmarks-header">
-          <h3><i class="fas fa-bookmarks"></i> العلامات والملاحظات</h3>
+          <h3><i class="fas fa-bookmark"></i> العلامات والملاحظات</h3>
         </div>
         <div id="bookmarksList"></div>
       </div>
     </div>
+
     <!-- إطار محتوى HTML (للشرح، الأسئلة، إلخ) -->
     <iframe id="htmlContentFrame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals allow-presentation allow-downloads"></iframe>
   </div>
 </div>
+
 <div class="sub-overlay" id="subModal">
   <div class="sub-box">
     <h3>تفعيل الاشتراك</h3>
@@ -285,6 +321,7 @@
     </div>
   </div>
 </div>
+
 <div class="notif-overlay" id="notifOverlay" onclick="closeNotifications()"></div>
 <div class="notif-panel" id="notifPanel">
   <div class="notif-panel-header">
@@ -298,54 +335,102 @@
     <button onclick="markAllUserNotifsRead()">تعليم الكل كمقروء</button>
   </div>
 </div>
+
+<!-- ✅ نافذة تهنئة عيد الميلاد (تُملأ من السكربت) -->
+<div class="bday-overlay" id="bdayOverlay" role="dialog" aria-modal="true" aria-labelledby="bdayTitle">
+  <div class="bday-box" id="bdayBox">
+    <button class="bday-close" onclick="closeBirthday()" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+    <div class="bday-icon"><i class="fas fa-birthday-cake"></i></div>
+    <h3 class="bday-title" id="bdayTitle">عيد ميلاد سعيد</h3>
+    <p class="bday-text" id="bdayText"></p>
+    <button class="bday-btn" onclick="closeBirthday()">شكراً</button>
+  </div>
+</div>
+
+<!-- ✅ محرك الحركة (الشاشة الافتتاحية وظهور العناصر) -->
+<script type="module" src="js/motion.js"></script>
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
   listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml
 } from "./shared.js";
-import { 
-  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment 
+import {
+  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { NavBack } from "./js/nav-back.js";
 
+/* ===== غلاف آمن لمحرك الحركة =====
+   إذا تعطّل motion.js لأي سبب تعمل الصفحة بشكلها الطبيعي */
+const M = {
+  enter(el, opts) { try { if (el && window.CNM) window.CNM.enter(el, opts); } catch (e) {} },
+  typeHeading(el, key) { try { if (el && window.CNM) window.CNM.typeHeading(el, key); } catch (e) {} },
+  staggerIn(el) { try { if (el && window.CNM) window.CNM.staggerIn(el); } catch (e) {} },
+  dropIn(el) { try { if (el && window.CNM) window.CNM.dropIn(el); } catch (e) {} },
+  dropOut(el, fn) {
+    try { if (el && window.CNM) return window.CNM.dropOut(el, fn); } catch (e) {}
+    if (typeof fn === 'function') fn();
+    return Promise.resolve();
+  }
+};
+
+/* ===== الحالة العامة ===== */
 let currentUser = null;
 let currentUserData = null;
 let treeData = [];
 let userSubs = {};
 let userNotifs = [];
 let userNotifUnsub = null;
-// ✅ متغيرات المشغل المخصص
+
+// متغيرات المشغل (تُستخدم في الأجزاء التالية)
 let currentVideoId = null;
 let currentLessonNodeId = null;
+let currentMediaType = 'video';   // 'video' أو 'audio'
 let ytPlayer = null;
 let progressInterval = null;
-let studySessionTime = 0; // بالثواني
-let sessionVideosCompleted = 0; // عدد الفيديوهات المكتملة في الجلسة الحالية
+let studySessionTime = 0;         // بالثواني
+let sessionVideosCompleted = 0;
 let currentVideoDuration = 0;
 let currentBookmarks = [];
 let currentLocalProgress = 0;
-let isLiveSyncing = false; // لمنع التكرار أثناء الحفظ الدوري
 
-// ✅ زر الرجوع: الشاشة الرئيسية هي الجذر، وكل شاشة أو نافذة خطوة
+// زر الرجوع: الشاشة الرئيسية هي الجذر، وكل شاشة أو نافذة خطوة
 window.goPage = NavBack.goPage;
 window.showToast = showToast;
 NavBack.init({ root: 'home', onRoute: applyRoute });
+
+/* ===== بعد الشاشة الافتتاحية ===== */
+// ينتظر انتهاء الشاشة الافتتاحية ثم ينفذ fn (لكي لا تضيع الكتابة خلفها)
+function afterIntro(fn) {
+  if (!document.querySelector('.cnm-splash')) { fn(); return; }
+  const obs = new MutationObserver(() => {
+    if (!document.querySelector('.cnm-splash')) {
+      obs.disconnect();
+      setTimeout(fn, 150);
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: false });
+}
 
 /* ===== Init ===== */
 onAuth(async (user, userData) => {
   if (!user) { goTo("index.html"); return; }
   currentUser = user;
-  currentUserData = userData;
+  currentUserData = userData || {};
   const displayName = userData?.name || user.email.split('@')[0];
   document.getElementById("greetName").textContent = displayName;
   renderTopAvatar(userData, displayName);
   hideLoading();
+
+  // كتابة كلمة الترحيب مرة واحدة في الجلسة، بعد انتهاء الشاشة الافتتاحية
+  afterIntro(() => M.typeHeading(document.getElementById('greetHeading'), 'home-greet'));
+
   checkDeviceStatus(user.uid).then(dev => {
     if (dev.status === 'pending') {
       document.getElementById('deviceLock').classList.add('active');
       document.getElementById('appMain').style.display = 'none';
     }
   }).catch(e => console.warn('device check failed:', e));
+
   try {
     userNotifUnsub = listenUserNotifications(user.uid, (notifs) => {
       userNotifs = notifs;
@@ -353,20 +438,24 @@ onAuth(async (user, userData) => {
       renderUserNotifsPanel();
     });
   } catch (e) { console.warn('notifs listener failed:', e); }
+
   let errors = [];
   try {
     const snap = await getDocs(collection(db, "content_tree"));
     treeData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     treeData.sort((a, b) => (a.order || 0) - (b.order || 0));
   } catch (e) { console.warn('tree load failed:', e); errors.push('المحتوى'); }
+
   try {
     await loadMySubscriptions();
   } catch (e) { console.warn('subs load failed:', e); errors.push('الاشتراكات'); }
+
   if (errors.length > 0) {
     const b = document.getElementById('errorBanner');
     b.textContent = 'تعذر تحميل: ' + errors.join('، ') + '. الصفحة تعمل بشكل جزئي.';
     b.classList.add('show');
   }
+
   renderHome();
 
   // روابط الدخول من صفحات أخرى: ?subject=ID أو ?view=content|pomodoro
@@ -383,7 +472,11 @@ onAuth(async (user, userData) => {
   }
   if (location.search) history.replaceState(history.state, '', location.pathname);
 });
-function hideLoading() { document.getElementById('loadingOverlay').classList.add('hide'); }
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('hide');
+}
+
 function renderTopAvatar(userData, displayName) {
   const el = document.getElementById('topAvatar');
   if (userData?.avatarUrl) {
@@ -396,6 +489,7 @@ function renderTopAvatar(userData, displayName) {
     el.textContent = (displayName || 'U').charAt(0).toUpperCase();
   }
 }
+
 window.doLogout = async () => {
   if (confirm('تسجيل الخروج؟')) {
     if (userNotifUnsub) userNotifUnsub();
@@ -405,7 +499,7 @@ window.doLogout = async () => {
 };
 
 /* ===== التنقل بين الشاشات ===== */
-// الزر يستدعي هذه الدالة عند الرجوع أو عند التنقل
+// زر الرجوع يستدعي هذه الدالة عند الرجوع أو التنقل
 function applyRoute(key) {
   if (key && key.startsWith('content:')) {
     showView('content');
@@ -414,14 +508,20 @@ function applyRoute(key) {
     showView(key || 'home');
   }
 }
+
 function showView(view) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(view + 'View');
-  if (target) target.classList.add('active');
+  if (target) {
+    target.classList.add('active');
+    // ظهور عناصر الشاشة الجديدة من اتجاهاتها (يحدث عند كل تنقل)
+    M.enter(target, { replay: true });
+  }
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (view === 'home') renderHome();
 }
+
 window.switchView = function(view) {
   if (view === 'profile') return goPage('profile.html');
   if (view === 'chats') return goPage('chat.html');
@@ -429,7 +529,7 @@ window.switchView = function(view) {
   NavBack.navigate(view); // home أو pomodoro
 };
 
-/* ===== Notifications ===== */
+/* ===== الإشعارات ===== */
 function updateUserNotifBadge() {
   const unread = userNotifs.filter(n => !n.read).length;
   const badge = document.getElementById('userNotifBadge');
@@ -441,6 +541,7 @@ function updateUserNotifBadge() {
     badge.classList.remove('show');
   }
 }
+
 function renderUserNotifsPanel() {
   const body = document.getElementById('notifBody');
   if (!body) return;
@@ -458,55 +559,70 @@ function renderUserNotifsPanel() {
     </div>`;
   }).join('');
 }
+
 function hideNotifications() {
   document.getElementById('notifPanel').classList.remove('active');
   document.getElementById('notifOverlay').classList.remove('active');
 }
+
 window.openNotifications = function() {
   document.getElementById('notifPanel').classList.add('active');
   document.getElementById('notifOverlay').classList.add('active');
   NavBack.openLayer('notif', hideNotifications);
 };
+
 // زر الرجوع يغلق اللوحة أولاً
 window.closeNotifications = function() {
   if (!NavBack.closeLayer('notif')) hideNotifications();
 };
+
 window.handleUserNotif = async function(notifId) {
   try { await markNotificationRead(currentUser.uid, notifId); } catch (e) {}
   closeNotifications();
 };
+
 window.markAllUserNotifsRead = async function() {
   try { await markAllNotificationsRead(currentUser.uid, userNotifs); showToast('تم'); }
   catch (e) { showToast('حدث خطأ', 'error'); }
 };
 
-/* ===== Home ===== */
+/* ===== الرئيسية ===== */
 function renderHome() {
   const hour = new Date().getHours();
   document.getElementById('greetSmall').textContent = hour < 12 ? 'صباح الخير ☀️' : (hour < 18 ? 'مساء النور 🌤️' : 'مساء الخير 🌙');
   document.getElementById('statPoints').textContent = currentUserData?.totalPoints || 0;
+
   const created = currentUserData?.createdAt;
   let createdDate = null;
   try { createdDate = created?.toDate ? created.toDate() : (created ? new Date(created) : null); } catch (e) {}
   document.getElementById('statDays').textContent = createdDate ? Math.floor((Date.now() - createdDate.getTime()) / 86400000) + 1 : 1;
+
   document.getElementById('statLessons').textContent = currentUserData?.completedLessons ? Object.keys(currentUserData.completedLessons).length : 0;
   document.getElementById('statAvailable').textContent = treeData.filter(n => n.type && n.type.startsWith('module_')).length;
-  
-  // إحصائيات المذاكرة الجديدة
+
+  // وحدة "دقيقة مذاكرة": الحقل studyTime يُخزَّن بالدقائق فعلاً (انظر syncStatsToFirebase)، لذلك الوصف صحيح
   document.getElementById('statStudyTime').textContent = currentUserData?.studyTime || 0;
   document.getElementById('statVideosCompleted').textContent = currentUserData?.completedVideos || 0;
+
   renderSuggested();
 }
+
 function renderSuggested() {
   const grid = document.getElementById('suggestedGrid');
   const modules = treeData.filter(n => n.type && n.type.startsWith('module_'));
-  if (modules.length === 0) { grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>لا يوجد محتوى بعد</p></div>`; return; }
+  if (modules.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>لا يوجد محتوى بعد</p></div>`;
+    return;
+  }
   const shuffled = [...modules].sort(() => 0.5 - Math.random()).slice(0, 4);
   grid.innerHTML = shuffled.map(node => renderCard(node)).join('');
   grid.querySelectorAll('[data-node]').forEach(el => {
     el.onclick = () => handleNodeClick(treeData.find(n => n.id === el.dataset.node));
   });
+  // البطاقات تظهر واحدة بعد أخرى
+  M.staggerIn(grid);
 }
+
 function getSubjectIdFromNode(nodeId) {
   let current = treeData.find(n => n.id === nodeId);
   let path = [];
@@ -520,9 +636,11 @@ function getSubjectIdFromNode(nodeId) {
   else if (path.length === 1) return path[0].id;
   return null;
 }
+
+// إصلاح: نستخدم currentUser.uid (من Firebase Auth) بدلاً من currentUserData.uid الذي قد لا يكون موجوداً
 async function loadMySubscriptions() {
   userSubs = {};
-  const q = query(collection(db, "subscriptions"), where("uid", "==", currentUserData.uid));
+  const q = query(collection(db, "subscriptions"), where("uid", "==", currentUser.uid));
   const snap = await getDocs(q);
   snap.forEach(d => {
     const data = d.data();
@@ -534,22 +652,33 @@ async function loadMySubscriptions() {
     }
   });
 }
-/* ===== Content tree ===== */
+
+// يتابع الجزء 4 مباشرة: شجرة المحتوى والاشتراكات
+/* ===== شجرة المحتوى ===== */
 function renderLevel(parentId) {
   const container = document.getElementById('cardsContainer');
   container.innerHTML = '';
   updateBreadcrumbs(parentId);
+
   const nodes = treeData.filter(n => n.parentId === parentId);
-  if (nodes.length === 0) { container.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open"></i><h3>فارغ</h3></div>`; return; }
+  if (nodes.length === 0) {
+    container.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open"></i><h3>فارغ</h3></div>`;
+    return;
+  }
+
   container.innerHTML = nodes.map(node => renderCard(node)).join('');
   container.querySelectorAll('[data-node]').forEach(el => {
     el.onclick = () => handleNodeClick(nodes.find(n => n.id === el.dataset.node));
   });
+  // البطاقات تظهر واحدة بعد أخرى
+  M.staggerIn(container);
 }
+
 function renderCard(node) {
   let typeLabel = 'تبويب';
   let icon = '';
   let isLocked = false;
+
   if (node.type === 'year') typeLabel = 'سنة دراسية';
   else if (node.type === 'program') typeLabel = 'برنامج';
   else if (node.type === 'subject') typeLabel = 'مادة';
@@ -559,195 +688,310 @@ function renderCard(node) {
     else if (node.type === 'module_questions') { typeLabel = 'أسئلة'; icon = '<i class="fas fa-question-circle" style="color:#2980b9;margin-left:6px"></i>'; }
     else if (node.type === 'module_summary') { typeLabel = 'ملخص'; icon = '<i class="fas fa-clipboard-list" style="color:#8e44ad;margin-left:6px"></i>'; }
     else if (node.type === 'module_terms') { typeLabel = 'مصطلحات'; icon = '<i class="fas fa-book" style="color:#d35400;margin-left:6px"></i>'; }
+
     if (node.access === 'paid' || node.access === undefined) {
       const subjectId = getSubjectIdFromNode(node.id);
       if (subjectId) { if (!userSubs[subjectId]) isLocked = true; }
       else isLocked = true;
     }
   }
+
   const lockIcon = isLocked ? '<span class="lock-badge locked"><i class="fas fa-lock"></i></span>' : '';
   const cardClass = isLocked ? `card-item ${node.type || 'custom'} locked-card` : `card-item ${node.type || 'custom'}`;
   const titleHtml = `${icon}${escapeHtml(node.title || '')}`;
   const descHtml = node.description ? `<div class="card-desc">${escapeHtml(node.description)}</div>` : '';
   return `<div class="${cardClass}" data-node="${node.id}" style="position:relative;">${lockIcon}<div class="card-type">${typeLabel}</div><h3 class="card-title">${titleHtml}</h3>${descHtml}</div>`;
 }
+
+function unlockCard(nodeId) {
+  const cardEl = document.querySelector(`[data-node="${nodeId}"]`);
+  if (!cardEl) return;
+  cardEl.classList.remove('locked-card');
+  const lock = cardEl.querySelector('.lock-badge');
+  if (lock) lock.remove();
+}
+
+/* ===== فتح الدرس ===== */
+// الفيديو أو الشرح المجاني يفتح مباشرة دون أي فحص للاشتراك
 async function handleNodeClick(node) {
   if (!node) return;
-  if (node.type === 'content' || (node.type && node.type.startsWith('module_'))) {
-    if (node.access === 'paid' || node.access === undefined) {
-      const subjectId = getSubjectIdFromNode(node.id);
-      if (subjectId) {
-        if (!userSubs[subjectId]) {
-          try {
-            const docRef = doc(db, "subscriptions", `${currentUserData.uid}_${subjectId}`);
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists() && docSnap.data().status === 'active') {
-              const exp = docSnap.data().expiresAt.toDate();
-              if (exp > new Date()) {
-                userSubs[subjectId] = docSnap.data();
-                showToast("تم تفعيل اشتراكك!", "success");
-                const cardEl = document.querySelector(`[data-node="${node.id}"]`);
-                if (cardEl) { cardEl.classList.remove('locked-card'); const lock = cardEl.querySelector('.lock-badge'); if (lock) lock.remove(); }
-                openPlayer(node);
-                return;
-              }
-            }
-            const subjectNode = treeData.find(n => n.id === subjectId);
-            document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode?.title || 'غير معروفة'}`;
-            document.getElementById('subModal').dataset.subjectId = subjectId;
-            document.getElementById('subNotes').value = '';
-            openSubModal();
-            return;
-          } catch (e) { console.warn('sub check failed:', e); }
-        }
-      } else {
-        showToast("خطأ: الملف ليس تابعاً لمادة", "error");
-        return;
+
+  const isLesson = node.type === 'content' || (node.type && node.type.startsWith('module_'));
+  if (!isLesson) {
+    NavBack.navigate('content:' + node.id);
+    return;
+  }
+
+  if (node.access !== 'paid' && node.access !== undefined) {
+    openPlayer(node);
+    return;
+  }
+
+  const subjectId = getSubjectIdFromNode(node.id);
+  if (!subjectId) {
+    showToast("خطأ: الملف ليس تابعاً لمادة", "error");
+    return;
+  }
+
+  if (userSubs[subjectId]) {
+    openPlayer(node);
+    return;
+  }
+
+  const granted = await checkSubscriptionNow(subjectId, node);
+  if (granted) openPlayer(node);
+}
+
+// يتحقق من الاشتراك الآن. إذا تعذر التحقق لا يُفتح الدرس.
+async function checkSubscriptionNow(subjectId, node) {
+  try {
+    const snap = await getDoc(doc(db, "subscriptions", `${currentUser.uid}_${subjectId}`));
+    if (snap.exists()) {
+      const data = snap.data();
+      const exp = data.expiresAt?.toDate ? data.expiresAt.toDate() : null;
+      if (data.status === 'active' && exp && exp > new Date()) {
+        userSubs[subjectId] = data;
+        showToast("تم تفعيل اشتراكك!", "success");
+        unlockCard(node.id);
+        return true;
       }
     }
-    openPlayer(node);
-  } else {
-    NavBack.navigate('content:' + node.id);
+  } catch (e) {
+    console.warn('sub check failed:', e);
+    showToast('تعذر التحقق من الاشتراك، حاول لاحقاً', 'error');
+    return false;
   }
+
+  const subjectNode = treeData.find(n => n.id === subjectId);
+  document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode?.title || 'غير معروفة'}`;
+  document.getElementById('subModal').dataset.subjectId = subjectId;
+  document.getElementById('subNotes').value = '';
+  openSubModal();
+  return false;
 }
+
+/* ===== نافذة الاشتراك ===== */
 function openSubModal() {
   document.getElementById('subModal').classList.add('active');
   NavBack.openLayer('sub', hideSubModal);
 }
+
 function hideSubModal() {
   document.getElementById('subModal').classList.remove('active');
 }
+
 window.closeSubModal = function() {
   if (!NavBack.closeLayer('sub')) hideSubModal();
 };
+
 window.submitSubRequest = async function() {
   const subjectId = document.getElementById('subModal').dataset.subjectId;
   const notes = document.getElementById('subNotes').value.trim();
   if (!notes) { showToast('أدخل رقم المحفظة', 'error'); return; }
+
   const btn = document.querySelector('#subModal .btn-primary');
-  btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+
   const subject = treeData.find(n => n.id === subjectId);
   try {
-    await requestSubscription(currentUserData.uid, currentUserData.name, subjectId, subject?.title || 'مادة', notes);
+    await requestSubscription(currentUser.uid, currentUserData?.name || '', subjectId, subject?.title || 'مادة', notes);
     showToast('تم إرسال الطلب. سيتم التفعيل بعد المراجعة.');
     window.closeSubModal();
-  } catch (e) { showToast('حدث خطأ', 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'إرسال الطلب'; }
+  } catch (e) {
+    showToast('حدث خطأ', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'إرسال الطلب';
+  }
 };
+
+/* ===== مسار التنقل (Breadcrumbs) ===== */
 function updateBreadcrumbs(parentId) {
-  const bc = document.getElementById('breadcrumbs'); bc.innerHTML = '';
+  const bc = document.getElementById('breadcrumbs');
+  bc.innerHTML = '';
+
   const homeSpan = document.createElement('span');
-  homeSpan.className = 'crumb'; homeSpan.innerHTML = '<i class="fas fa-home"></i> الرئيسية';
+  homeSpan.className = 'crumb';
+  homeSpan.innerHTML = '<i class="fas fa-home"></i> الرئيسية';
   homeSpan.onclick = () => NavBack.navigate('content:root');
   bc.appendChild(homeSpan);
+
   if (parentId === 'root') return;
-  let path = []; let current = treeData.find(n => n.id === parentId);
-  while (current) { path.unshift(current); current = treeData.find(n => n.id === current.parentId); }
+
+  let path = [];
+  let current = treeData.find(n => n.id === parentId);
+  while (current) {
+    path.unshift(current);
+    current = treeData.find(n => n.id === current.parentId);
+  }
+
   path.forEach(p => {
-    const arrow = document.createElement('i'); arrow.className = 'fas fa-chevron-left'; bc.appendChild(arrow);
-    const crumb = document.createElement('span'); crumb.className = 'crumb'; crumb.textContent = p.title;
-    crumb.onclick = () => NavBack.navigate('content:' + p.id); bc.appendChild(crumb);
+    const arrow = document.createElement('i');
+    arrow.className = 'fas fa-chevron-left';
+    bc.appendChild(arrow);
+
+    const crumb = document.createElement('span');
+    crumb.className = 'crumb';
+    crumb.textContent = p.title;
+    crumb.onclick = () => NavBack.navigate('content:' + p.id);
+    bc.appendChild(crumb);
   });
 }
-/* ===== ✅ Player Logic ===== */
+
+/* ===== أدوات المشغل ===== */
 function escapeHtmlLocal(text) {
   if (!text) return '';
   return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
+
 function formatTime(seconds) {
   if (isNaN(seconds)) return "0:00";
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
+
 function extractYouTubeId(url) {
   if (!url) return null;
   const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : null;
 }
+
 function getLocalVideoData(videoId) {
   try {
     const data = localStorage.getItem(`cn_video_${videoId}`);
     return data ? JSON.parse(data) : { progress: 0, bookmarks: [], completed: false };
-  } catch(e) { return { progress: 0, bookmarks: [], completed: false }; }
-}
-function saveLocalVideoData(videoId, data) {
-  try { localStorage.setItem(`cn_video_${videoId}`, JSON.stringify(data)); } catch(e) {}
-}
-function openPlayer(node) {
-  currentLessonNodeId = node.id;
-  document.getElementById('playerTitle').textContent = node.title;
-  document.getElementById('lessonPlayer').classList.add('active');
-  NavBack.openLayer('player', hidePlayer);
-  
-  const videoListContainer = document.getElementById('videoListContainer');
-  const videoPlayerArea = document.getElementById('videoPlayerArea');
-  const htmlContentFrame = document.getElementById('htmlContentFrame');
-  // ✅ إعادة تعيين متغيرات الجلسة
-  studySessionTime = 0;
-  sessionVideosCompleted = 0;
-  if (node.type === 'module_video') {
-    htmlContentFrame.style.display = 'none';
-    const videos = node.videos || [];
-    
-    if (videos.length > 1) {
-      videoPlayerArea.style.display = 'none';
-      videoListContainer.style.display = 'block';
-      videoListContainer.innerHTML = `
-        <h3 style="margin:0 0 16px; color:var(--navy);">اختر فيديو للبدء:</h3>
-        ${videos.map((v, i) => `
-          <div class="video-list-item" onclick="startVideo('${v.url}', '${escapeHtmlLocal(v.title).replace(/'/g, "\\'")}')">
-            <div class="video-list-icon"><i class="fas fa-play"></i></div>
-            <div class="video-list-title">${i+1}. ${escapeHtmlLocal(v.title || 'فيديو')}</div>
-          </div>
-        `).join('')}
-      `;
-    } else if (videos.length === 1) {
-      videoListContainer.style.display = 'none';
-      videoPlayerArea.style.display = 'flex';
-      startVideo(videos[0].url, videos[0].title);
-    } else {
-      videoListContainer.style.display = 'none';
-      videoPlayerArea.style.display = 'flex';
-      document.getElementById('iframeContainer').innerHTML = '<div style="padding:40px; text-align:center; color:#fff;">لا توجد فيديوهات بعد</div>';
-    }
-  } else {
-    videoListContainer.style.display = 'none';
-    videoPlayerArea.style.display = 'none';
-    htmlContentFrame.style.display = 'block';
-    htmlContentFrame.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:'Cairo',sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>${node.htmlContent || '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>'}</body></html>`;
+  } catch (e) {
+    return { progress: 0, bookmarks: [], completed: false };
   }
 }
-window.startVideo = async function(url, title) {
+
+function saveLocalVideoData(videoId, data) {
+  try { localStorage.setItem(`cn_video_${videoId}`, JSON.stringify(data)); } catch (e) {}
+}
+
+function showPlayerMessage(text) {
+  document.getElementById('videoPlayerArea').style.display = 'none';
+  document.getElementById('htmlContentFrame').style.display = 'none';
+  const listBox = document.getElementById('videoListContainer');
+  listBox.style.display = 'block';
+  listBox.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open"></i><h3>${escapeHtmlLocal(text)}</h3></div>`;
+}
+
+/* ===== فتح المشغل ===== */
+function openPlayer(node) {
+  currentLessonNodeId = node.id;
+  document.getElementById('playerTitle').textContent = node.title || 'المحتوى';
+  document.getElementById('lessonPlayer').classList.add('active');
+  NavBack.openLayer('player', hidePlayer);
+
+  const listBox = document.getElementById('videoListContainer');
+  const area = document.getElementById('videoPlayerArea');
+  const frame = document.getElementById('htmlContentFrame');
+
+  // إعادة تعيين عدادات الجلسة
+  studySessionTime = 0;
+  sessionVideosCompleted = 0;
+
+  if (node.type === 'module_video') {
+    frame.style.display = 'none';
+    frame.srcdoc = '';
+
+    const videos = (node.videos || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    if (videos.length === 0) {
+      showPlayerMessage('لا توجد ملفات بعد');
+      return;
+    }
+
+    if (videos.length === 1) {
+      listBox.style.display = 'none';
+      area.style.display = 'flex';
+      startMedia(videos[0].url, videos[0].title, videos[0].mediaType);
+      return;
+    }
+
+    // أكثر من ملف: قائمة اختيار (فيديو أو صوت)
+    area.style.display = 'none';
+    listBox.style.display = 'block';
+    listBox.innerHTML = '';
+
+    const heading = document.createElement('h3');
+    heading.style.cssText = 'margin:0 0 16px; color:var(--navy);';
+    heading.textContent = 'اختر ملفاً للبدء:';
+    listBox.appendChild(heading);
+
+    videos.forEach((v, i) => {
+      const isAudio = v.mediaType === 'audio';
+      const item = document.createElement('div');
+      item.className = 'video-list-item';
+      item.innerHTML = `<div class="video-list-icon"><i class="fas ${isAudio ? 'fa-headphones' : 'fa-play'}"></i></div><div class="video-list-title"></div>`;
+      item.querySelector('.video-list-title').textContent = `${i + 1}. ${v.title || (isAudio ? 'ملف صوتي' : 'فيديو')}`;
+      item.addEventListener('click', () => startMedia(v.url, v.title, v.mediaType));
+      listBox.appendChild(item);
+    });
+
+    M.staggerIn(listBox);
+  } else {
+    listBox.style.display = 'none';
+    area.style.display = 'none';
+    frame.style.display = 'block';
+    frame.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:'Cairo',sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>${node.htmlContent || '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>'}</body></html>`;
+  }
+}
+
+/* ===== المشغل الموحد: فيديو أو صوت بنفس الأزرار والمميزات ===== */
+function startMedia(url, title, mediaType) {
+  const ytId = extractYouTubeId(url);
+  // الصوت يُعرض بواجهة الصوت، إلا إذا كان رابط يوتيوب فيُعرض كفيديو
+  const showArt = mediaType === 'audio' && !ytId;
+
   document.getElementById('videoListContainer').style.display = 'none';
   document.getElementById('videoPlayerArea').style.display = 'flex';
-  
-  document.getElementById('playerTitle').textContent = title;
-  const ytId = extractYouTubeId(url);
+  document.getElementById('playerTitle').textContent = title || 'المحتوى';
+
+  const wrapper = document.getElementById('videoWrapper');
+  wrapper.classList.toggle('is-audio', showArt);
+  document.getElementById('audioArtTitle').textContent = title || '';
+
+  // أزرار التحكم فوق واجهة الصوت دائماً
+  const controls = document.getElementById('videoControls');
+  controls.style.position = 'relative';
+  controls.style.zIndex = '10';
+
   const ytContainer = document.getElementById('ytPlayerContainer');
   const html5Player = document.getElementById('html5Player');
-  
+
+  // تنظيف المشغل السابق
   if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; }
   html5Player.pause();
   html5Player.style.display = 'none';
   ytContainer.style.display = 'none';
-  ytContainer.innerHTML = ''; 
-  
+  ytContainer.innerHTML = '';
+
   currentVideoId = ytId || url.split('/').pop();
   const localData = getLocalVideoData(currentVideoId);
   currentLocalProgress = localData.progress || 0;
   currentBookmarks = localData.bookmarks || [];
+  currentVideoDuration = 0;
   renderBookmarks();
+
   if (ytId) {
     ytContainer.style.display = 'block';
+    // عنصر جديد لكل فيديو يوتيوب، حتى لا يتعطل التشغيل التالي
+    ytContainer.innerHTML = '<div id="ytMount" style="width:100%;height:100%"></div>';
+
     if (!window.YT || !window.YT.Player) {
       showToast('جاري تحميل مشغل يوتيوب...', 'error');
       return;
     }
-    ytPlayer = new YT.Player('ytPlayerContainer', {
+
+    ytPlayer = new YT.Player('ytMount', {
       videoId: ytId,
-      playerVars: { 
-        'autoplay': 0, 'controls': 0, 'disablekb': 1, 'modestbranding': 1, 'rel': 0, 'showinfo': 0, 'origin': window.location.origin, 'playsinline': 1
+      playerVars: {
+        'autoplay': 0, 'controls': 0, 'disablekb': 1, 'modestbranding': 1,
+        'rel': 0, 'showinfo': 0, 'origin': window.location.origin, 'playsinline': 1
       },
       events: {
         'onReady': (event) => {
@@ -773,231 +1017,602 @@ window.startVideo = async function(url, title) {
     html5Player.style.display = 'block';
     html5Player.src = url;
     html5Player.load();
-    
+
     html5Player.onloadedmetadata = () => {
       currentVideoDuration = html5Player.duration;
       html5Player.currentTime = currentLocalProgress;
       updateSeekBar(currentLocalProgress, currentVideoDuration);
       startProgressTracker();
     };
-    
+
     html5Player.onplay = () => {
       document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-pause"></i>';
       startProgressTracker();
     };
+
     html5Player.onpause = () => {
       document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-play"></i>';
       saveVideoProgress();
     };
+
     html5Player.ontimeupdate = () => {
       updateSeekBar(html5Player.currentTime, html5Player.duration);
     };
   }
-};
-window.togglePlay = function() {
-  if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
-    const state = ytPlayer.getPlayerState();
-    if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-    else ytPlayer.playVideo();
-  } else {
-    const vid = document.getElementById('html5Player');
-    if (vid.paused) vid.play(); else vid.pause();
-  }
-};
-window.seekTo = function(percent) {
-  const targetTime = (percent / 100) * currentVideoDuration;
-  if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
-    ytPlayer.seekTo(targetTime, true);
-  } else {
-    document.getElementById('html5Player').currentTime = targetTime;
-  }
-};
-window.changeSpeed = function(speed) {
-  const spd = parseFloat(speed);
-  if (ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
-    ytPlayer.setPlaybackRate(spd);
-  } else {
-    document.getElementById('html5Player').playbackRate = spd;
-  }
-  showToast(`سرعة التشغيل: ${speed}x`, 'success');
-};
-function updateSeekBar(current, total) {
-  if (!total) total = currentVideoDuration;
-  document.getElementById('ccTime').textContent = `${formatTime(current)} / ${formatTime(total)}`;
-  document.getElementById('ccSeek').value = (current / total) * 100 || 0;
 }
-window.toggleFullscreen = function() {
-  const elem = document.getElementById('videoWrapper');
-  const icon = document.getElementById('fsIcon');
-  
-  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen().catch(() => { elem.classList.add('force-fullscreen'); if(icon) icon.className='fas fa-compress'; });
-    } else if (elem.webkitRequestFullscreen) {
-      elem.webkitRequestFullscreen();
+
+// يتابع الجزء 5 مباشرة: أزرار التحكم والتقدم وملء الشاشة
+  /* ===== متغيرات إضافية للمشغل ===== */
+let lastProgressSave = 0;          // آخر ثانية تم فيها حفظ التقدم
+
+/* ===== أدوات مساعدة للمشغل ===== */
+function isYouTubeActive() {
+  return !!(ytPlayer && typeof ytPlayer.getPlayerState === 'function');
+}
+
+function readCurrentTime() {
+  if (isYouTubeActive()) {
+    try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return 0; }
+  }
+  return document.getElementById('html5Player').currentTime || 0;
+}
+
+// يطبق السرعة المختارة في القائمة على المشغل الحالي (فيديو أو صوت)
+function applySelectedSpeed() {
+  const spd = parseFloat(document.getElementById('ccSpeed').value) || 1;
+  try {
+    if (isYouTubeActive() && typeof ytPlayer.setPlaybackRate === 'function') {
+      ytPlayer.setPlaybackRate(spd);
     } else {
-      elem.classList.add('force-fullscreen');
-      if(icon) icon.className='fas fa-compress';
+      document.getElementById('html5Player').playbackRate = spd;
     }
-  } else {
-    if (document.exitFullscreen) document.exitFullscreen();
-    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-    else {
-      elem.classList.remove('force-fullscreen');
-      if(icon) icon.className='fas fa-expand';
-    }
+  } catch (e) { /* المشغل لم يجهز بعد، وسيُطبَّق عند الجاهزية */ }
+}
+
+/* ===== أزرار التحكم ===== */
+window.togglePlay = function() {
+  if (isYouTubeActive()) {
+    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+    return;
+  }
+  const vid = document.getElementById('html5Player');
+  if (!vid.getAttribute('src')) return;
+  if (vid.paused) vid.play().catch(() => {});
+  else vid.pause();
+};
+
+window.seekTo = function(percent) {
+  if (!currentVideoDuration || !isFinite(currentVideoDuration)) return;
+  const target = (Number(percent) / 100) * currentVideoDuration;
+  if (isYouTubeActive()) ytPlayer.seekTo(target, true);
+  else document.getElementById('html5Player').currentTime = target;
+};
+
+window.changeSpeed = function(speed) {
+  const spd = parseFloat(speed) || 1;
+  applySelectedSpeed();
+  showToast(`سرعة التشغيل: ${spd}x`, 'success');
+};
+
+function updateSeekBar(current, total) {
+  const dur = (total && isFinite(total)) ? total : currentVideoDuration;
+  const cur = isFinite(current) ? current : 0;
+  document.getElementById('ccTime').textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+  document.getElementById('ccSeek').value = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+}
+
+/* ===== ملء الشاشة ===== */
+function setFsIcon(on) {
+  const icon = document.getElementById('fsIcon');
+  if (icon) icon.className = on ? 'fas fa-compress' : 'fas fa-expand';
+}
+
+function forceFullscreen(wrap) {
+  wrap.classList.add('force-fullscreen');
+  wrap.style.position = 'fixed';
+  wrap.style.inset = '0';
+  wrap.style.zIndex = '10010';
+  wrap.style.width = '100vw';
+  wrap.style.height = '100vh';
+  wrap.style.minHeight = '100vh';
+  setFsIcon(true);
+}
+
+function leaveForceFullscreen(wrap) {
+  wrap.classList.remove('force-fullscreen');
+  wrap.style.cssText = '';
+  setFsIcon(false);
+}
+
+function exitNativeFullscreen() {
+  if (document.exitFullscreen) {
+    const p = document.exitFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } else if (document.webkitExitFullscreen) {
+    document.webkitExitFullscreen();
+  }
+}
+
+window.toggleFullscreen = function() {
+  const wrap = document.getElementById('videoWrapper');
+
+  // 1) خارج ملء الشاشة الأصلي: نخرج منه
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    exitNativeFullscreen();
+    return;
+  }
+
+  // 2) ملء الشاشة البرمجي (للهواتف التي لا تدعم الأصلي): نعيد الوضع الطبيعي
+  if (wrap.classList.contains('force-fullscreen')) {
+    leaveForceFullscreen(wrap);
+    return;
+  }
+
+  // 3) ندخل ملء الشاشة الأصلي، وإن تعذّر نستخدم البرمجي
+  const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+  if (!req) { forceFullscreen(wrap); return; }
+  try {
+    const p = req.call(wrap);
+    if (p && typeof p.catch === 'function') p.catch(() => forceFullscreen(wrap));
+  } catch (e) {
+    forceFullscreen(wrap);
   }
 };
-document.addEventListener('fullscreenchange', () => {
-  const isFs = document.fullscreenElement;
-  const icon = document.getElementById('fsIcon');
-  if (icon) icon.className = isFs ? 'fas fa-compress' : 'fas fa-expand';
-});
+
+function onFullscreenChange() {
+  const nativeOn = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const forced = document.getElementById('videoWrapper').classList.contains('force-fullscreen');
+  setFsIcon(nativeOn || forced);
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+/* ===== تتبع التشغيل وحفظ التقدم ===== */
+// يعمل كل ثانية، ويحسب الوقت فقط أثناء التشغيل الفعلي
 function startProgressTracker() {
   if (progressInterval) clearInterval(progressInterval);
+  applySelectedSpeed();
+
   progressInterval = setInterval(() => {
-    let isPlaying = false;
-    let currentTime = 0;
-    
-    if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
-      isPlaying = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
-      currentTime = ytPlayer.getCurrentTime() || 0;
+    let playing = false;
+    let t = 0;
+
+    if (isYouTubeActive()) {
+      playing = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+      t = readCurrentTime();
     } else {
       const vid = document.getElementById('html5Player');
-      isPlaying = !vid.paused && !vid.ended;
-      currentTime = vid.currentTime;
+      playing = !!vid.getAttribute('src') && !vid.paused && !vid.ended;
+      t = vid.currentTime || 0;
     }
-    if (isPlaying) {
-      studySessionTime++;
-      updateSeekBar(currentTime, currentVideoDuration);
-      if (studySessionTime % 5 === 0) saveVideoProgress(currentTime);
-      // ✅ الحفظ الدوري للتقرير (كل 60 ثانية)
-      if (studySessionTime % 60 === 0 && studySessionTime > 0) {
-        syncStatsToFirebase();
-      }
+
+    if (!playing) return;
+
+    studySessionTime++;
+    updateSeekBar(t, currentVideoDuration);
+
+    // حفظ التقدم كل 5 ثوانٍ تشغيل
+    if (studySessionTime - lastProgressSave >= 5) {
+      lastProgressSave = studySessionTime;
+      saveVideoProgress(t);
     }
+
+    // مزامنة الدقائق كلما اكتملت دقيقة (الدالة تخصم ما أُرسل فوراً)
+    if (studySessionTime >= 60) syncStatsToFirebase();
   }, 1000);
 }
+
 function saveVideoProgress(currentTime = null) {
   if (!currentVideoId) return;
-  if (currentTime === null) {
-    if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') currentTime = ytPlayer.getCurrentTime() || 0;
-    else currentTime = document.getElementById('html5Player').currentTime;
-  }
-  
-  const localData = getLocalVideoData(currentVideoId);
-  localData.progress = currentTime;
-  saveLocalVideoData(currentVideoId, localData);
-  // ✅ التحقق من إكمال الفيديو
-  if (currentVideoDuration > 0 && currentTime >= currentVideoDuration * 0.95 && !localData.completed) {
-    localData.completed = true;
-    saveLocalVideoData(currentVideoId, localData);
+
+  let t = (currentTime === null || currentTime === undefined) ? readCurrentTime() : currentTime;
+  // لا نكتب الصفر قبل جاهزية الملف، حتى لا نمحو تقدماً محفوظاً
+  if (!currentVideoDuration && !t) return;
+
+  const data = getLocalVideoData(currentVideoId);
+  data.progress = t;
+
+  // الإكمال: عند الوصول إلى 95% من المدة، يُحسب مرة واحدة فقط
+  if (currentVideoDuration > 0 && t >= currentVideoDuration * 0.95 && !data.completed) {
+    data.completed = true;
     sessionVideosCompleted++;
   }
+
+  saveLocalVideoData(currentVideoId, data);
 }
-// ✅ دالة الحفظ الدوري في Firebase
-async function syncStatsToFirebase() {
-  if (!currentUser) return;
-  const minutesToAdd = Math.floor(studySessionTime / 60);
-  if (minutesToAdd <= 0 && sessionVideosCompleted <= 0) return;
-  const updates = {};
-  if (minutesToAdd > 0) updates.studyTime = increment(minutesToAdd);
-  if (sessionVideosCompleted > 0) updates.completedVideos = increment(sessionVideosCompleted);
-  try {
-    await updateDoc(doc(db, 'users', currentUser.uid), updates);
-    // تحديث محلي فوري
-    if (minutesToAdd > 0) currentUserData.studyTime = (currentUserData.studyTime || 0) + minutesToAdd;
-    if (sessionVideosCompleted > 0) currentUserData.completedVideos = (currentUserData.completedVideos || 0) + sessionVideosCompleted;
-    // إعادة تعيين عداد الجلسة لتجنب الحفظ المزدوج
-    studySessionTime = 0; 
-    sessionVideosCompleted = 0;
-  } catch(e) {
-    console.warn('Failed to sync stats:', e);
-  }
+
+function persistBookmarks() {
+  if (!currentVideoId) return;
+  const data = getLocalVideoData(currentVideoId);
+  data.bookmarks = currentBookmarks;
+  saveLocalVideoData(currentVideoId, data);
 }
+
+/* ===== العلامات والملاحظات ===== */
 function renderBookmarks() {
   const list = document.getElementById('bookmarksList');
   if (!list) return;
-  
+  list.innerHTML = '';
+
   if (currentBookmarks.length === 0) {
-    list.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13px; padding:20px;">لا توجد علامات بعد. اضغط على أيقونة الحفظ أثناء الفيديو لإضافة واحدة.</div>';
+    const empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center;color:var(--text-muted);font-size:13px;padding:20px;';
+    empty.textContent = 'لا توجد علامات بعد. اضغط على أيقونة العلامة أثناء التشغيل لإضافة واحدة.';
+    list.appendChild(empty);
     return;
   }
-  
-  list.innerHTML = currentBookmarks.map(b => `
-    <div class="bookmark-item">
-      <div class="bookmark-time" onclick="jumpToTime(${b.time})">${formatTime(b.time)}</div>
-      <div class="bookmark-content">
-        <div class="bookmark-note">${escapeHtmlLocal(b.note)}</div>
-      </div>
-      <button class="bookmark-del-btn" onclick="deleteBookmark('${b.id}')"><i class="fas fa-trash"></i></button>
-    </div>
-  `).join('');
+
+  currentBookmarks.forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'bookmark-item';
+
+    const time = document.createElement('div');
+    time.className = 'bookmark-time';
+    time.textContent = formatTime(b.time);
+    time.addEventListener('click', () => jumpToTime(b.time));
+
+    const content = document.createElement('div');
+    content.className = 'bookmark-content';
+    const note = document.createElement('div');
+    note.className = 'bookmark-note';
+    note.textContent = b.note || '';
+    content.appendChild(note);
+
+    const del = document.createElement('button');
+    del.className = 'bookmark-del-btn';
+    del.setAttribute('aria-label', 'حذف العلامة');
+    del.innerHTML = '<i class="fas fa-trash"></i>';
+    del.addEventListener('click', () => deleteBookmark(b.id));
+
+    row.append(time, content, del);
+    list.appendChild(row);
+  });
 }
+
 window.jumpToTime = function(time) {
-  if (ytPlayer && typeof ytPlayer.seekTo === 'function') ytPlayer.seekTo(time, true);
-  else document.getElementById('html5Player').currentTime = time;
-  if (ytPlayer) ytPlayer.playVideo(); else document.getElementById('html5Player').play();
-};
-window.openBookmarkPrompt = function() {
-  let currentTime = 0;
-  if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') currentTime = ytPlayer.getCurrentTime() || 0;
-  else currentTime = document.getElementById('html5Player').currentTime;
-  const note = prompt(`إضافة علامة عند الدقيقة ${formatTime(currentTime)}\nاكتب ملاحظتك هنا:`);
-  if (note && note.trim()) {
-    currentBookmarks.push({
-      id: Date.now().toString(),
-      time: currentTime,
-      note: note.trim()
-    });
-    currentBookmarks.sort((a,b) => a.time - b.time);
-    
-    const localData = getLocalVideoData(currentVideoId);
-    localData.bookmarks = currentBookmarks;
-    saveLocalVideoData(currentVideoId, localData);
-    
-    renderBookmarks();
-    showToast('تم حفظ العلامة محلياً ✓');
+  if (!isFinite(time)) return;
+  if (isYouTubeActive()) {
+    ytPlayer.seekTo(time, true);
+    ytPlayer.playVideo();
+  } else {
+    const vid = document.getElementById('html5Player');
+    vid.currentTime = time;
+    vid.play().catch(() => {});
   }
 };
+
+window.openBookmarkPrompt = function() {
+  if (!currentVideoId) { showToast('لا يوجد ملف مفتوح', 'error'); return; }
+
+  const at = readCurrentTime();
+  const note = prompt(`إضافة علامة عند الدقيقة ${formatTime(at)}\nاكتب ملاحظتك هنا:`);
+  if (!note || !note.trim()) return;
+
+  currentBookmarks.push({
+    id: String(Date.now()),
+    time: at,
+    note: note.trim().slice(0, 300)
+  });
+  currentBookmarks.sort((a, b) => a.time - b.time);
+
+  persistBookmarks();
+  renderBookmarks();
+  showToast('تم حفظ العلامة ✓');
+};
+
 window.deleteBookmark = function(id) {
   if (!confirm('حذف هذه العلامة؟')) return;
   currentBookmarks = currentBookmarks.filter(b => b.id !== id);
-  
-  const localData = getLocalVideoData(currentVideoId);
-  localData.bookmarks = currentBookmarks;
-  saveLocalVideoData(currentVideoId, localData);
-  
+  persistBookmarks();
   renderBookmarks();
   showToast('تم الحذف');
 };
 
+/* ===== إغلاق المشغل ===== */
 // زر "خروج" أو زر الرجوع: يغلق المشغل كخطوة واحدة
 window.closePlayer = function() {
   if (!NavBack.closeLayer('player')) hidePlayer();
 };
-// التنظيف الفعلي عند إغلاق المشغل (يُستدعى من زر الرجوع أو الزر)
+
+// التنظيف الفعلي عند إغلاق المشغل
 function hidePlayer() {
   const lp = document.getElementById('lessonPlayer');
   if (!lp.classList.contains('active')) return;
-  lp.classList.remove('active');
-  document.getElementById('htmlContentFrame').srcdoc = '';
-  
-  saveVideoProgress(); 
-  
-  // ✅ مزامنة الإحصائيات فور الخروج
-  syncStatsToFirebase().then(() => {
-    renderHome(); // تحديث الأرقام في الشاشة الرئيسية فوراً
-  });
-  if (progressInterval) clearInterval(progressInterval);
-  studySessionTime = 0;
-  sessionVideosCompleted = 0;
-  
-  if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; }
+
+  // 1) حفظ التقدم أولاً، وهو ما يحسب الفيديو المكتمل قبل المزامنة
+  saveVideoProgress();
+
+  // 2) إيقاف التتبع وخروج ملء الشاشة
+  if (progressInterval) { clearInterval(progressInterval); progressInterval = null; }
+  if (document.fullscreenElement || document.webkitFullscreenElement) exitNativeFullscreen();
+  leaveForceFullscreen(document.getElementById('videoWrapper'));
+
+  // 3) إيقاف المشغلين وتفريغهما
+  if (ytPlayer) {
+    try { ytPlayer.destroy(); } catch (e) {}
+    ytPlayer = null;
+  }
   const vid = document.getElementById('html5Player');
   vid.pause();
-  vid.src = '';
+  vid.removeAttribute('src');
+  vid.load();
+  document.getElementById('htmlContentFrame').srcdoc = '';
+
+  // 4) إخفاء اللوحة ثم مزامنة الإحصائيات
+  lp.classList.remove('active');
+  currentVideoId = null;
+  syncStatsToFirebase().then(() => renderHome());
 }
+
+// يتابع الجزء 6 مباشرة: المزامنة الصامتة للإحصائيات، وعيد الميلاد، وإغلاق السكربت
+  /* ============================================================
+   الجزء 6 من 6: المزامنة، والتتبع الصامت، ونافذة العيد
+   ============================================================ */
+
+// ---------- حالة المزامنة والتتبع ----------
+let statsSyncing = false;
+let lastSyncFailAt = 0;
+let lastStartFailAt = 0;
+let birthdayChecked = false;
+let platformTrack = null;   // جلسة المنصة الحالية
+let contentTrack = null;    // جلسة الدرس الحالي
+let lastActivityAt = Date.now();
+let trackTicks = 0;
+
+const IDLE_LIMIT_MS = 5 * 60 * 1000;   // 5 دقائق بلا نشاط تنهي جلسة المنصة
+const SYNC_RETRY_MS = 30 * 1000;       // عند الفشل ننتظر 30 ثانية قبل إعادة المحاولة
+const FLUSH_EVERY_TICKS = 300;         // حفظ دوري كل 5 دقائق تقريباً
+const MAX_SESSION_SEC = 21600;         // سقف الجلسة الواحدة 6 ساعات (قاعدة Firestore)
+
+// ---------- أدوات مساعدة ----------
+function getTrackUid() {
+  return (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : null;
+}
+
+// تاريخ اليوم بتوقيت القاهرة بصيغة YYYY-MM-DD
+function cairoDateKey(d = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(d);
+  const get = (t) => parts.find(p => p.type === t).value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+// هل الفيديو أو الصوت يعمل الآن؟
+function isPlaybackRunning() {
+  try {
+    const v = document.getElementById('html5Player');
+    if (v && !v.paused && !v.ended) return true;
+    if (typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+      return ytPlayer.getPlayerState() === 1; // 1 = يعمل
+    }
+  } catch (e) {}
+  return false;
+}
+
+// ---------- إحصاء اليوم (وثيقة واحدة لكل طالب لكل يوم) ----------
+async function addDaily(uid, date, inc) {
+  await setDoc(doc(db, 'study_daily', `${uid}_${date}`), {
+    uid,
+    date,
+    platformSec: increment(inc.platformSec || 0),
+    contentSec: increment(inc.contentSec || 0),
+    sessions: increment(inc.sessions || 0),
+    entries: increment(inc.entries || 0),
+    updatedAt: new Date()
+  }, { merge: true });
+}
+
+// ---------- جلسات التتبع ----------
+// تفتح وثيقة جلسة جديدة في study_sessions
+async function openTrackDoc(kind, path) {
+  const uid = getTrackUid();
+  if (!uid) return null;
+  const now = new Date();
+  const date = cairoDateKey(now);
+  const ref = doc(collection(db, 'study_sessions'));
+  try {
+    await setDoc(ref, {
+      uid,
+      kind,
+      date,
+      start: now,
+      end: now,
+      duration: 0,
+      path: String(path || '').slice(0, 300),
+      updatedAt: now
+    });
+  } catch (e) {
+    console.warn('تعذر بدء الجلسة', e);
+    return null;
+  }
+  addDaily(uid, date, { sessions: 1, entries: 1 }).catch((e) => console.warn('تعذر حفظ إحصاء اليوم', e));
+  return { ref, kind, date, pendingSec: 0, total: 0 };
+}
+
+// تحفظ الثواني المتراكمة في وثيقة الجلسة وفي إحصاء اليوم
+async function flushTrack(track) {
+  if (!track || !track.ref || track.pendingSec <= 0) return;
+  const room = MAX_SESSION_SEC - track.total;
+  const sec = Math.min(track.pendingSec, room);
+  if (sec <= 0) return;
+  track.pendingSec -= sec;
+  track.total += sec;
+  try {
+    await updateDoc(track.ref, { duration: increment(sec), end: new Date(), updatedAt: new Date() });
+  } catch (e) {
+    track.pendingSec += sec;
+    track.total -= sec;
+    console.warn('تعذر حفظ الجلسة', e);
+    return;
+  }
+  const uid = getTrackUid();
+  if (uid) {
+    try {
+      await addDaily(uid, track.date, track.kind === 'platform' ? { platformSec: sec } : { contentSec: sec });
+    } catch (e) {
+      console.warn('تعذر حفظ إحصاء اليوم', e);
+    }
+  }
+}
+
+function flushAllTracks() {
+  flushTrack(platformTrack);
+  flushTrack(contentTrack);
+}
+
+// جلسة المنصة: تبدأ بعد تسجيل الدخول أو عند أول نشاط بعد الخمول
+async function startPlatformSession() {
+  if (platformTrack || !getTrackUid()) return;
+  if (Date.now() - lastStartFailAt < SYNC_RETRY_MS) return;
+  platformTrack = { pendingSec: 0, total: 0 }; // حارس يمنع الفتح المتكرر أثناء الكتابة
+  const t = await openTrackDoc('platform', 'app');
+  platformTrack = t;
+  if (!t) lastStartFailAt = Date.now();
+  if (t && !birthdayChecked) {
+    birthdayChecked = true;
+    checkBirthday();
+  }
+}
+
+// جلسة الدرس: تبدأ عند فتح الدرس، وتحسب ثواني التشغيل فقط
+async function startContentSession(node) {
+  if (!getTrackUid() || !node) return;
+  await endContentSession();
+  contentTrack = await openTrackDoc('content', String(node.title || ''));
+}
+
+async function endContentSession() {
+  const t = contentTrack;
+  contentTrack = null;
+  await flushTrack(t);
+}
+
+// أي نشاط (نقرة، كتابة، تمرير) يبقي جلسة المنصة حية
+function markActivity() {
+  lastActivityAt = Date.now();
+  if (!platformTrack) startPlatformSession().catch(() => {});
+}
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) =>
+  window.addEventListener(ev, markActivity, { capture: true, passive: true })
+);
+
+// مؤقت واحد كل ثانية: يحسب الوقت النشط فقط (الصفحة ظاهرة + نشاط حديث أو تشغيل)
+setInterval(() => {
+  trackTicks++;
+  if (isPlaybackRunning()) lastActivityAt = Date.now();
+  const active = Date.now() - lastActivityAt < IDLE_LIMIT_MS;
+  const visible = document.visibilityState === 'visible';
+
+  if (platformTrack && platformTrack.ref) {
+    if (active && visible) platformTrack.pendingSec += 1;
+    if (!active) {
+      // خمول 5 دقائق: تُغلق الجلسة وتُحفظ، والنشاط التالي يفتح جلسة جديدة
+      const t = platformTrack;
+      platformTrack = null;
+      flushTrack(t);
+    }
+  }
+
+  if (contentTrack && contentTrack.ref && isPlaybackRunning()) {
+    contentTrack.pendingSec += 1;
+  }
+
+  if (trackTicks % FLUSH_EVERY_TICKS === 0) flushAllTracks();
+}, 1000);
+
+// حفظ فوري عند إخفاء الصفحة أو إغلاقها
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushAllTracks();
+});
+window.addEventListener('pagehide', flushAllTracks);
+
+// ---------- المزامنة (تُستدعى من hidePlayer ومن مؤقت التشغيل) ----------
+function syncStatsToFirebase() {
+  const uid = getTrackUid();
+  if (!uid || statsSyncing) return Promise.resolve();
+  if (Date.now() - lastSyncFailAt < SYNC_RETRY_MS) return Promise.resolve();
+  statsSyncing = true;
+
+  return (async () => {
+    try {
+      // 1) الدقائق والفيديوهات المكتملة
+      const minutes = Math.floor((Number(studySessionTime) || 0) / 60);
+      const videos = (typeof sessionVideosCompleted !== 'undefined')
+        ? (Number(sessionVideosCompleted) || 0)
+        : 0;
+
+      if (minutes > 0 || videos > 0) {
+        await updateDoc(doc(db, 'users', uid), {
+          studyTime: increment(minutes),
+          completedVideos: increment(videos)
+        });
+        // نخصم المرسل فقط بعد النجاح، والباقي يبقى للمرة القادمة
+        studySessionTime -= minutes * 60;
+        if (typeof sessionVideosCompleted !== 'undefined') sessionVideosCompleted -= videos;
+        if (currentUserData) {
+          currentUserData.studyTime = (Number(currentUserData.studyTime) || 0) + minutes;
+          currentUserData.completedVideos = (Number(currentUserData.completedVideos) || 0) + videos;
+        }
+      }
+
+      // 2) جلسات التتبع الحالية
+      await flushTrack(platformTrack);
+      await flushTrack(contentTrack);
+    } catch (e) {
+      lastSyncFailAt = Date.now();
+      console.warn('تعذرت المزامنة، ستتم لاحقاً', e);
+    } finally {
+      statsSyncing = false;
+    }
+  })();
+}
+
+// ---------- نافذة عيد الميلاد ----------
+// الرقم القومي: الخانة 1 القرن، ثم YYMMDD (الشهر في الخانات 4-5، واليوم في 6-7)
+async function checkBirthday() {
+  try {
+    const uid = getTrackUid();
+    if (!uid) return;
+    const snap = await getDoc(doc(db, 'users', uid, 'private', 'data'));
+    if (!snap.exists()) return;
+    const nid = String(snap.data().nationalId || '').replace(/\D/g, '');
+    if (nid.length !== 14) return;
+    if (nid[0] !== '2' && nid[0] !== '3') return;
+
+    const month = Number(nid.slice(3, 5));
+    const day = Number(nid.slice(5, 7));
+    const [year, tMonth, tDay] = cairoDateKey().split('-').map(Number);
+    if (month !== tMonth || day !== tDay) return;
+
+    // تظهر مرة واحدة في السنة
+    const key = `cn-bday-shown-${year}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+    showBirthday(currentUserData && currentUserData.name);
+  } catch (e) {
+    console.warn('فحص العيد', e);
+  }
+}
+
+function showBirthday(fullName) {
+  const overlay = document.getElementById('bdayOverlay');
+  if (!overlay) return;
+  const first = String(fullName || '').trim().split(/\s+/)[0] || '';
+  const title = document.getElementById('bdayTitle');
+  const text = document.getElementById('bdayText');
+  if (title) title.textContent = first ? `عيد ميلاد سعيد يا ${first}` : 'عيد ميلاد سعيد';
+  if (text) text.textContent = 'ClearNote تتمنى لك عاماً مليئاً بالنجاح والتوفيق، وأن تحقق في مذاكرتك كل ما تطمح إليه.';
+  overlay.style.display = 'flex';
+}
+
+// زر الإغلاق في الجزء 2 يستدعي هذه الدالة
+window.closeBirthday = function () {
+  const overlay = document.getElementById('bdayOverlay');
+  if (overlay) overlay.style.display = 'none';
+};
+
 </script>
 </body>
 </html>
