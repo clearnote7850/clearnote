@@ -1699,15 +1699,8 @@ function stuDataRowsHTML(u) {
 
 
 
-function stuXToday() {
-  const p = {};
-  STX_DAY_FMT.formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
-  return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
-}
 
-function stuXNum(n) {
-  return Number(n || 0).toLocaleString("ar-EG");
-}
+
 
 function stuXDate(v) {
   let ms = 0;
@@ -1720,66 +1713,19 @@ function stuXDate(v) {
   });
 }
 
-function stuXFmt(v) {
-  if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "boolean") return v ? "نعم" : "لا";
-  if (typeof v === "number") return stuXNum(v);
-  if (typeof v === "object") {
-    if (typeof v.toMillis === "function" || typeof v.seconds === "number") return stuXDate(v) || "—";
-    if (Array.isArray(v)) return v.length ? v.map((x) => stuXFmt(x)).join("، ") : "—";
-    const parts = Object.entries(v).map(([k, x]) => `${k}: ${stuXFmt(x)}`);
-    return parts.length ? parts.join(" · ") : "—";
-  }
-  return String(v);
-}
+
 
 function stuXGov(code) {
   if (typeof STU_GOV === "undefined") return "";
   return (STU_GOV instanceof Map ? STU_GOV.get(code) : STU_GOV[code]) || "";
 }
 
-function stuXDup(nid) {
-  if (!nid) return 0;
-  let n = 0;
-  stuPriv.forEach((p) => { if (p && p.nationalId === nid) n++; });
-  return n;
-}
 
 
-function stuXShowAvatar(src, name) {
-  if (!src) return;
-  stuXStyles();
-  let box = document.getElementById("stx-lightbox");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "stx-lightbox";
-    box.innerHTML = `
-      <button type="button" class="stx-lb-x" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
-      <img alt="">
-      <div class="stx-lb-name"></div>`;
-    document.body.appendChild(box);
-  }
-  box.querySelector("img").src = src;
-  box.querySelector(".stx-lb-name").textContent = name || "";
-  box.classList.add("active");
-}
+
+
 
 let stxAvatarBound = false;
-function stuXBindAvatar() {
-  if (stxAvatarBound) return;
-  stxAvatarBound = true;
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-stx-avatar]");
-    if (btn) {
-      stuXShowAvatar(btn.dataset.stxAvatar, btn.dataset.stxName);
-      return;
-    }
-    const lb = document.getElementById("stx-lightbox");
-    if (lb && lb.classList.contains("active") && (e.target === lb || e.target.closest(".stx-lb-x"))) {
-      lb.classList.remove("active");
-    }
-  });
-}
 
 /* ===== تفاصيل الطالب: كل البيانات + تحليل العمر + عرض الصورة ===== */
 
