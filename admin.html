@@ -57,6 +57,9 @@
   .empty-box h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--navy); font-weight: 800; }
   .empty-box p { margin: 0; font-size: 12.5px; }
 
+  /* تبويب الاستعادة: يظهر للمدير بس (بعد ما نتأكد من الدور) */
+  body:not(.admin-ready) .admin-only-tab { display: none !important; }
+
   /* ===== شجرة المحتوى ===== */
   .btn-primary-action { background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; }
   .tree-group { margin-bottom: 8px; }
@@ -297,6 +300,7 @@
     <button class="seg-btn active" data-tab="tree" onclick="switchTab('tree')"><i class="fas fa-sitemap"></i><span class="lbl">المحتوى</span></button>
     <button class="seg-btn" data-tab="students" onclick="switchTab('students')"><i class="fas fa-users"></i><span class="lbl">المستخدمون</span></button>
     <button class="seg-btn" data-tab="requests" onclick="switchTab('requests')"><i class="fas fa-inbox"></i><span class="lbl">الطلبات</span><span class="dot" id="reqDot" style="display:none;">0</span></button>
+    <button class="seg-btn admin-only-tab" data-tab="recovery" onclick="switchTab('recovery')"><i class="fas fa-key"></i><span class="lbl">الاستعادة</span></button>
     <button class="seg-btn" data-tab="analytics" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i><span class="lbl">المرصد</span></button>
   </div>
 </div>
@@ -306,6 +310,7 @@
   <div id="treeContainer"></div>
   <div id="studentsContainer" style="display:none;"></div>
   <div id="requestsContainer" style="display:none;"></div>
+  <div id="recoveryContainer" style="display:none;"></div>
   <div id="analyticsContainer" style="display:none;"></div>
 </div>
 
@@ -313,6 +318,7 @@
   <button class="active" data-tab="tree" onclick="switchTab('tree')"><i class="fas fa-sitemap"></i><span>المحتوى</span></button>
   <button data-tab="students" onclick="switchTab('students')"><i class="fas fa-users"></i><span>المستخدمون</span></button>
   <button data-tab="requests" onclick="switchTab('requests')"><i class="fas fa-inbox"></i><span>الطلبات</span><span class="nav-dot" id="reqDotNav">0</span></button>
+  <button class="admin-only-tab" data-tab="recovery" onclick="switchTab('recovery')"><i class="fas fa-key"></i><span>الاستعادة</span></button>
   <button data-tab="analytics" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i><span>المرصد</span></button>
 </nav>
 
@@ -414,6 +420,9 @@ import {
   serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+// تبويب الاستعادة محتاج deleteField لمسح اللينك بعد ما يتبعت
+import { deleteField } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
 // ---------- الحالة العامة ----------
 let treeData = [];
 let allUsers = [];
@@ -434,6 +443,7 @@ const TAB_CONTAINERS = {
   tree: "treeContainer",
   students: "studentsContainer",
   requests: "requestsContainer",
+  recovery: "recoveryContainer",
   analytics: "analyticsContainer"
 };
 
@@ -453,6 +463,9 @@ window.switchTab = function (tab) {
   applyTabVisibility(tab);
   if (tab === "analytics" && typeof window.renderAnalyticsTab === "function") {
     window.renderAnalyticsTab();
+  }
+  if (tab === "recovery" && typeof window.renderRecoveryTab === "function") {
+    window.renderRecoveryTab();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
@@ -511,6 +524,7 @@ onAuth(async (user) => {
   }
 
   currentAdminUid = user.uid;
+  document.body.classList.add("admin-ready");
 
   // إلغاء الاشتراك السابق قبل الاشتراك من جديد
   if (typeof adminNotifUnsub === "function") adminNotifUnsub();
@@ -2813,6 +2827,383 @@ Object.assign(window, {
   rejectDevicePrompt
 });
  
+  /* ============================================================
+   الجزء 5ب من 8 — تبويب الاستعادة (طلبات استعادة كلمة السر)
+   بيقرأ recovery_requests (قراءة للمدير بس حسب القواعد)،
+   و recovery_meta اللي الـ workflow بيكتبها: إيميل الدخول،
+   توثيق الإيميل، وآخر دخول — دي بيانات Firebase Auth ومش
+   متاحة للمتصفح، فاليوم بيوصلها المدير من الـ workflow.
+   اللينك نفسه مش بيتطبع في لوج الـ Actions أبداً.
+   ============================================================ */
+  const REC_STATUS_LABELS = { pending: "بيتولد…", ready: "لينك جاهز", done: "خلص" };
+  const REC_LINK_NOTE = "اللينك صالح ساعة وبيدخل مرة واحدة. ابعته للطالب نفسه بس.";
+
+  let allRecovery = [];
+  let recMeta = new Map();
+  let recPhones = new Map();
+  let recLoaded = false;
+  let recLoading = false;
+  const recBusy = new Set();
+
+  function ensureRecoveryStyles() {
+    if (document.getElementById("rec-styles")) return;
+    const style = document.createElement("style");
+    style.id = "rec-styles";
+    style.textContent = `
+      .rec-summary { grid-template-columns: repeat(3, 1fr); }
+      .rec-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+      .rec-row { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--muted, #5b6472); }
+      .rec-row > span { min-width: 92px; font-weight: 700; flex: 0 0 auto; }
+      .rec-row > b { color: var(--text, #1a1a1a); font-weight: 700; word-break: break-word; min-width: 0; }
+      .rec-row > b.ltr { direction: ltr; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+      .rec-warn {
+        background: #fdecec; border-right: 4px solid var(--red, #b91c1c); color: #8f1d1d;
+        font-size: 12.5px; font-weight: 700; padding: 9px 11px; border-radius: 8px;
+        margin-top: 10px; line-height: 1.65;
+      }
+      .rec-warn i { margin-left: 4px; }
+      .rec-note {
+        background: #fefaf0; border-right: 3px solid var(--accent, #a8741a); color: var(--muted, #5b6472);
+        font-size: 12px; padding: 8px 10px; border-radius: 6px; margin-top: 8px; line-height: 1.6;
+      }
+      .rec-linkbox { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+      .rec-linkbox .rq-btn { flex: 0 0 auto; }
+      .rec-link {
+        flex: 1; min-width: 0; direction: ltr; text-align: left;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+        padding: 9px 10px; border: 1px solid var(--line, #e9ecef); border-radius: 8px;
+        background: var(--bg, #f4f6f8); color: var(--text, #1a1a1a);
+      }
+      .rec-link:focus { outline: 2px solid var(--navy, #152741); outline-offset: 1px; }
+      .rq-btn.rec-btn-ghost { background: var(--bg, #f4f6f8); color: var(--navy, #152741); border: 1px solid var(--line, #e9ecef); }
+      .rq-btn.rec-btn-wait { background: var(--line-soft, #f0f2f5); color: var(--muted, #5b6472); cursor: default; }
+      .rq-btn.rec-btn-danger { background: #fdecec; color: var(--red, #b91c1c); }
+      .rq-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .rq-status.rec-status-done { background: var(--line-soft, #f0f2f5); color: var(--muted, #5b6472); }
+      .rq-card.status-done { border-right: 4px solid var(--line, #e9ecef); }
+      .rec-manual { margin-top: 24px; }
+      .rec-manual > h4 { font-size: 13px; color: var(--navy, #152741); margin: 0 0 10px; }
+      @media (max-width: 420px) {
+        .rec-row > span { min-width: 84px; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function recAgo(ms) {
+    if (!ms) return "—";
+    const diff = Date.now() - ms;
+    if (diff < 0) return "الآن";
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return "من أقل من دقيقة";
+    if (m === 1) return "من دقيقة";
+    if (m === 2) return "من دقيقتين";
+    if (m < 60) return `من ${m} دقايق`;
+    const h = Math.floor(m / 60);
+    if (h === 1) return "من ساعة";
+    if (h === 2) return "من ساعتين";
+    if (h < 24) return `من ${h} ساعات`;
+    const d = Math.floor(h / 24);
+    if (d === 1) return "من يوم";
+    if (d === 2) return "من يومين";
+    if (d < 11) return `من ${d} أيام`;
+    return `من ${d} يوم`;
+  }
+
+  function recCardHTML(it) {
+    const meta = recMeta.get(it.id) || null;
+    const status = ["pending", "ready", "done"].includes(it.status) ? it.status : "pending";
+    const statusCls = status === "ready" ? "rq-status-approved" : status === "done" ? "rec-status-done" : "rq-status-pending";
+    const cardCls = status === "ready" ? "status-approved" : status === "done" ? "status-done" : "status-pending";
+    const createdMs = reqToMillis(it.createdAt);
+    const busy = recBusy.has(it.id);
+
+    const email = meta && meta.email ? String(meta.email) : "";
+    const matchedUid = meta && meta.uid ? String(meta.uid) : "";
+    const storedPhone = matchedUid ? (recPhones.get(matchedUid) || "") : "";
+    const phone = String(it.phone || "");
+    const mismatch = Boolean(matchedUid && storedPhone && phone !== storedPhone);
+    const matchCount = meta && typeof meta.matchCount === "number" ? meta.matchCount : null;
+    const link = typeof it.link === "string" ? it.link : "";
+    const linkExpired = link && reqToMillis(it.linkExpiresAt) > 0 && reqToMillis(it.linkExpiresAt) < Date.now();
+
+    let warn = "";
+    if (mismatch) {
+      warn = `<div class="rec-warn"><i class="fas fa-triangle-exclamation"></i>الرقم اللي في الطلب (${escapeHtml(phone)}) مش هو الرقم المسجل على الحساب دلوقتي (${escapeHtml(storedPhone)}). دي حالة استيلاء على حساب محتملة — متبعتش أي لينك قبل ما تتأكد من الطالب بنفسه.</div>`;
+    } else if (matchCount === 0) {
+      warn = `<div class="rec-warn"><i class="fas fa-circle-question"></i>مفيش حساب مطابق للرقم ده. راجع الرقم مع الطالب، أو اعمله لينك يدوي من إيميله.</div>`;
+    } else if (matchCount !== null && matchCount > 1) {
+      warn = `<div class="rec-warn"><i class="fas fa-users"></i>فيه ${matchCount} حسابات مسجلين بنفس الرقم — حدد الحساب بنفسك قبل أي لينك.</div>`;
+    }
+
+    const accountRows = matchedUid
+      ? `<div class="rec-row"><span>إيميل الدخول</span><b class="ltr">${escapeHtml(email || "—")}</b></div>
+         <div class="rec-row"><span>الإيميل موثّق</span><b>${meta.emailVerified ? "أيوه" : "لأ"}</b></div>
+         <div class="rec-row"><span>آخر دخول</span><b>${meta.lastSignInAt ? recAgo(reqToMillis(meta.lastSignInAt)) : "مش معروف"}</b></div>
+         <div class="rec-row"><span>رقم الحساب</span><b class="ltr">${escapeHtml(storedPhone || "مش مسجل")}</b></div>`
+      : `<div class="rec-row"><span>الحساب</span><b>${matchCount === 0
+          ? "مفيش حساب متطابق"
+          : matchCount !== null && matchCount > 1
+            ? "أكتر من حساب — محتاج تحديد"
+            : "هيظهر بعد أول دورة للـ workflow"}</b></div>`;
+
+    const linkBlock = link
+      ? `<div class="rec-linkbox">
+           <input class="rec-link" readonly value="${escapeHtml(link)}" title="${escapeHtml(link)}" aria-label="لينك الاستعادة">
+           <button type="button" class="rq-btn rec-btn-ghost" data-act="copyLink" ${busy ? "disabled" : ""}><i class="fas fa-copy"></i> نسخ</button>
+         </div>
+         <div class="rec-note">${REC_LINK_NOTE}</div>`
+      : "";
+
+    const expiredWarn = linkExpired
+      ? `<div class="rec-warn"><i class="fas fa-clock"></i>اللينك ده انتهت صلاحيته (أكتر من ساعة). اعمل واحد جديد قبل ما تبعته.</div>`
+      : "";
+
+    const actions = `
+      <div class="rq-actions">
+        <button type="button" class="rq-btn rec-btn-ghost" data-act="copyEmail" ${(!email || busy) ? "disabled" : ""}><i class="fas fa-envelope"></i> نسخ الإيميل</button>
+        ${status === "pending"
+          ? `<button type="button" class="rq-btn rec-btn-wait" disabled><i class="fas fa-hourglass-half"></i> بيتولد…</button>`
+          : `<button type="button" class="rq-btn rec-btn-ghost" data-act="remint" ${busy ? "disabled" : ""}><i class="fas fa-rotate"></i> اعمل لينك</button>`}
+        <button type="button" class="rq-btn rec-btn-ghost" data-act="copyLink" ${(!link || busy) ? "disabled" : ""}><i class="fas fa-link"></i> نسخ اللينك</button>
+        <button type="button" class="rq-btn rq-approve" data-act="done" ${(status === "done" || busy) ? "disabled" : ""}><i class="fas fa-check"></i> خلصت</button>
+        <button type="button" class="rq-btn rec-btn-danger" data-act="del" ${busy ? "disabled" : ""}><i class="fas fa-trash"></i> امسح</button>
+      </div>`;
+
+    return `
+      <article class="rq-card rec-card ${cardCls}" data-rec-id="${escapeHtml(it.id)}">
+        <div class="rq-card-head">
+          <span class="rq-type-icon"><i class="fas fa-key"></i></span>
+          <span class="rq-card-title">${escapeHtml(it.name || "بدون اسم")}</span>
+          <span class="rq-status ${statusCls}">${REC_STATUS_LABELS[status]}</span>
+        </div>
+        <div class="rq-card-meta">
+          <span dir="ltr"><b>${escapeHtml(phone || "—")}</b></span>
+          <span>كود الطالب: <b>${escapeHtml(String(it.studentCode || "—"))}</b></span>
+          <span>· ${recAgo(createdMs)}</span>
+        </div>
+        <div class="rec-rows">${accountRows}</div>
+        ${warn}
+        ${expiredWarn}
+        ${linkBlock}
+        ${actions}
+      </article>`;
+  }
+
+  function recManualHTML() {
+    const rows = [...recMeta.entries()]
+      .filter(([, m]) => m && m.kind === "manual")
+      .sort((a, b) => reqToMillis(b[1].createdAt) - reqToMillis(a[1].createdAt));
+    if (!rows.length) return "";
+
+    return `
+      <div class="rec-manual">
+        <h4>لينكات يدوية</h4>
+        <div class="rq-list">
+          ${rows.map(([id, m]) => `
+            <article class="rq-card rec-card status-done" data-manual-id="${escapeHtml(id)}">
+              <div class="rq-card-head">
+                <span class="rq-type-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+                <span class="rq-card-title" dir="ltr">${escapeHtml(m.email || "—")}</span>
+                <span class="rq-status rec-status-done">${recAgo(reqToMillis(m.createdAt))}</span>
+              </div>
+              <div class="rec-linkbox">
+                <input class="rec-link" readonly value="${escapeHtml(m.link || "")}" title="${escapeHtml(m.link || "")}" aria-label="لينك يدوي">
+                <button type="button" class="rq-btn rec-btn-ghost" data-act="copyManualLink" data-manual-id="${escapeHtml(id)}"><i class="fas fa-copy"></i> نسخ</button>
+              </div>
+              <div class="rec-note">${REC_LINK_NOTE}</div>
+            </article>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderRecovery() {
+    const box = document.getElementById("recoveryContainer");
+    if (!box) return;
+    ensureRequestStyles();
+    ensureRecoveryStyles();
+
+    if (recLoading && !recLoaded) {
+      box.innerHTML = `<div class="empty-box"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ التحميل...</div>`;
+      return;
+    }
+
+    const counts = { pending: 0, ready: 0, done: 0 };
+    allRecovery.forEach(it => { counts[it.status] = (counts[it.status] || 0) + 1; });
+
+    const summaryHTML = `
+      <div class="rq-toolbar">
+        <div class="rq-summary rec-summary">
+          <div class="rq-sum-item"><i class="fas fa-hourglass-half"></i><b>${counts.pending}</b><span>بيتولد</span></div>
+          <div class="rq-sum-item"><i class="fas fa-link"></i><b>${counts.ready}</b><span>لينك جاهز</span></div>
+          <div class="rq-sum-item"><i class="fas fa-check"></i><b>${counts.done}</b><span>خلص</span></div>
+        </div>
+      </div>`;
+
+    const listHTML = allRecovery.length
+      ? allRecovery.map(recCardHTML).join("")
+      : `<div class="rq-empty"><i class="fas fa-key"></i><p>مفيش طلبات استعادة.</p></div>`;
+
+    box.innerHTML = `${summaryHTML}<div class="rq-list">${listHTML}</div>${recManualHTML()}`;
+  }
+
+  async function loadRecoveryData(force = false) {
+    if (recLoading) return;
+    if (recLoaded && !force) return;
+    recLoading = true;
+    renderRecovery();
+
+    try {
+      const [reqSnap, metaSnap] = await Promise.all([
+        getDocs(collection(db, "recovery_requests")),
+        getDocs(collection(db, "recovery_meta")).catch(() => null)
+      ]);
+
+      allRecovery = reqSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      allRecovery.sort((a, b) => reqToMillis(b.createdAt) - reqToMillis(a.createdAt));
+
+      recMeta = new Map();
+      if (metaSnap) metaSnap.forEach(d => recMeta.set(d.id, d.data()));
+
+      const uids = [...new Set([...recMeta.values()].map(m => (m && m.uid) || "").filter(Boolean))];
+      recPhones = new Map();
+      await Promise.all(uids.map(async (uid) => {
+        try {
+          const s = await getDoc(doc(db, "users", uid, "contact", "phone"));
+          if (s.exists()) recPhones.set(uid, String(s.data().value || ""));
+        } catch (e) {
+          // مفيش قراءة للرقم: منعرضهوش
+        }
+      }));
+
+      recLoaded = true;
+    } catch (e) {
+      console.error("[recovery]", e);
+      const box = document.getElementById("recoveryContainer");
+      if (box) {
+        box.innerHTML = `<div class="rq-empty"><i class="fas fa-triangle-exclamation"></i><p>تعذّر تحميل طلبات الاستعادة</p></div>`;
+      }
+    } finally {
+      recLoading = false;
+      renderRecovery();
+    }
+  }
+
+  async function recCopy(text, okMsg) {
+    if (!text) { showToast("مفيش حاجة تنسخها", "error"); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(okMsg);
+    } catch (e) {
+      showToast("مقدرتش أنسخ — انسخ من الخانة يدوي", "error");
+    }
+  }
+
+  async function recRun(id, fn) {
+    if (recBusy.has(id)) return;
+    recBusy.add(id);
+    renderRecovery();
+    try {
+      await fn();
+    } catch (e) {
+      console.error("[recovery]", e);
+      showToast("فشل التنفيذ: " + (e.message || "خطأ"), "error");
+    } finally {
+      recBusy.delete(id);
+      renderRecovery();
+    }
+  }
+
+  function bindRecoveryEvents() {
+    const box = document.getElementById("recoveryContainer");
+    if (!box || box.dataset.recBound === "1") return;
+    box.dataset.recBound = "1";
+
+    box.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn || btn.disabled) return;
+      const act = btn.dataset.act;
+
+      if (act === "copyManualLink") {
+        const m = recMeta.get(btn.dataset.manualId);
+        await recCopy((m && m.link) || "", "اتنسخ اللينك");
+        return;
+      }
+
+      const card = btn.closest("[data-rec-id]");
+      if (!card) return;
+      const id = card.dataset.recId;
+      const item = allRecovery.find(x => x.id === id);
+      if (!item) return;
+      const meta = recMeta.get(id) || null;
+
+      if (act === "copyEmail") {
+        await recCopy((meta && meta.email) || "", "اتنسخ الإيميل");
+        return;
+      }
+
+      if (act === "copyLink") {
+        await recCopy(item.link || "", "اتنسخ اللينك");
+        return;
+      }
+
+      if (act === "remint") {
+        if (!confirm("هيتشال اللينك الحالي والطلب يرجع «بيتولد…» لحد ما الـ workflow يعمل واحد جديد (خلال 5 دقايق). نكمل؟")) return;
+        await recRun(id, async () => {
+          await updateDoc(doc(db, "recovery_requests", id), {
+            status: "pending",
+            link: deleteField(),
+            linkExpiresAt: deleteField()
+          });
+          item.status = "pending";
+          delete item.link;
+          delete item.linkExpiresAt;
+          showToast("رجع للانتظار — لينك جديد خلال 5 دقايق");
+        });
+        return;
+      }
+
+      if (act === "done") {
+        await recRun(id, async () => {
+          await updateDoc(doc(db, "recovery_requests", id), {
+            status: "done",
+            handledAt: serverTimestamp()
+          });
+          item.status = "done";
+          showToast("اتقفل كـ خلص ✓");
+        });
+        return;
+      }
+
+      if (act === "del") {
+        if (!confirm("هتمسح الطلب نهائياً من قاعدة البيانات. متأكد؟")) return;
+        await recRun(id, async () => {
+          await deleteDoc(doc(db, "recovery_requests", id));
+          allRecovery = allRecovery.filter(x => x.id !== id);
+          showToast("اتمسح");
+        });
+      }
+    });
+  }
+
+  window.renderRecoveryTab = function () {
+    bindRecoveryEvents();
+    loadRecoveryData();
+    renderRecovery();
+  };
+
   /* ============================================================
    الجزء 6 من 8 — المرصد (التحليلات)
    يقرأ البيانات من window.MarsadSource الذي يوفّره js/marsad-data.js

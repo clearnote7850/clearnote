@@ -1,6 +1,6 @@
 // ClearNote shared.js v5.0 — Privacy split (sensitive fields separated)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, collection, getDocs, addDoc, query, where, orderBy, limit, startAfter, onSnapshot, writeBatch, increment, arrayUnion, arrayRemove, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const firebaseConfig = {
@@ -214,6 +214,87 @@ export function onAuth(cb) {
 
 export function isAdmin(u) { return u && u.role === 'admin'; }
 export function goTo(page) { window.location.href = page; }
+
+/* ============================================================
+   Account recovery & email verification
+   ============================================================ */
+export const APP_URL = (function () {
+  /* العنوان بيتحسب من مكان الصفحة نفسها، عشان نفس النسخة تشتغل على أي دومين
+     وترجع الطالب لنفس المكان اللي دخل منه. */
+  try {
+    const u = new URL(window.location.href);
+    return u.origin + u.pathname.replace(/[^/]*$/, '');
+  } catch (e) {
+    return 'https://clearnote7850.github.io/veos/';
+  }
+})();
+
+/**
+ * رسائل أخطاء Firebase بالعربي — مصدر واحد لكل الشاشات (دخول، تسجيل، تغيير إيميل).
+ * ملاحظة: مع Email Enumeration Protection الخطأ بيرجع invalid-credential بدل user-not-found.
+ */
+export function authErrorAr(err) {
+  const code = (err && err.code) || '';
+  const msgs = {
+    'auth/invalid-credential': 'الإيميل أو كلمة المرور مش صح',
+    'auth/invalid-login-credentials': 'الإيميل أو كلمة المرور مش صح',
+    'auth/wrong-password': 'الإيميل أو كلمة المرور مش صح',
+    'auth/user-not-found': 'الإيميل أو كلمة المرور مش صح',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرب تاني',
+    'auth/network-request-failed': 'النت مش شغال. اتأكد من الاتصال وجرب تاني',
+    'auth/email-already-in-use': 'الإيميل ده مسجل قبل كده، جرب تدخل بيه',
+    'auth/weak-password': 'كلمة المرور ضعيفة، خليها 6 حروف على الأقل',
+    'auth/invalid-email': 'الإيميل مش مكتوب صح',
+    'auth/missing-email': 'اكتب الإيميل الأول',
+    'auth/missing-password': 'اكتب كلمة المرور',
+    'auth/invalid-password': 'كلمة المرور مش صح',
+    'auth/user-disabled': 'الحساب ده موقوف، كلمنا من صفحة المساعدة',
+    'auth/requires-recent-login': 'لازم تدخل تاني عشان نتأكد إنك صاحب الحساب',
+    'auth/unauthorized-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/invalid-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/missing-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/operation-not-allowed': 'الطريقة دي مش متاحة دلوقتي، كلمنا من صفحة المساعدة',
+    'auth/internal-error': 'حصل خطأ عندنا، جرب تاني بعد شوية'
+  };
+  return msgs[code] || 'حصل خطأ، جرب تاني';
+}
+
+/** يبعت لينك تغيير كلمة المرور، والرجوع بيكون على index.html?reset=1 */
+export function sendPasswordReset(email) {
+  return sendPasswordResetEmail(auth, email, {
+    url: APP_URL + '?reset=1',
+    handleCodeInApp: false
+  }).catch(function (err) {
+    /* لو دومين الرجوع مش متسجل في المشروع، بنبعت اللينك من غير continueUrl
+       عشان الطالب يقدر يغير كلمة المرور من صفحة Firebase الافتراضية. */
+    const code = (err && err.code) || '';
+    if (code === 'auth/unauthorized-continue-uri' || code === 'auth/invalid-continue-uri') {
+      return sendPasswordResetEmail(auth, email);
+    }
+    throw err;
+  });
+}
+
+/** يبعت إيميل التأكيد للإيميل الحالي (المستخدم لازم يكون داخل) */
+export function sendVerifyEmail() {
+  if (!auth.currentUser) return Promise.reject(new Error('لازم تدخل الأول'));
+  return sendEmailVerification(auth.currentUser);
+}
+
+/**
+ * طلب استعادة حساب من غير تسجيل دخول.
+ * شكل الوثيقة ثابت ومتفق عليه مع لوحة الإدارة: name, phone, studentCode, createdAt, status
+ */
+export function submitRecoveryRequest({ name, phone, studentCode = '' }) {
+  const ref = doc(collection(db, 'recovery_requests'));
+  return setDoc(ref, {
+    name,
+    phone,
+    studentCode,
+    createdAt: serverTimestamp(),
+    status: 'pending'
+  }).then(() => ref.id);
+}
 
 /* ============================================================
    Sensitive data (privacy split)
