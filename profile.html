@@ -1204,15 +1204,9 @@ async function loadSubsAndDevices() {
     });
   } catch (e) { console.warn('devices listener failed:', e); }
   try {
-    // كاش فوري ثم اشتراك حقيقي: عناوين الاشتراكات ما تبقاش قديمة
-    try {
-      const raw = localStorage.getItem('cn-tree-v2');
-      const o = raw ? JSON.parse(raw) : null;
-      if (o && Array.isArray(o.nodes) && o.nodes.length) { contentTree = o.nodes; renderSubs(); }
-    } catch (e) { /* ignore */ }
+    // اشتراك حقيقي: عناوين الاشتراكات ما تبقاش قديمة
     onSnapshot(collection(db, 'content_tree'), (snap) => {
       contentTree = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      try { localStorage.setItem('cn-tree-v2', JSON.stringify({ at: Date.now(), nodes: contentTree })); } catch (e) {}
       renderSubs();
     }, (e) => console.warn('content_tree listener failed:', e));
   } catch (e) { console.warn('content_tree load failed:', e); }

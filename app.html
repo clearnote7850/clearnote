@@ -465,26 +465,10 @@ function afterIntro(fn) {
   obs.observe(document.body, { childList: true, subtree: false });
 }
 
-/* ===== المحتوى: كاش + مزامنة حقيقية =====
-   الشجرة بتتحفظ في localStorage بعد كل تحديث، فأول ما الصفحة تفتح
-   بتترسم من النسخة المحفوظة فورًا، وبعدها onSnapshot بيجيب أي تغيير
-   من لوحة التحكم ويحدّث اللي على الشاشة من غير ما المستخدم يعمل حاجة. */
-const TREE_CACHE_KEY = 'cn-tree-v2';
+/* ===== المحتوى: مزامنة حقيقية =====
+   onSnapshot بدل قراءة واحدة: أي تعديل من لوحة التحكم يوصل للصفحة
+   المفتوحة ويحدّث اللي على الشاشة من غير إعادة تحميل. */
 let treeUnsub = null;
-
-function readTreeCache() {
-  try {
-    const raw = localStorage.getItem(TREE_CACHE_KEY);
-    const o = raw ? JSON.parse(raw) : null;
-    const nodes = o && Array.isArray(o.nodes) ? o.nodes : [];
-    nodes.sort((a, b) => (a.order || 0) - (b.order || 0));
-    return nodes;
-  } catch (e) { return []; }
-}
-
-function writeTreeCache(nodes) {
-  try { localStorage.setItem(TREE_CACHE_KEY, JSON.stringify({ at: Date.now(), nodes })); } catch (e) { /* ignore */ }
-}
 
 function treeStamp(nodes) {
   return nodes.map(n => n.id + ':' + (n.title || '') + ':' + (n.order || 0) + ':' + (n.access || '')).join('|');
@@ -498,7 +482,6 @@ function startTreeSync() {
     next.sort((a, b) => (a.order || 0) - (b.order || 0));
     const nextStamp = treeStamp(next);
     treeData = next;
-    writeTreeCache(next);
     if (nextStamp === stamp) return;
     stamp = nextStamp;
     try { renderHome(); } catch (e) { /* ignore */ }
@@ -532,10 +515,7 @@ onAuth(async (user, userData) => {
   }).catch(e => console.warn('device check failed:', e));
 
   let errors = [];
-  // الكاش أولاً: الشجرة تظهر من آخر نسخة محفوظة قبل ما الشبكة ترد
-  const cachedTree = readTreeCache();
-  if (cachedTree.length) { treeData = cachedTree; }
-  // وبعدها اشتراك حقيقي: أي تعديل من لوحة التحكم يوصل هنا من غير إعادة تحميل
+  // اشتراك حقيقي: أي تعديل من لوحة التحكم يوصل هنا من غير إعادة تحميل
   try { startTreeSync(); }
   catch (e) { console.warn('tree sync failed:', e); errors.push('المحتوى'); }
 
