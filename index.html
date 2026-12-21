@@ -701,6 +701,9 @@
 /* ---------- ستارة التحميل: جوه الصفحة، قبل أي ملف خارجي ---------- */
 #cnuBoot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f6f8;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;pointer-events:none;transition:background .3s ease,opacity .3s ease}
 #cnuBoot.is-clear{background:transparent}
+/* صفحة الدخول: السطح تحتها كحلي، فالمؤشر يقلب أبيض لحظة ما الستارة تتشال */
+#cnuBoot .cnu-loader{transition:color 220ms ease}
+#cnuBoot.is-clear .cnu-loader{color:#fff}
 #cnuBoot.is-clear .cnu-boot-t{opacity:0}
 #cnuBoot.is-gone{opacity:0}
 .cnu-boot-t{margin:0;font-size:13px;font-weight:700;color:#5b6472;transition:opacity .22s ease}

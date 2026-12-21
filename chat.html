@@ -117,6 +117,8 @@
   .lo-core{transform:scale(.8);opacity:.55}
   .lo-halo{opacity:0}
 }
+/* الوضع الليلي: الستارة بتبقى غامقة، فالمؤشر يقلب أبيض */
+html[data-theme="dark"] #csBoot .cnu-loader{color:#fff}
 </style>
   <noscript>
     <div class="cs-boot is-error">
@@ -149,7 +151,7 @@
       },
       // عدّل المسارات إن اختلفت أسماء الصفحات في المشروع
       routes: Object.freeze({
-        login: 'login.html',
+        login: 'index.html',
         profile: (uid) => `profile.html?uid=${encodeURIComponent(uid)}`,
         newChat: 'search.html?mode=chat'
       })
