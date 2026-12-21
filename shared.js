@@ -514,28 +514,115 @@ export function canViewField(field, targetUser, viewerUid, isFollowing) {
   return false;
 }
 /* ============================================================
-   Subscriptions
+   Subscriptions — باقة المواد (صفحة الاشتراك)
+   سعر المادة في القائمة 15 جنيه، وبعد خصم 33% بتصير 10 جنيه،
+   وأقل اشتراك 3 مواد = 30 جنيه. الرقم اللي الطالب بيحوّل عليه
+   هو رقم المحفظة الوحيد اللي بيظهر في الصفحة.
    ============================================================ */
-export async function requestSubscription(uid, userName, subjectId, subjectName, notes) {
+export const SUBJECT_LIST_PRICE = 15;
+export const SUBJECT_PRICE = 10;
+export const SUBJECT_DISCOUNT_PERCENT = 33;
+export const MIN_SUBJECTS = 3;
+export const SUBSCRIPTION_WALLET = '01127875903';
+
+/* المواد المعروضة للاشتراك، مرتبة أبجدي بالإنجليزي.
+   ar هو الاسم اللي بيطابق عنوان المادة في شجرة المحتوى،
+   وaliases بتغطي اختلافات الكتابة (كيميا/كيمياء، ى/ي، ة/ه). */
+export const SUBJECT_CATALOG = [
+  { en: 'Anatomy',             ar: 'أناتومي',             aliases: ['تشريح'] },
+  { en: 'Biochemistry',        ar: 'كيميا حيوي',           aliases: ['كيمياء حيوي', 'كيمياء حيوية', 'كيميا حيوية'] },
+  { en: 'Biology',             ar: 'بايولوجي',             aliases: ['بيولوجي', 'أحياء'] },
+  { en: 'Biophysics',          ar: 'فيزياء حيوي',          aliases: ['فيزياء حيوية', 'فيزيا حيوي'] },
+  { en: 'General Chemistry',   ar: 'كيميا عام',            aliases: ['كيمياء عام', 'كيمياء عامة', 'كيميا عامة'] },
+  { en: 'Genetic Engineering', ar: 'هندسة وراثية',         aliases: ['هندسة وراثيه'] },
+  { en: 'Histology',           ar: 'هيستولوجي',            aliases: ['هيستولوجى', 'أنسجة'] },
+  { en: 'Physiology',          ar: 'فيسيولوجي',            aliases: ['فيسيولوجى', 'فسيولوجي'] },
+  { en: 'Social Issues',       ar: 'قضايا مجتمعية',        aliases: ['قضايا مجتمعيه'] }
+];
+
+/* توحيد شكل الاسم العربي قبل المطابقة: نشيل التشكيل والتطويل،
+   ونوحّد الألف والياء والتاء المربوطة، ونشيل المسافات والرموز. */
+export function normalizeSubjectTitle(value) {
+  return String(value || '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/^ال/, '')
+    .replace(/[\s\-_/.,()]+/g, '')
+    .toLowerCase();
+}
+
+/* بيربط كل مادة في القائمة بعقدة المادة في شجرة المحتوى.
+   بيرجع 9 عناصر بنفس ترتيب القائمة؛ العنصر اللي ملقاش عقدة
+   بيرجع بـ node: null عشان الصفحة تعرضه «غير متاح» بدل ما تخفيه. */
+export function matchCatalogSubjects(treeNodes) {
+  const nodes = (Array.isArray(treeNodes) ? treeNodes : []).filter(n => n && n.type === 'subject');
+  const used = new Set();
+  return SUBJECT_CATALOG.map(entry => {
+    const keys = [entry.ar, entry.en, ...(entry.aliases || [])]
+      .map(normalizeSubjectTitle)
+      .filter(k => k.length >= 4);
+    const node = nodes.find(n => {
+      if (used.has(n.id)) return false;
+      const title = normalizeSubjectTitle(n.title);
+      if (!title) return false;
+      return keys.some(k => title === k || title.includes(k) || k.includes(title));
+    });
+    if (node) used.add(node.id);
+    return { en: entry.en, ar: entry.ar, node: node || null };
+  });
+}
+
+export function subscriptionTotal(subjectCount) {
+  return Math.max(0, Number(subjectCount) || 0) * SUBJECT_PRICE;
+}
+
+/**
+ * إرسال طلب اشتراك في مجموعة مواد (صفحة الاشتراك).
+ * subjects: [{ id, title }] — المواد المختارة من شجرة المحتوى.
+ * بيتسجّل في subscription_requests بنفس شكل الطلبات القديمة،
+ * مع subjectIds/subjectNames/totalAmount عشان لوحة التحكم تفعّلهم كلهم.
+ */
+export async function requestSubjectSubscription(uid, userName, subjects, notes) {
+  const list = (Array.isArray(subjects) ? subjects : []).filter(s => s && s.id);
+  if (list.length < MIN_SUBJECTS) throw new Error(`أقل اشتراك ${MIN_SUBJECTS} مواد`);
+  const subjectIds = list.map(s => s.id);
+  const subjectNames = list.map(s => s.title || 'مادة');
+  const total = subscriptionTotal(subjectIds.length);
   const ref = doc(collection(db, 'subscription_requests'));
   await setDoc(ref, {
-    id: ref.id, uid, userName, subjectId, subjectName, notes,
-    status: 'pending', createdAt: serverTimestamp()
+    id: ref.id, uid, userName,
+    subjectIds, subjectNames, subjectCount: subjectIds.length,
+    listPricePerSubject: SUBJECT_LIST_PRICE,
+    pricePerSubject: SUBJECT_PRICE,
+    discountPercent: SUBJECT_DISCOUNT_PERCENT,
+    totalAmount: total,
+    subjectName: subjectNames.join('، '),
+    notes, status: 'pending', createdAt: serverTimestamp()
   });
   await createAdminNotification(
     'new_subscription_request', 'طلب اشتراك جديد',
-    `${userName} يطلب الاشتراك في "${subjectName}"`,
+    `${userName} يطلب الاشتراك في ${subjectIds.length} مواد بمبلغ ${total} جنيه: ${subjectNames.join('، ')}`,
     'admin.html', { reqId: ref.id, uid, kind: 'subscription' }
   ).catch(() => {});
   return ref.id;
 }
 
-export async function activateSubscription(uid, subjectId, durationDays = 30) {
+/* تفعيل كل مواد الطلب مرة واحدة، كل مادة بوثيقة اشتراك مستقلة
+   (نفس مفتاح subscriptions اللي البرنامج بيفتح بيه الدروس). */
+export async function activateSubjectSubscriptions(uid, subjectIds, durationDays = 30) {
+  const ids = (Array.isArray(subjectIds) ? subjectIds : []).filter(Boolean);
+  if (!uid || !ids.length) return;
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + durationDays);
-  await setDoc(doc(db, 'subscriptions', `${uid}_${subjectId}`), {
-    uid, subjectId, status: 'active', createdAt: serverTimestamp(), expiresAt
+  const batch = writeBatch(db);
+  ids.forEach(subjectId => {
+    batch.set(doc(db, 'subscriptions', `${uid}_${subjectId}`), {
+      uid, subjectId, status: 'active', createdAt: serverTimestamp(), expiresAt
+    });
   });
+  await batch.commit();
 }
 
 /* ============================================================
