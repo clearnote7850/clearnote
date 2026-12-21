@@ -1584,6 +1584,28 @@ async function addDaily(uid, date, inc) {
   }, { merge: true });
 }
 
+// مصدر الوصول: المرصد بيقراه من مسار جلسة المنصة بصيغة app:<source>
+// والمفاتيح المعروفة: direct / search / share / invite / link
+function arrivalSource() {
+  try {
+    const cached = sessionStorage.getItem('cn_src');
+    if (cached) return cached;
+    const params = new URLSearchParams(location.search);
+    const explicit = (params.get('src') || params.get('utm_source') || '').toLowerCase();
+    const ref = document.referrer || '';
+    let src = 'direct';
+    if (explicit) src = explicit;
+    else if (!ref) src = 'direct';
+    else if (params.get('node')) src = 'share';
+    else if (/google\.|bing\.|yahoo\.|duckduckgo\./i.test(ref)) src = 'search';
+    else if (/invite/i.test(ref)) src = 'invite';
+    else src = 'link';
+    if (!['direct', 'search', 'share', 'invite', 'link'].includes(src)) src = 'link';
+    sessionStorage.setItem('cn_src', src);
+    return src;
+  } catch (e) { return 'direct'; }
+}
+
 // ---------- جلسات التتبع ----------
 // تفتح وثيقة جلسة جديدة في study_sessions
 async function openTrackDoc(kind, path) {
@@ -1647,7 +1669,7 @@ async function startPlatformSession() {
   if (platformTrack || !getTrackUid()) return;
   if (Date.now() - lastStartFailAt < SYNC_RETRY_MS) return;
   platformTrack = { pendingSec: 0, total: 0 }; // حارس يمنع الفتح المتكرر أثناء الكتابة
-  const t = await openTrackDoc('platform', 'app');
+  const t = await openTrackDoc('platform', 'app:' + arrivalSource());
   platformTrack = t;
   if (!t) lastStartFailAt = Date.now();
   if (t && !birthdayChecked) {
