@@ -6,28 +6,777 @@
 <title>ClearNote — منصة المذاكرة</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/polish.css">
+<script src="js/polish.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ========== ClearNote — login surface (ink & paper) ==========
+     Visual layer only. Every id, function, field and the module import
+     in this file are the ones the platform already uses. */
+  :root{
+    --seam:300px;
+    --paper:#FCFCFC;
+    --ink:#111D2E;
+    --ink-deep:#0D1726;
+    --muted:#7E8B99;
+    --gold:#916720;
+    --ink-soft:rgba(17,29,46,.62);
+    --hair:#DDE0E6;
+    --paper-soft:rgba(252,252,252,.62);
+    --paper-hair:rgba(252,252,252,.28);
+    --font-login:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  html,body{background:var(--paper)}
+  body{
+    font-family:var(--font-login);
+    color:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  html,body,button,input,select,a,label{-webkit-tap-highlight-color:transparent}
+  button,input,select{outline:none}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:none}
+
+  /* ---------- the sheet ---------- */
+  .auth-screen{
+    position:fixed; inset:0;
+    height:100vh; height:100dvh;
+    min-height:0;
+    display:flex; align-items:stretch; justify-content:flex-start;
+    background:var(--paper);
+    padding:0;
+    overflow:hidden;
+  }
+  .auth-screen::before{content:none!important;display:none!important}
+  .auth-screen .auth-box{
+    position:relative;
+    display:flex; flex-direction:column;
+    width:100%; max-width:none; height:100%;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    padding:0; margin:0;
+    animation:none;
+  }
+  .auth-screen .auth-box::before{content:none!important;display:none!important}
+
+  /* ---------- the clock: squares of the same ink ---------- */
+  :root{--cell:4px}
+  .clock{
+    display:flex; align-items:center; justify-content:center;
+    gap:8px; margin-top:16px;
+    opacity:.86; direction:ltr;
+  }
+  .digit{
+    display:grid;
+    grid-template-columns:repeat(3,var(--cell));
+    grid-template-rows:repeat(5,var(--cell));
+    gap:2px;
+  }
+  .cell{
+    width:var(--cell); height:var(--cell);
+    background:var(--ink);
+    opacity:0;
+    transition:opacity 620ms var(--ease);
+  }
+  .cell.on{opacity:1}
+  .colon{
+    display:flex; flex-direction:column; justify-content:space-around;
+    height:calc(var(--cell) * 7);
+    padding:2px 0;
+  }
+  .colon i{
+    width:var(--cell); height:var(--cell);
+    background:var(--ink);
+    opacity:0;
+    transition:opacity 620ms var(--ease);
+  }
+  .colon i.on{opacity:1}
+
+  /* ---------- paper band: lockup and tabs ---------- */
+  .paper-band{
+    flex:0 0 auto;
+    height:var(--seam);
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding:0 26px 14px;
+    background:var(--paper);
+    overflow:hidden;
+  }
+  .seam-ready .paper-band{transition:height 700ms var(--ease)}
+  .paper-band .brand{text-align:center;margin:0}
+  .brand-name{
+    font-family:var(--font-login);
+    font-size:34px; line-height:1; font-weight:500;
+    letter-spacing:.02em; color:var(--ink);
+    direction:ltr; white-space:nowrap;
+    animation:cnInk 620ms var(--ease) both;
+  }
+  .brand-name span{color:var(--ink);font-weight:600}
+  .brand-sub{
+    margin:12px 0 0;
+    font-size:12px; font-weight:400; letter-spacing:.06em; line-height:1.5;
+    color:var(--ink-soft);
+    animation:cnInk 620ms var(--ease) 90ms both;
+  }
+  .paper-band .auth-tabs{
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    gap:34px;
+    margin:30px 0 0; padding:0;
+    background:none; border:0; border-radius:0;
+    animation:cnInk 620ms var(--ease) 160ms both;
+  }
+  .paper-band .auth-tab{
+    position:relative;
+    flex:0 0 auto;
+    min-height:56px;
+    padding:0 10px 9px; margin:0 -10px;
+    display:inline-flex; align-items:flex-end; justify-content:center;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    font-family:var(--font-login);
+    font-size:15px; font-weight:400; letter-spacing:.01em;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:color 420ms var(--ease);
+  }
+  .paper-band .auth-tab.active{
+    background:none; box-shadow:none;
+    color:var(--ink); font-weight:600;
+  }
+  .paper-band .auth-tab::after{
+    content:""; position:absolute; left:0; right:0; bottom:0;
+    height:2px; background:var(--ink);
+    transform:scaleX(0); transform-origin:right center;
+    opacity:0;
+    transition:transform 520ms var(--ease),opacity 300ms linear;
+  }
+  .paper-band .auth-tab.active::after{transform:scaleX(1);opacity:1}
+  .paper-band .auth-tab:active{opacity:.72}
+
+  /* ---------- the seam ---------- */
+  .seam{
+    display:block; width:100%; height:160px; flex:0 0 auto;
+    margin-top:0;
+    color:var(--ink);
+    pointer-events:none;
+    animation:cnSeam 820ms var(--ease) both;
+  }
+  .seam path{fill:currentColor}
+
+  /* ---------- ink field: the form ---------- */
+  .ink{
+    position:relative;
+    flex:1 1 auto; min-height:0;
+    display:flex; flex-direction:column;
+    background:var(--ink);
+    color:var(--paper);
+    padding:0 26px calc(24px + env(safe-area-inset-bottom,0px));
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .ink > *{width:100%; max-width:430px; margin-inline:auto}
+  .ink .auth-form.active{margin-bottom:0}
+  .is-signup .ink .auth-foot{opacity:0;pointer-events:none}
+  .is-signup .ink .auth-form label{margin-top:22px}
+  .is-signup .ink .signup-step .step-title + label{margin-top:14px}
+  .is-signup .ink .btn-primary{margin-top:28px}
+  .is-signup .ink .step-progress{margin-bottom:20px}
+
+  .ink .status-msg{
+    min-height:20px;
+    margin:auto 0 4px;
+    font-size:13.5px; font-weight:400; letter-spacing:.01em;
+    text-align:start;
+    color:var(--paper-soft);
+  }
+  .ink .status-msg.err{color:#E7B9A6}
+  .ink .status-msg.ok{color:var(--paper)}
+
+  .ink .auth-form{display:none}
+  .ink .auth-form.active{display:block;animation:cnRise 520ms var(--ease) both}
+  .ink .auth-form label{
+    display:block;
+    margin:30px 0 12px;
+    font-size:13px; font-weight:400; letter-spacing:.02em; line-height:normal;
+    color:var(--muted);
+  }
+  .ink .auth-form > label:first-child{margin-top:0}
+  .ink .auth-form input,
+  .ink .auth-form select{
+    display:block; width:100%;
+    padding:0 0 12px;
+    background:none;
+    border:0; border-radius:0;
+    box-shadow:none;
+    color:var(--paper);
+    font-family:var(--font-login);
+    font-size:17px; font-weight:400;
+    text-align:right;
+    transition:border-color 320ms var(--ease),box-shadow 320ms var(--ease);
+  }
+  .ink .auth-form input::placeholder{color:rgba(126,139,153,.62)}
+  .ink .auth-form input:focus,
+  .ink .auth-form select:focus{
+    border-color:var(--paper-hair);
+    box-shadow:inset 0 -1px 0 0 var(--paper);
+  }
+  .ink .auth-form select{
+    appearance:none; -webkit-appearance:none;
+    padding-inline-end:2px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237E8B99' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:left 2px center;
+  }
+  .ink .auth-form select option{background:var(--ink);color:var(--paper)}
+
+  /* خط الحقل: عنصر مستقل بيترسم من اليمين لليسار (drawRule زي الحركة الأصلية) */
+  .ink .auth-form .rule{
+    height:1px; margin:0;
+    background:var(--paper-hair);
+    transform-origin:right center;
+  }
+  .cn-boot .ink .auth-form .rule{transform:scaleX(0)}
+  .cn-boot.cn-started .ink .auth-form .rule{animation:cnDrawRule 760ms var(--ease) both}
+
+  /* ---------- buttons: gold rule, label drops a hair ---------- */
+  .ink .btn-primary{
+    display:block; width:100%; height:56px;
+    margin:36px 0 0; padding:0 0 15px;
+    background:none; border:0; border-bottom:1.5px solid var(--gold); border-radius:0;
+    box-shadow:none;
+    color:var(--paper);
+    font-family:var(--font-login);
+    font-size:15.5px; font-weight:600; letter-spacing:.02em;
+    cursor:pointer;
+    transform:none;
+    transition:border-color 320ms var(--ease),opacity 300ms linear,transform 420ms var(--ease);
+  }
+  .ink .btn-primary::after{content:none!important;display:none!important}
+  .ink .btn-primary:hover{background:none;border-bottom-color:var(--gold);transform:translateY(-1px)}
+  .ink .btn-primary:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 0 var(--gold)}
+  .ink .btn-primary:focus-visible{box-shadow:inset 0 -1px 0 0 var(--paper)}
+  .ink .btn-primary:disabled{opacity:.55;cursor:wait;transform:none}
+
+  .ink .btn-cancel{
+    display:block; width:100%; height:48px;
+    margin:2px 0 0; padding:0 0 10px;
+    background:none; border:0; border-bottom:1px solid var(--paper-hair); border-radius:0;
+    color:var(--paper-soft);
+    font-family:var(--font-login);
+    font-size:14.5px; font-weight:400;
+    cursor:pointer;
+    transition:color 320ms var(--ease),border-color 320ms var(--ease);
+  }
+  .ink .btn-cancel:hover{color:var(--paper);border-bottom-color:var(--paper-soft)}
+
+  /* ---------- signup steps ---------- */
+  .ink .step-progress{
+    height:2px; margin:0 0 26px;
+    background:var(--paper-hair);
+    border-radius:0; overflow:hidden;
+  }
+  .ink .step-progress-bar{
+    height:100%; width:33%;
+    background:var(--paper);
+    border-radius:0;
+    transition:width 620ms var(--ease);
+  }
+  .ink .signup-step{display:none; animation:none}
+  .ink .signup-step.active{display:block; animation:cnRise 520ms var(--ease) both}
+  .ink .step-title{
+    margin:0 0 2px;
+    font-size:17px; font-weight:600; letter-spacing:.01em;
+    color:var(--paper); text-align:start;
+  }
+  .ink .signup-step .step-title + label{margin-top:20px}
+
+  .ink .auth-foot{
+    flex:0 0 auto;
+    margin:auto 0 0;
+    text-align:center;
+    transition:opacity 420ms var(--ease);
+    font-size:11.5px; letter-spacing:.08em;
+    color:rgba(252,252,252,.42);
+  }
+
+  /* ---------- welcome screen ---------- */
+  .welcome-screen{
+    position:fixed; inset:0;
+    min-height:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--ink);
+    color:var(--paper);
+    padding:calc(30px + env(safe-area-inset-top,0px)) 26px calc(30px + env(safe-area-inset-bottom,0px));
+    overflow-y:auto;
+  }
+  .welcome-screen .welcome-box{
+    width:100%; max-width:430px;
+    background:none; border:0; border-radius:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    padding:0;
+    color:var(--paper); text-align:start;
+  }
+  .welcome-screen .brand{text-align:right;margin:0 0 28px}
+  .welcome-screen .brand-name{text-align:right}
+  .welcome-screen .brand-name{
+    font-size:26px; color:var(--paper); font-weight:500; letter-spacing:.02em;
+  }
+  .welcome-screen .brand-name span{color:var(--paper);font-weight:600}
+  .welcome-screen h2{
+    font-family:var(--font-login);
+    font-size:24px; font-weight:600; line-height:1.5;
+    margin:0 0 6px; color:var(--paper);
+  }
+  .welcome-screen .welcome-sub{
+    margin:0 0 26px;
+    font-size:13.5px; color:var(--paper-soft);
+  }
+  .welcome-screen .welcome-info{
+    background:none; border-radius:0; padding:0;
+    margin:0 0 30px;
+    text-align:start;
+    border-top:1px solid var(--paper-hair);
+  }
+  .welcome-screen .info-row{
+    display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+    padding:14px 0;
+    font-size:14px;
+    border-bottom:1px solid var(--paper-hair);
+  }
+  .welcome-screen .info-row span{color:var(--muted)}
+  .welcome-screen .info-row b{color:var(--paper);font-weight:600}
+  .welcome-screen .btn-primary{
+    display:block; width:100%; height:56px;
+    margin:0 0 12px; padding:0 0 15px;
+    background:none; border:0; border-bottom:1.5px solid var(--gold); border-radius:0;
+    box-shadow:none;
+    color:var(--paper);
+    font-family:var(--font-login);
+    font-size:15.5px; font-weight:600;
+    cursor:pointer; transform:none;
+    transition:border-color 320ms var(--ease),opacity 300ms linear,transform 420ms var(--ease),background-color 320ms var(--ease);
+  }
+  .welcome-screen .btn-primary::after{content:none!important;display:none!important}
+  .welcome-screen .btn-primary:hover{transform:translateY(-1px)}
+  .welcome-screen .btn-primary:active{transform:translateY(1px)}
+  .welcome-screen #studentBtn{
+    background:var(--paper); color:var(--ink);
+    border-bottom-color:var(--paper);
+  }
+  .welcome-screen #studentBtn:hover{background:#F1F2F4}
+  .welcome-screen #adminBtn{
+    background:none; color:var(--paper);
+    border-bottom-color:var(--paper-hair);
+  }
+  .welcome-screen #adminBtn:hover{border-bottom-color:var(--paper-soft)}
+
+  /* ---------- motion ---------- */
+  @keyframes cnInk{from{opacity:0}to{opacity:1}}
+  @keyframes cnDrawRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes cnStrokeOut{from{opacity:1}to{opacity:0}}
+  @keyframes cnSeam{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes cnRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- recovery: links, sheets, banner ----------
+     كل القيم هنا من نفس متغيرات ومقاسات شاشة الدخول فوق (مفيش لون أو خط أو مكوّن جديد). */
+  .cn-reset-note{
+    margin:0 0 22px;
+    font-size:13.5px; font-weight:500; letter-spacing:.01em;
+    text-align:start;
+    color:#A9D8B4;
+  }
+  .cn-links{display:flex; flex-wrap:wrap; align-items:center; gap:20px; margin:18px 0 0}
+  .cn-link{
+    background:none; border:0; border-bottom:1px solid transparent;
+    padding:0 0 3px; margin:0;
+    font-family:var(--font-login);
+    font-size:12.5px; font-weight:400; letter-spacing:.01em;
+    color:var(--muted); cursor:pointer;
+    transition:color 320ms var(--ease),border-color 320ms var(--ease);
+  }
+  .cn-link:hover{color:var(--paper); border-bottom-color:var(--paper-hair)}
+  .cn-link:focus-visible{color:var(--paper); border-bottom-color:var(--paper)}
+  .cn-link-note{
+    margin:10px 0 0;
+    font-size:11.5px; line-height:1.75; letter-spacing:.01em;
+    color:rgba(252,252,252,.42);
+  }
+
+  .cn-sheet{position:fixed; inset:0; z-index:70; display:none; background:rgba(13,23,38,.58)}
+  .cn-sheet.open{display:flex; align-items:flex-end; justify-content:center}
+  .cn-sheet-box{
+    width:100%; max-width:430px;
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:var(--ink-deep); color:var(--paper);
+    border-top:1px solid rgba(252,252,252,.12);
+    padding:26px 26px calc(20px + env(safe-area-inset-bottom,0px));
+    animation:cnSheet 420ms var(--ease) both;
+  }
+  .cn-sheet-title{margin:0; font-size:17px; font-weight:600; letter-spacing:.01em; color:var(--paper); text-align:start}
+  .cn-sheet-sub{margin:8px 0 0; font-size:12.5px; line-height:1.75; color:rgba(252,252,252,.62); text-align:start}
+  /* نفس حقول شاشة الدخول (.ink .auth-form) */
+  .cn-sheet label{display:block; margin:24px 0 12px; font-size:13px; font-weight:400; letter-spacing:.02em; color:var(--muted)}
+  .cn-sheet input{
+    display:block; width:100%;
+    padding:0 0 12px;
+    background:none;
+    border:0; border-bottom:1px solid var(--paper-hair); border-radius:0; box-shadow:none;
+    color:var(--paper);
+    font-family:var(--font-login);
+    font-size:17px; font-weight:400;
+    text-align:right;
+    transition:border-color 320ms var(--ease),box-shadow 320ms var(--ease);
+  }
+  .cn-sheet input::placeholder{color:rgba(126,139,153,.62)}
+  .cn-sheet input:focus{border-color:var(--paper-hair); box-shadow:inset 0 -1px 0 0 var(--paper)}
+  .cn-msg{min-height:20px; margin:12px 0 0; font-size:13px; line-height:1.7; text-align:start; color:rgba(252,252,252,.62)}
+  .cn-msg.err{color:#E7B9A6}
+  .cn-msg.ok{color:var(--paper)}
+  /* نفس زر الدخول (.ink .btn-primary) */
+  .cn-sheet .btn-primary{
+    display:block; width:100%; height:56px;
+    margin:28px 0 0; padding:0 0 15px;
+    background:none; border:0; border-bottom:1.5px solid var(--gold); border-radius:0; box-shadow:none;
+    color:var(--paper);
+    font-family:var(--font-login);
+    font-size:15.5px; font-weight:600; letter-spacing:.02em;
+    cursor:pointer; transform:none;
+    transition:border-color 320ms var(--ease),opacity 300ms linear,transform 420ms var(--ease);
+  }
+  .cn-sheet .btn-primary:hover{background:none; border-bottom-color:var(--gold); transform:translateY(-1px)}
+  .cn-sheet .btn-primary:active{transform:translateY(1px); box-shadow:inset 0 -1px 0 0 var(--gold)}
+  .cn-sheet .btn-primary:focus-visible{box-shadow:inset 0 -1px 0 0 var(--paper)}
+  .cn-sheet .btn-primary:disabled{opacity:.55; cursor:wait; transform:none}
+  .cn-sheet .btn-primary::after{content:none!important; display:none!important}
+  .cn-sheet .btn-cancel{
+    display:block; width:100%; height:48px;
+    margin:2px 0 0; padding:0 0 10px;
+    background:none; border:0; border-bottom:1px solid var(--paper-hair); border-radius:0;
+    color:var(--paper-soft);
+    font-family:var(--font-login);
+    font-size:14.5px; font-weight:400;
+    cursor:pointer;
+    transition:color 320ms var(--ease),border-color 320ms var(--ease);
+  }
+  .cn-sheet .btn-cancel:hover{color:var(--paper); border-bottom-color:var(--paper-soft)}
+
+  .cn-banner{
+    margin:0 0 24px; padding:15px 16px 14px;
+    border:1px solid var(--paper-hair);
+    background:rgba(252,252,252,.04);
+    text-align:start;
+  }
+  .cn-banner-text{margin:0; font-size:13px; line-height:1.75; color:rgba(252,252,252,.62)}
+  .cn-banner-actions{display:flex; flex-wrap:wrap; align-items:center; gap:18px; margin-top:14px}
+  .cn-banner-btn{
+    background:none; border:0; border-bottom:1px solid var(--paper-hair);
+    padding:0 0 5px; margin:0;
+    font-family:var(--font-login); font-size:12.5px; font-weight:600; letter-spacing:.01em;
+    color:var(--paper); cursor:pointer;
+    transition:color 320ms var(--ease),border-color 320ms var(--ease);
+  }
+  .cn-banner-btn:hover{border-bottom-color:var(--paper)}
+  .cn-banner-btn.skip{font-weight:400; color:rgba(252,252,252,.52); border-bottom-color:transparent}
+  .cn-banner-btn.skip:hover{color:var(--paper)}
+  .cn-banner .cn-msg{margin:10px 0 0}
+
+  @keyframes cnSheet{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  @media (min-width:900px){
+    .cn-sheet.open{align-items:center}
+    .cn-sheet-box{border:1px solid rgba(252,252,252,.12); animation:cnRise 420ms var(--ease) both}
+  }
+
+  /* ---------- boot: the page builds itself, the dots gather ----------
+     نفس ترتيب الحركة الأصلية: الموجة تترسم من اليمين، الحبر يملا وراها،
+     والنقط بتتجمع على حروف اللوجو وعلى خطوط الفورم. */
+  .dots{position:fixed; inset:0; pointer-events:none; z-index:5}
+  .dots i{
+    position:absolute; left:0; top:0;
+    width:3px; height:3px; border-radius:50%;
+    background:var(--ink);
+    opacity:0;
+    will-change:transform,opacity;
+  }
+  .dots i.on-ink{background:var(--paper)}
+
+  .brand-name .ltr{display:inline-block; font-style:normal}
+  .brand-name .note{color:var(--ink); font-weight:600}
+
+  .cn-boot .cn-flood{clip-path:inset(0 0 100% 0); transition:clip-path 1350ms var(--ease) 260ms}
+  .cn-boot.cn-flooded .cn-flood{clip-path:inset(0 0 0 0)}
+  .cn-flood{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:-80px}
+  .seam-line{position:absolute; left:0; right:0; top:calc(var(--seam) - 80px); width:100%; height:160px; display:block; pointer-events:none; opacity:0}
+  .seam-line path{fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round; vector-effect:non-scaling-stroke}
+  .cn-boot .seam-line{opacity:1; transition:none}
+  .cn-boot.cn-started .seam-line path{animation:cnStrokeOut 420ms linear 1700ms both}
+  .cn-boot .brand-name{animation:none}
+  .cn-boot .brand-name .ltr{opacity:0}
+  .cn-boot.cn-started .brand-name .ltr{animation:cnInk 520ms var(--ease) both}
+  .cn-boot .brand-sub{animation:none; opacity:0}
+  .cn-boot.cn-started .brand-sub{animation:cnInk 520ms var(--ease) both}
+  .cn-boot .auth-tabs{animation:none}
+  .cn-boot .auth-tab{opacity:0}
+  .cn-boot.cn-started .auth-tab{animation:cnInk 520ms var(--ease) both}
+  .cn-boot .ink .auth-form label,
+  .cn-boot .ink .btn-primary{opacity:0}
+  .cn-boot.cn-started .ink .auth-form label,
+  .cn-boot.cn-started .ink .btn-primary{animation:cnInk 520ms var(--ease) both}
+
+  @media (prefers-reduced-motion: reduce){
+    .dots{display:none}
+    .cn-boot .cn-flood{clip-path:none; transition:none}
+    .cn-boot .seam-line{display:none}
+    .cn-boot .brand-name .ltr,.cn-boot .brand-sub,.cn-boot .auth-tab,
+    .cn-boot .ink .auth-form label,.cn-boot .ink .btn-primary{opacity:1; animation:none}
+  }
+
+  /* ---------- wide screens ---------- */
+  @media (min-width:900px){
+    .paper-band{
+      align-items:flex-start;
+      padding:0 7vw 20px;
+    }
+    .paper-band .brand{text-align:start}
+    .brand-name{font-size:60px}
+    .brand-sub{font-size:13px;margin-top:16px}
+    :root{--cell:6px}
+    .clock{margin-top:22px}
+    .paper-band .auth-tabs{margin-top:34px;justify-content:flex-start}
+    .ink{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px)) 7vw}
+    .ink > *{max-width:440px;margin-left:0;margin-right:auto}
+    .ink .auth-form label{margin-top:36px}
+    .ink .btn-primary{margin-top:42px}
+    .is-signup .ink{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    .is-signup .ink .status-msg{min-height:16px}
+    .is-signup .ink .step-progress{margin-bottom:8px}
+    .is-signup .ink .step-title{font-size:16px;margin-bottom:0}
+    .is-signup .ink .auth-form label{margin-top:10px;margin-bottom:6px}
+    .is-signup .ink .signup-step .step-title + label{margin-top:10px}
+    .is-signup .ink .auth-form input,
+    .is-signup .ink .auth-form select{padding-bottom:8px}
+    .is-signup .ink .btn-primary{height:48px;margin-top:16px;padding-bottom:12px}
+    .is-signup .ink .btn-cancel{height:40px;margin-top:0;padding-bottom:8px}
+    .ink .auth-foot{left:7vw;right:auto;text-align:left}
+    .welcome-screen{
+      justify-content:flex-end;
+      padding:calc(30px + env(safe-area-inset-top,0px)) 0 calc(30px + env(safe-area-inset-bottom,0px)) 7vw;
+    }
+  }
+
+  /* wide but short (a 768-tall laptop after browser chrome): the signup steps need the room */
+  @media (min-width:900px) and (max-height:720px){
+    .is-signup .ink{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+    .is-signup .ink .status-msg{min-height:10px}
+    .is-signup .ink .step-progress{margin-bottom:2px}
+    .is-signup .ink .step-title{font-size:14px}
+    .is-signup .ink .auth-form label{margin-top:4px;margin-bottom:2px}
+    .is-signup .ink .signup-step .step-title + label{margin-top:4px}
+    .is-signup .ink .auth-form input,
+    .is-signup .ink .auth-form select{padding-bottom:2px}
+    .is-signup .ink .btn-primary{height:40px;margin-top:8px;padding-bottom:9px}
+    .is-signup .ink .btn-cancel{height:30px;padding-bottom:5px}
+  }
+
+  /* short screens: give the form room, keep the lockup calm */
+  @media (max-height:720px){
+    .brand-name{font-size:28px}
+    .brand-sub{margin-top:8px;font-size:11.5px}
+    .paper-band .auth-tabs{margin-top:10px}
+    .paper-band .auth-tab{min-height:48px}
+    .ink .auth-form label{margin:20px 0 10px}
+    .ink .signup-step .step-title + label{margin-top:16px}
+    .ink .btn-primary{margin-top:26px}
+    .ink .step-progress{margin-bottom:18px}
+    .is-signup .ink .auth-form label{margin-top:16px}
+    .is-signup .ink .btn-primary{margin-top:20px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .brand-name,.brand-sub,.paper-band .auth-tabs,.seam,
+    .ink .auth-form.active,.ink .signup-step.active{animation:none!important}
+    .paper-band .auth-tab::after,.ink .step-progress-bar,
+    .ink .btn-primary,.ink .btn-cancel{transition:none!important}
+  }
+  /* ---------- the login has to fit above the version line at every height ----------
+     نفس المقاسات والألوان والخطوط، بس المسافات الرأسية بتقصر لما الطول مايكفيش. */
+  @media (max-height:820px){
+    .ink .auth-form label{margin:12px 0 6px}
+    .ink .auth-form input,.ink .auth-form select{padding-bottom:7px}
+    .ink .btn-primary{margin-top:16px; height:46px}
+    .ink .cn-links{margin-top:10px}
+    .ink .cn-link-note{margin-top:4px; line-height:1.5}
+    .ink .status-msg{min-height:14px; margin-bottom:2px}
+  }
+  @media (max-height:700px){
+    .ink .auth-form label{margin:9px 0 5px}
+    .ink .auth-form input,.ink .auth-form select{padding-bottom:5px}
+    .ink .btn-primary{margin-top:12px; height:44px}
+    .ink .cn-links{margin-top:8px}
+    .ink .cn-link-note{margin-top:3px; font-size:11px; line-height:1.4}
+    /* the signup steps are the tallest thing on the page; they get the same treatment */
+    .is-signup .ink .auth-form label{margin:5px 0 3px}
+    .is-signup .ink .auth-form input,
+    .is-signup .ink .auth-form select{padding-bottom:3px}
+    .is-signup .ink .btn-primary{margin-top:8px; height:42px}
+    .is-signup .ink .btn-cancel{height:32px}
+    .is-signup .ink .step-progress{margin-bottom:4px}
+    .is-signup .ink .step-title{font-size:14px}
+  }
+  @media (min-width:900px) and (min-height:821px) and (max-height:1000px){
+    .ink .auth-form label{margin-top:22px}
+    .ink .btn-primary{margin-top:28px}
+    .ink .cn-links{margin-top:14px}
+  }
+</style>
+<script>
+/* أول فريم مرسوم يبقى أول فريم في الحركة، مش صفحة عادية بتنط */
+(function () {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('cn-boot');
+    window.__cnBootTimer = setTimeout(function () {
+      document.documentElement.classList.remove('cn-boot');
+      document.documentElement.classList.add('cn-started');
+    }, 3000);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="css/ui.css">
+<script src="js/ui.js" defer></script>
 </head>
 <body>
+<style id="cnu-boot">
+/* ===== مؤشر التحميل + ستارة الانتظار — كود جوه الصفحة، مفيش أي طلب خارجي ===== */
+/* ===== المدار — ستة شرر بتلف وتتوسّع، بعدين بتنط على القلب وتضرب حلقة ===== */
+.cnu-loader{display:inline-flex;align-items:center;justify-content:center;width:var(--cnu-size,56px);height:var(--cnu-size,56px);color:#152741;line-height:0;flex:0 0 auto;contain:layout paint}
+.cnu-loader svg{width:100%;height:100%;display:block;overflow:visible}
+.cnu-loader svg *{transform-box:fill-box;transform-origin:center}
+.cnu-loader--xs{--cnu-size:15px}
+.cnu-loader--sm{--cnu-size:28px}
+.cnu-loader--md{--cnu-size:40px}
+.cnu-loader--lg{--cnu-size:56px}
+.cnu-loader--xl{--cnu-size:72px}
+.cnu-loader--onDark{color:#fff}
+/* على ١٥px المدار بيبقى نقط صغيرة مش مقروءة، فبنشيله ونسيب القلب */
+.cnu-loader--xs .lo-spin{display:none}
+.lo-dot,.lo-core{fill:currentColor}
+.lo-spin{animation:lo-spin 2000ms cubic-bezier(.5,.02,.5,.98) infinite}
+.lo-dot{transform:translate(0,0) scale(.28);opacity:.35;animation:lo-dot 2000ms cubic-bezier(.4,0,.25,1) infinite;animation-delay:calc(var(--i,0) * 16ms)}
+.lo-core{transform:scale(.55);opacity:.45;animation:lo-core 2000ms cubic-bezier(.4,0,.25,1) infinite}
+.lo-halo{transform:scale(.45);opacity:0;animation:lo-halo 2000ms cubic-bezier(.4,0,.25,1) infinite}
+@keyframes lo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lo-dot{
+  0%{transform:translate(0,0) scale(.28);opacity:.35}
+  9%{transform:translate(calc(var(--x) * .5),calc(var(--y) * .5)) scale(.6);opacity:1}
+  27%{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(1);opacity:1}
+  52%{transform:translate(calc(var(--x) * 1.3),calc(var(--y) * 1.3)) scale(.86);opacity:1}
+  67%{transform:translate(0,0) scale(.92);opacity:1}
+  75%{transform:translate(0,0) scale(.28);opacity:0}
+  100%{transform:translate(0,0) scale(.28);opacity:.35}
+}
+@keyframes lo-core{
+  0%{transform:scale(.55);opacity:.45}
+  30%{transform:scale(.5);opacity:0}
+  58%{transform:scale(.5);opacity:0}
+  70%{transform:scale(.85);opacity:.7}
+  76%{transform:scale(1.18);opacity:1}
+  86%{transform:scale(1);opacity:1}
+  95%{transform:scale(.6);opacity:.5}
+  100%{transform:scale(.55);opacity:.45}
+}
+@keyframes lo-halo{
+  0%,74%{transform:scale(.45);opacity:0}
+  79%{transform:scale(.95);opacity:.5}
+  95%{transform:scale(1.95);opacity:0}
+  100%{transform:scale(1.95);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .cnu-loader svg *{animation:none!important}
+  .lo-dot{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.9);opacity:1}
+  .lo-core{transform:scale(.8);opacity:.55}
+  .lo-halo{opacity:0}
+}
+/* ---------- ستارة التحميل: جوه الصفحة، قبل أي ملف خارجي ---------- */
+#cnuBoot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f6f8;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;pointer-events:none;transition:background .3s ease,opacity .3s ease}
+#cnuBoot.is-clear{background:transparent}
+/* صفحة الدخول: السطح تحتها كحلي، فالمؤشر يقلب أبيض لحظة ما الستارة تتشال */
+#cnuBoot .cnu-loader{transition:color 220ms ease}
+#cnuBoot.is-clear .cnu-loader{color:#fff}
+#cnuBoot.is-clear .cnu-boot-t{opacity:0}
+#cnuBoot.is-gone{opacity:0}
+.cnu-boot-t{margin:0;font-size:13px;font-weight:700;color:#5b6472;transition:opacity .22s ease}
+.cnu-boot-slow{display:none;flex-direction:column;align-items:center;gap:8px}
+#cnuBoot.is-slow .cnu-boot-slow{display:flex}
+#cnuBoot.is-slow .cnu-boot-t{opacity:0}
+.cnu-boot-slow p{margin:0;font-size:12.5px;color:#5b6472}
+.cnu-boot-slow button{pointer-events:auto;font-family:inherit;font-size:12.5px;font-weight:800;color:#152741;background:#fff;border:1px solid rgba(21,39,65,.2);border-radius:999px;padding:8px 18px;cursor:pointer}
+</style>
+<div id="cnuBoot">
+  <span class="cnu-loader cnu-loader--xl" role="status" aria-label="جارٍ التحميل"><svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false"><g class="lo-spin"><circle class="lo-dot" r="4.4" style="--x:0.0px;--y:-14.0px;--i:0"/><circle class="lo-dot" r="4.0" style="--x:12.12px;--y:-7.0px;--i:1"/><circle class="lo-dot" r="3.4" style="--x:12.12px;--y:7.0px;--i:2"/><circle class="lo-dot" r="2.9" style="--x:0.0px;--y:14.0px;--i:3"/><circle class="lo-dot" r="2.5" style="--x:-12.12px;--y:7.0px;--i:4"/><circle class="lo-dot" r="2.2" style="--x:-12.12px;--y:-7.0px;--i:5"/></g><circle class="lo-core" r="6.2"/><circle class="lo-halo" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+  <p class="cnu-boot-t">جارٍ التحميل…</p>
+  <div class="cnu-boot-slow"><p>الاتصال بطيء…</p><button type="button" onclick="location.reload()">إعادة المحاولة</button></div>
+</div>
+<script>
+(function(){
+  var b = document.getElementById('cnuBoot'); if (!b) return;
+  var cleared = false;
+  try {
+    var n = Number(sessionStorage.getItem('cn-internal')) || 0;
+    if (n && Date.now() - n < 8000) { b.style.display = 'none'; return; }
+  } catch (e) {}
+  function clearCurtain() {
+    if (cleared) return; cleared = true;
+    b.classList.add('is-clear');
+    setTimeout(function(){ b.classList.add('is-gone'); }, 1500);
+    setTimeout(function(){ b.style.display = 'none'; }, 1900);
+  }
+  if (document.readyState === 'complete') clearCurtain();
+  else window.addEventListener('load', clearCurtain);
+  setTimeout(function(){ if (!cleared) b.classList.add('is-slow'); }, 6000);
+  setTimeout(clearCurtain, 12000);
+})();
+</script>
+
+
+<div class="dots" id="dots" aria-hidden="true"></div>
 
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
+    <div class="paper-band">
     <div class="brand">
-      <div class="brand-name">CLEAR<span>NOTE</span></div>
-      <div class="brand-sub">STUDY PLATFORM</div>
+      <div class="brand-name" aria-label="CLEARNOTE"><i class="ltr">C</i><i class="ltr">L</i><i class="ltr">E</i><i class="ltr">A</i><i class="ltr">R</i><i class="ltr note">N</i><i class="ltr note">O</i><i class="ltr note">T</i><i class="ltr note">E</i></div>
+      <div class="brand-sub">منصّة المذاكرة</div>
+      <div class="clock" aria-hidden="true"></div>
     </div>
     <div class="auth-tabs">
       <button class="auth-tab active" data-tab="login" onclick="switchTab('login')">دخول</button>
       <button class="auth-tab" data-tab="signup" onclick="switchTab('signup')">إنشاء حساب</button>
     </div>
+    </div>
+
+    <div class="cn-flood">
+    <svg class="seam" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M 0.0 88.0 C 3.5 88.0 13.9 88.1 20.8 88.2 C 27.8 88.2 34.7 88.3 41.7 88.3 C 48.6 88.4 55.6 88.4 62.5 88.5 C 69.4 88.6 76.4 88.6 83.3 88.7 C 90.3 88.7 97.2 88.8 104.2 88.8 C 111.1 88.9 118.1 88.9 125.0 89.0 C 131.9 89.1 138.9 89.1 145.8 89.2 C 152.8 89.2 159.7 89.3 166.7 89.3 C 173.6 89.4 180.6 89.4 187.5 89.5 C 194.4 89.5 201.4 89.6 208.3 89.6 C 215.3 89.7 222.2 89.7 229.2 89.8 C 236.1 89.8 243.1 89.9 250.0 89.9 C 256.9 89.9 263.9 90.0 270.8 90.0 C 277.8 90.0 284.7 90.1 291.7 90.1 C 298.6 90.1 305.6 90.1 312.5 90.1 C 319.4 90.1 326.4 90.0 333.3 90.0 C 340.3 89.9 347.2 89.9 354.2 89.8 C 361.1 89.7 368.1 89.6 375.0 89.5 C 381.9 89.3 388.9 89.2 395.8 89.0 C 402.8 88.8 409.7 88.5 416.7 88.3 C 423.6 88.0 430.6 87.7 437.5 87.4 C 444.4 87.0 451.4 86.7 458.3 86.3 C 465.3 85.9 472.2 85.4 479.2 85.0 C 486.1 84.5 493.1 84.0 500.0 83.5 C 506.9 83.0 513.9 82.5 520.8 82.0 C 527.8 81.5 534.7 81.0 541.7 80.5 C 548.6 80.1 555.6 79.6 562.5 79.2 C 569.4 78.8 576.4 78.4 583.3 78.1 C 590.3 77.8 597.2 77.5 604.2 77.4 C 611.1 77.2 618.1 77.1 625.0 77.1 C 631.9 77.0 638.9 77.1 645.8 77.2 C 652.8 77.4 659.7 77.6 666.7 77.9 C 673.6 78.1 680.6 78.5 687.5 78.9 C 694.4 79.3 701.4 79.8 708.3 80.4 C 715.3 80.9 722.2 81.4 729.2 82.0 C 736.1 82.6 743.1 83.2 750.0 83.8 C 756.9 84.4 763.9 85.1 770.8 85.7 C 777.8 86.3 784.7 86.9 791.7 87.5 C 798.6 88.0 805.6 88.6 812.5 89.1 C 819.4 89.6 826.4 90.1 833.3 90.5 C 840.3 91.0 847.2 91.4 854.2 91.8 C 861.1 92.2 868.1 92.5 875.0 92.8 C 881.9 93.1 888.9 93.4 895.8 93.6 C 902.8 93.9 909.7 94.1 916.7 94.3 C 923.6 94.5 930.6 94.7 937.5 94.8 C 944.4 95.0 951.4 95.1 958.3 95.2 C 965.3 95.4 972.2 95.5 979.2 95.6 C 986.1 95.7 996.5 95.8 1000.0 95.8 L 1000 160 L 0 160 Z"/></svg>
+
+    <div class="ink">
     <div class="status-msg" id="statusMsg"></div>
 
     <!-- Login -->
     <div id="loginForm" class="auth-form active">
-      <label>البريد الإلكتروني </label>
-      <input type="text" id="loginEmail" placeholder="أدخل بيانات الدخول" dir="ltr" style="text-align: right;">
+      <div class="cn-reset-note" id="resetNote" hidden>كلمة المرور اتغيرت ✓ ادخل بيها دلوقتي</div>
+      <label>البريد الإلكتروني</label>
+      <input type="text" id="loginEmail" placeholder="student@university.edu" dir="ltr">
+      <div class="rule"></div>
       <label>كلمة المرور</label>
       <input type="password" id="loginPassword" placeholder="••••••••">
+      <div class="rule"></div>
       <button class="btn-primary" id="loginBtn" onclick="doLogin()">دخول</button>
+      <div class="cn-links">
+        <button class="cn-link" type="button" onclick="openForgotSheet()">نسيت كلمة المرور؟</button>
+        <button class="cn-link" type="button" onclick="openRecoverySheet()">الإيميل مش معايا</button>
+      </div>
+      <p class="cn-link-note">لو الإيميل مش معاك، ابعت بياناتك وهنرجعلك على واتساب.</p>
     </div>
 
     <!-- Signup -->
@@ -38,48 +787,59 @@
         <div class="step-title">البيانات الأساسية</div>
         <label>الاسم الرباعي</label>
         <input type="text" id="su_name" placeholder="محمد أحمد محمود">
+        <div class="rule"></div>
         <label>الرقم القومي</label>
-        <input type="text" id="su_national" placeholder="14 رقم" maxlength="14" dir="ltr" style="text-align: right;">
+        <input type="text" id="su_national" placeholder="14 رقم" maxlength="14" dir="ltr">
+        <div class="rule"></div>
         <label>رقم الهاتف</label>
-        <input type="tel" id="su_phone" placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
+        <input type="tel" id="su_phone" placeholder="01xxxxxxxxx" dir="ltr">
+        <div class="rule"></div>
         <button class="btn-primary" onclick="nextStep(2)">التالي</button>
       </div>
 
       <div class="signup-step" id="step2">
         <div class="step-title">البيانات الأكاديمية</div>
         <label>البريد الجامعي</label>
-        <input type="email" id="su_uniEmail" placeholder="student@university.edu" dir="ltr" style="text-align: right;">
+        <input type="email" id="su_uniEmail" placeholder="student@university.edu" dir="ltr">
+        <div class="rule"></div>
         <label>الجامعة</label>
         <input type="text" id="su_university" placeholder="جامعة القاهرة">
+        <div class="rule"></div>
         <label>الدور</label>
         <select id="su_role">
           <option value="student">طالب</option>
           <option value="ta">معيد</option>
           <option value="doctor">دكتور</option>
         </select>
+        <div class="rule"></div>
         <button class="btn-primary" onclick="nextStep(3)">التالي</button>
-        <button class="btn-cancel" style="width:100%; padding:14px; background:transparent; border:none; color:var(--muted); margin-top:10px; cursor:pointer; font-size:16px;" onclick="prevStep(1)">رجوع</button>
+        <button class="btn-cancel" onclick="prevStep(1)">رجوع</button>
       </div>
 
       <div class="signup-step" id="step3">
         <div class="step-title">بيانات الحساب</div>
         <label>كلمة المرور</label>
         <input type="password" id="su_password" placeholder="6 أحرف على الأقل">
+        <div class="rule"></div>
         <label>تأكيد كلمة المرور</label>
         <input type="password" id="su_confirmPassword" placeholder="أعد كتابة كلمة المرور">
+        <div class="rule"></div>
         <button class="btn-primary" id="signupBtn" onclick="doSignup()">إنشاء الحساب</button>
-        <button class="btn-cancel" style="width:100%; padding:14px; background:transparent; border:none; color:var(--muted); margin-top:10px; cursor:pointer; font-size:16px;" onclick="prevStep(2)">رجوع</button>
+        <button class="btn-cancel" onclick="prevStep(2)">رجوع</button>
       </div>
     </div>
 
     <div class="auth-foot">ClearNote · v1.0</div>
+    </div>
+    </div>
+    <svg class="seam-line" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
   </div>
 </div>
 
 <div id="welcomeScreen" class="welcome-screen" style="display:none">
   <div class="welcome-box">
-    <div class="brand" style="margin-bottom:20px">
-      <div class="brand-name" style="color:#fff">CLEAR<span style="color:#c9a44a">NOTE</span></div>
+    <div class="brand">
+      <div class="brand-name">CLEAR<span>NOTE</span></div>
     </div>
     <h2>أهلاً بك، <span id="welcomeName">—</span></h2>
     <p class="welcome-sub">تم تسجيل الدخول بنجاح.</p>
@@ -87,15 +847,55 @@
       <div class="info-row"><span>الدور:</span> <b id="welcomeRole">—</b></div>
       <div class="info-row"><span>البريد:</span> <b id="welcomeEmail">—</b></div>
     </div>
+
+    <div class="cn-banner" id="verifyBanner" hidden>
+      <p class="cn-banner-text">إيميلك لسه مش متأكد. مش هيوقف أي حاجة، بس لو محتاج رسائل المنصة على الإيميل، أكّده.</p>
+      <div class="cn-banner-actions">
+        <button class="cn-banner-btn" type="button" id="verifySendBtn" onclick="resendVerifyEmail()">ابعت التأكيد تاني</button>
+        <button class="cn-banner-btn" type="button" onclick="window.location.href='profile.html'">غيّر الإيميل</button>
+        <button class="cn-banner-btn skip" type="button" onclick="hideVerifyBanner()">مش دلوقتي</button>
+      </div>
+      <p class="cn-msg" id="verifyMsg"></p>
+    </div>
     
-    <button class="btn-primary" id="studentBtn" style="display:none; background:#152741; margin-bottom:12px;" onclick="window.location.href='app.html'">الدخول إلى المنصة</button>
-    <button class="btn-primary" id="adminBtn" style="display:none; background:#1f6b45; margin-bottom:12px;" onclick="window.location.href='admin.html'">لوحة التحكم (أدمن)</button>
+    <button class="btn-primary" id="studentBtn" style="display:none" onclick="window.location.href='app.html'">الدخول إلى المنصة</button>
+    <button class="btn-primary" id="adminBtn" style="display:none" onclick="window.location.href='admin.html'">لوحة التحكم (أدمن)</button>
     <button class="btn-primary" onclick="doLogout()">تسجيل الخروج</button>
   </div>
 </div>
 
+<!-- Forgot password -->
+<div class="cn-sheet" id="forgotSheet" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+  <div class="cn-sheet-box">
+    <h3 class="cn-sheet-title" id="forgotTitle">نسيت كلمة المرور</h3>
+    <p class="cn-sheet-sub">اكتب إيميل الدخول، وهنبعتلك لينك تغيّر بيه كلمة المرور.</p>
+    <label for="forgotEmail">الإيميل</label>
+    <input type="text" id="forgotEmail" placeholder="student@university.edu" dir="ltr" autocomplete="username" spellcheck="false">
+    <p class="cn-msg" id="forgotMsg"></p>
+    <button class="btn-primary" type="button" id="forgotBtn" onclick="submitForgot()">ابعت اللينك</button>
+    <button class="btn-cancel" type="button" onclick="closeSheet('forgotSheet')">إلغاء</button>
+  </div>
+</div>
+
+<!-- Account recovery request -->
+<div class="cn-sheet" id="recoverySheet" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+  <div class="cn-sheet-box">
+    <h3 class="cn-sheet-title" id="recoveryTitle">طلب استعادة الحساب</h3>
+    <p class="cn-sheet-sub">اكتب بياناتك وهنرجعلك على واتساب. من غير رقم قومي ومن غير صور.</p>
+    <label for="recName">الاسم زي ما كتبته وقت التسجيل</label>
+    <input type="text" id="recName" autocomplete="name">
+    <label for="recPhone">رقم الموبايل اللي سجلت بيه</label>
+    <input type="tel" id="recPhone" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric" autocomplete="tel" spellcheck="false">
+    <label for="recCode">كود الطالب أو رقم الجلوس (اختياري)</label>
+    <input type="text" id="recCode" dir="ltr" spellcheck="false" maxlength="30">
+    <p class="cn-msg" id="recMsg"></p>
+    <button class="btn-primary" type="button" id="recBtn" onclick="submitRecovery()">ابعت الطلب</button>
+    <button class="btn-cancel" type="button" onclick="closeSheet('recoverySheet')">إلغاء</button>
+  </div>
+</div>
+
 <script type="module">
-import { auth, signIn, signUp, signOutUser, onAuth, isAdmin, goTo, showToast } from "./shared.js";
+import { auth, signIn, signUp, signOutUser, onAuth, isAdmin, goTo, showToast, authErrorAr, sendPasswordReset, sendVerifyEmail, submitRecoveryRequest } from "./shared.js";
 
 window.switchTab = function (tab) {
   document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
@@ -131,7 +931,7 @@ window.doLogin = async function () {
   try {
     await signIn(email, password);
   } catch (err) {
-    setStatus(err.message);
+    setStatus(authErrorAr(err));
     btn.disabled = false; btn.textContent = "دخول";
   }
 };
@@ -159,8 +959,103 @@ window.doSignup = async function () {
     });
     setStatus("✅ تم إنشاء الحساب!", "ok");
   } catch (err) {
-    setStatus(err.message);
+    setStatus(authErrorAr(err));
     btn.disabled = false; btn.textContent = "إنشاء الحساب";
+  }
+};
+
+/* ===== استعادة الحساب: اللينك، وطلب الاستعادة ===== */
+function setSheetMsg(id, msg, type = "err") {
+  const el = document.getElementById(id);
+  el.className = "cn-msg" + (msg ? " " + type : "");
+  el.textContent = msg || "";
+}
+
+window.closeSheet = function (id) {
+  document.getElementById(id).classList.remove("open");
+};
+
+window.openForgotSheet = function () {
+  document.getElementById("forgotEmail").value = document.getElementById("loginEmail").value.trim();
+  setSheetMsg("forgotMsg", "");
+  const btn = document.getElementById("forgotBtn");
+  btn.disabled = false; btn.textContent = "ابعت اللينك";
+  document.getElementById("forgotSheet").classList.add("open");
+  setTimeout(function () { document.getElementById("forgotEmail").focus(); }, 80);
+};
+
+window.submitForgot = async function () {
+  const email = document.getElementById("forgotEmail").value.trim();
+  const btn = document.getElementById("forgotBtn");
+  if (!email) { setSheetMsg("forgotMsg", "اكتب الإيميل"); return; }
+  btn.disabled = true; btn.textContent = "جاري الإرسال…"; setSheetMsg("forgotMsg", "");
+  try {
+    await sendPasswordReset(email);
+    setSheetMsg("forgotMsg", "لو الإيميل ده مسجل عندنا، اللينك في السكة. بص في الوارد وفي الـ Spam.", "ok");
+  } catch (err) {
+    setSheetMsg("forgotMsg", authErrorAr(err));
+  } finally {
+    btn.disabled = false; btn.textContent = "ابعت اللينك";
+  }
+};
+
+window.openRecoverySheet = function () {
+  setSheetMsg("recMsg", "");
+  const btn = document.getElementById("recBtn");
+  btn.disabled = false; btn.textContent = "ابعت الطلب";
+  document.getElementById("recoverySheet").classList.add("open");
+};
+
+window.submitRecovery = async function () {
+  const name = document.getElementById("recName").value.trim();
+  const phone = document.getElementById("recPhone").value.trim();
+  const studentCode = document.getElementById("recCode").value.trim();
+  const btn = document.getElementById("recBtn");
+  if (!name) { setSheetMsg("recMsg", "اكتب اسمك زي ما سجلت بيه"); return; }
+  if (name.length < 2) { setSheetMsg("recMsg", "الاسم لازم حرفين على الأقل، اكتبه زي ما سجلت بيه"); return; }
+  if (!/^01[0-9]{9}$/.test(phone)) { setSheetMsg("recMsg", "رقم الموبايل لازم 11 رقم ويبدأ بـ 01"); return; }
+  if (studentCode.length > 30) { setSheetMsg("recMsg", "كود الطالب أو رقم الجلوس لازم يكون 30 حرف على الأكثر"); return; }
+  btn.disabled = true; btn.textContent = "جاري الإرسال…"; setSheetMsg("recMsg", "");
+  try {
+    await submitRecoveryRequest({ name: name, phone: phone, studentCode: studentCode });
+    setSheetMsg("recMsg", "وصلنا طلبك. هنتواصل معاك على الرقم اللي كتبته.", "ok");
+    document.getElementById("recName").value = "";
+    document.getElementById("recPhone").value = "";
+    document.getElementById("recCode").value = "";
+  } catch (err) {
+    console.warn("recovery request failed:", err);
+    setSheetMsg("recMsg", "الطلب مابعتش. اتأكد من النت وجرب تاني.");
+  } finally {
+    btn.disabled = false; btn.textContent = "ابعت الطلب";
+  }
+};
+
+/* ===== تنبيه تأكيد الإيميل (للداخلين بس، ويتقفل للجلسة دي بس) ===== */
+const VERIFY_HIDE_KEY = "cn_verify_banner_hidden";
+
+function renderVerifyBanner(user) {
+  const banner = document.getElementById("verifyBanner");
+  if (!banner) return;
+  let hidden = false;
+  try { hidden = sessionStorage.getItem(VERIFY_HIDE_KEY) === "1"; } catch (e) {}
+  banner.hidden = !(user && user.emailVerified === false && !hidden);
+}
+
+window.hideVerifyBanner = function () {
+  try { sessionStorage.setItem(VERIFY_HIDE_KEY, "1"); } catch (e) {}
+  document.getElementById("verifyBanner").hidden = true;
+};
+
+window.resendVerifyEmail = async function () {
+  const btn = document.getElementById("verifySendBtn");
+  btn.disabled = true; btn.textContent = "جاري الإرسال…"; setSheetMsg("verifyMsg", "");
+  try {
+    await sendVerifyEmail();
+    setSheetMsg("verifyMsg", "بعتنا التأكيد على إيميلك. بص في الوارد وفي الـ Spam.", "ok");
+  } catch (err) {
+    setSheetMsg("verifyMsg", authErrorAr(err));
+  } finally {
+    btn.disabled = false; btn.textContent = "ابعت التأكيد تاني";
   }
 };
 
@@ -172,6 +1067,7 @@ onAuth((user, userData) => {
   if (!user) {
     authScreen.style.display = "flex";
     welcomeScreen.style.display = "none";
+    renderVerifyBanner(null);
     return;
   }
   authScreen.style.display = "none";
@@ -185,12 +1081,279 @@ onAuth((user, userData) => {
   else if (userData?.role === 'doctor') roleText = "دكتور";
   
   document.getElementById("welcomeRole").textContent = roleText;
+  renderVerifyBanner(user);
   
   document.getElementById("studentBtn").style.display = "block";
   if (isAdmin(userData)) {
     document.getElementById("adminBtn").style.display = "block";
   }
 });
+
+/* رجوع من لينك تغيير كلمة المرور: index.html?reset=1 */
+(function () {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get("reset") !== "1") return;
+    document.getElementById("resetNote").hidden = false;
+    params.delete("reset");
+    const rest = params.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  } catch (e) {}
+})();
 </script>
+
+<script>
+/* the lockup clock, the seam, and the level it sits at */
+(function () {
+  'use strict';
+  var PAT = {
+    '0':['111','101','101','101','111'],
+    '1':['010','110','010','010','111'],
+    '2':['111','001','111','100','111'],
+    '3':['111','001','111','001','111'],
+    '4':['101','101','111','001','001'],
+    '5':['111','100','111','001','111'],
+    '6':['111','100','111','101','111'],
+    '7':['111','001','001','001','001'],
+    '8':['111','101','111','101','111'],
+    '9':['111','101','111','001','111']
+  };
+  var clockEl = document.querySelector('.clock');
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var digitEls = [], clockCells = [], i, r, c, paintClock = null, booted = false;
+
+  if (clockEl) {
+    for (i = 0; i < 4; i++) {
+      var d = document.createElement('div');
+      d.className = 'digit';
+      for (r = 0; r < 5; r++) {
+        for (c = 0; c < 3; c++) {
+          var cell = document.createElement('i');
+          cell.className = 'cell';
+          d.appendChild(cell);
+          clockCells.push(cell);
+        }
+      }
+      clockEl.appendChild(d);
+      digitEls.push(d);
+      if (i === 1) {
+        var co = document.createElement('div');
+        co.className = 'colon';
+        co.innerHTML = '<i class="on"></i><i class="on"></i>';
+        clockEl.appendChild(co);
+      }
+    }
+
+    var setDigit = function (el, ch) {
+      var p = PAT[ch] || PAT['0'], cells = el.children, k = 0;
+      for (var rr = 0; rr < 5; rr++) {
+        for (var cc = 0; cc < 3; cc++) {
+          cells[k].classList.toggle('on', p[rr].charAt(cc) === '1');
+          k++;
+        }
+      }
+    };
+    var nowDigits = function () {
+      var t = new Date();
+      var hh = ('0' + t.getHours()).slice(-2), mm = ('0' + t.getMinutes()).slice(-2);
+      return [hh.charAt(0), hh.charAt(1), mm.charAt(0), mm.charAt(1)];
+    };
+    var shown = ['0', '0', '0', '0'];
+    var paint = function (animate) {
+      var dd = nowDigits();
+      for (var k = 0; k < 4; k++) {
+        if (!animate || dd[k] !== shown[k]) { setDigit(digitEls[k], dd[k]); shown[k] = dd[k]; }
+      }
+    };
+
+    if (!reduce) {
+      for (i = 0; i < clockCells.length; i++) clockCells[i].style.transitionDelay = (i * 11) + 'ms';
+    }
+    paintClock = function () { paint(false); };
+    setTimeout(function () {
+      for (var j = 0; j < clockCells.length; j++) clockCells[j].style.transitionDelay = '';
+    }, 1400);
+    setInterval(function () { paint(true); }, 15000);
+  }
+
+  /* ---------- the seam: one curve, drawn the same way ---------- */
+  var B = 92, TILT = 8, VW = 1000, VH = 160;
+  var seamPath = document.querySelector('.seam path');
+  var seamStroke = document.querySelector('.seam-line path');
+
+  var pathData = function (amp, cx) {
+    var n = 48, pts = [], i, x, y;
+    for (i = 0; i <= n; i++) {
+      x = i * (VW / n);
+      y = B - amp * Math.exp(-Math.pow((x - cx * VW) / 170, 2)) + TILT * (x / VW - .5);
+      pts.push([x, y]);
+    }
+    var d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || pts[i + 1];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d;
+  };
+
+  var drawSeam = function () {
+    if (!seamPath) return;
+    var wf = Math.min(1.9, Math.max(1, (window.innerWidth || 390) / 700));
+    var open = pathData(16 * wf, .72);
+    seamPath.setAttribute('d', open + ' L 1000 160 L 0 160 Z');
+    if (seamStroke) {
+      seamStroke.setAttribute('d', open);
+      try { root.style.setProperty('--seam-len', seamStroke.getTotalLength() + 'px'); } catch (e) {}
+    }
+  };
+
+  var levelFor = function (kind) {
+    var h = window.innerHeight || 844;
+    var wide = (window.innerWidth || 390) >= 900;
+    var f = wide ? (kind === 'signup' ? .40 : .46) : (kind === 'signup' ? .315 : .355);
+    var px = Math.round(h * f);
+    return Math.max(230, Math.min(px, Math.round(h * .46)));
+  };
+
+  var currentTab = function () {
+    var t = document.querySelector('.auth-tab.active');
+    return (t && t.getAttribute('data-tab') === 'signup') ? 'signup' : 'login';
+  };
+
+  var applyLevel = function () {
+    var kind = currentTab();
+    root.style.setProperty('--seam', levelFor(kind) + 'px');
+    root.classList.toggle('is-signup', kind === 'signup');
+  };
+
+  drawSeam();
+  applyLevel();
+  window.addEventListener('resize', function () { drawSeam(); applyLevel(); });  var tabs = document.querySelectorAll('.auth-tab');
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () { setTimeout(applyLevel, 0); });
+  }
+  requestAnimationFrame(function () {
+    setTimeout(function () { root.classList.add('seam-ready'); }, 80);
+  });
+
+  /* ---------- the intro: the page builds itself, the dots gather ---------- */
+  var EASE = 'cubic-bezier(.16,1,.3,1)';
+  var dotsBox = document.getElementById('dots');
+
+  function buildDots() {
+    if (!dotsBox || reduce) return;
+    var W = window.innerWidth;
+    var band = document.querySelector('.paper-band');
+    var seam = band ? Math.round(band.getBoundingClientRect().bottom) : Math.round((window.innerHeight || 844) * .35);
+    var groups = [];
+
+    var letters = document.querySelectorAll('.brand-name .ltr');
+    for (var a = 0; a < letters.length; a++) {
+      var lr = letters[a].getBoundingClientRect();
+      for (var b = 0; b < 4; b++) {
+        groups.push({ x: lr.left + lr.width * (.22 + .19 * b), y: lr.top + lr.height * .58, ink: true });
+      }
+    }
+    var activeTab = document.querySelector('.auth-tab.active');
+    if (activeTab) {
+      var tl = activeTab.getBoundingClientRect();
+      for (var m = 0; m < 6; m++) {
+        groups.push({ x: tl.left + tl.width * (m / 5), y: tl.bottom - 1, ink: true });
+      }
+    }
+    var rules = document.querySelectorAll('.auth-form.active .rule');
+    for (var n = 0; n < rules.length; n++) {
+      var rr = rules[n].getBoundingClientRect();
+      for (var p = 0; p < 9; p++) {
+        groups.push({ x: rr.left + rr.width * (.06 + .11 * p), y: rr.top + 1, ink: false });
+      }
+    }
+
+    for (var q = 0; q < groups.length; q++) {
+      var g = groups[q];
+      var el = document.createElement('i');
+      if (!g.ink) el.className = 'on-ink';
+      el.style.transform = 'translate3d(' + (16 + Math.random() * (W - 32)) + 'px,' + (30 + Math.random() * (seam - 90)) + 'px,0)';
+      dotsBox.appendChild(el);
+      var delay = g.ink ? (560 + q * 9) : (1250 + (q - 42) * 22);
+      var dur = g.ink ? 1250 : 900;
+      var sx = 16 + Math.random() * (W - 32), sy = g.ink ? (30 + Math.random() * (seam - 90)) : (g.y + (Math.random() * 90 - 45));
+      el.animate(
+        [{ transform: 'translate3d(' + sx + 'px,' + sy + 'px,0)', opacity: 0, backgroundColor: '#916720' },
+         { opacity: 1, offset: .18, backgroundColor: '#916720' },
+         { backgroundColor: '#916720', offset: .74 },
+         { transform: 'translate3d(' + g.x + 'px,' + g.y + 'px,0)', opacity: 1, backgroundColor: '#111D2E' }],
+        { duration: dur, delay: delay, easing: EASE, fill: 'both' }
+      );
+      el.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 420, delay: delay + dur, easing: 'linear', fill: 'forwards' });
+    }
+    setTimeout(function () { if (dotsBox) dotsBox.innerHTML = ''; }, 3400);
+  }
+
+  function revealAt() {
+    var els = [
+      [document.querySelectorAll('.brand-name .ltr'), 0, 22],
+      [document.querySelectorAll('.brand-sub'), 90, 0],
+      [document.querySelectorAll('.auth-tab'), 120, 70],
+      [document.querySelectorAll('.ink .auth-form.active label'), 250, 70],
+      [document.querySelectorAll('.ink .auth-form.active .rule'), 300, 90],
+      [document.querySelectorAll('.ink .auth-form.active .btn-primary'), 380, 0]
+    ];
+    for (var a = 0; a < els.length; a++) {
+      var list = els[a][0], base = els[a][1], step = els[a][2];
+      for (var b = 0; b < list.length; b++) {
+        list[b].style.animationDelay = (base + b * step) + 'ms';
+      }
+    }
+  }
+
+  function boot() {
+    if (booted) return;
+    booted = true;
+    if (reduce) {
+      root.classList.add('cn-started');
+      if (paintClock) paintClock();
+      return;
+    }
+    root.classList.add('cn-boot');
+    try {
+      void document.body.offsetHeight;
+      if (window.__cnBootTimer) { clearTimeout(window.__cnBootTimer); window.__cnBootTimer = null; }
+      /* the seam draws itself, the ink floods behind it (the demo's own sequence) */
+      var len = seamStroke ? seamStroke.getTotalLength() : 0;
+      if (seamStroke && len) {
+        seamStroke.style.strokeDasharray = len + ' ' + len;
+        seamStroke.style.strokeDashoffset = len;
+        seamStroke.getBoundingClientRect();
+        seamStroke.style.transition = 'stroke-dashoffset 1450ms var(--ease) 200ms';
+        seamStroke.style.strokeDashoffset = '0';
+      }
+      setTimeout(function () { root.classList.add('cn-flooded'); }, 340);
+      buildDots();
+      revealAt();
+      setTimeout(function () { root.classList.add('cn-started'); }, 1650);
+      setTimeout(function () { if (paintClock) paintClock(); }, 1850);
+      setTimeout(function () { root.classList.remove('cn-boot'); root.classList.remove('cn-flooded'); }, 2600);
+    } catch (e) {
+      root.classList.remove('cn-boot');
+      root.classList.add('cn-started');
+      if (paintClock) paintClock();
+    }
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(boot, boot);
+  } else {
+    window.addEventListener('load', boot);
+  }
+  /* never leave the page waiting on fonts */
+  setTimeout(boot, 1200);
+})();
+</script>
+
 </body>
 </html>

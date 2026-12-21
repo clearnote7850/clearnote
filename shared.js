@@ -1,7 +1,7 @@
-// ClearNote shared.js v4.1 — Chat System (fixed permissions flow)
+// ClearNote shared.js v5.0 — Privacy split (sensitive fields separated)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, collection, getDocs, addDoc, query, where, orderBy, limit, startAfter, onSnapshot, writeBatch, increment, arrayUnion, arrayRemove, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, collection, getDocs, addDoc, query, where, orderBy, limit, startAfter, onSnapshot, writeBatch, increment, arrayUnion, arrayRemove, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyCHspBBXBG8DmLPOfKcqE8H8SmAjw5HGpQ",
@@ -39,6 +39,7 @@ async function cloudinaryUpload(file, resourceType, folder, onProgress) {
   fd.append('file', file);
   fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
   fd.append('folder', folder);
+
   const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
 
   if (onProgress) {
@@ -87,6 +88,9 @@ export async function uploadToCloudinary(file, type = 'post', onProgress) {
 
 export async function uploadAvatar(file) { return uploadToCloudinary(file, 'avatar'); }
 export async function uploadVideo(file, onProgress) { return uploadToCloudinary(file, 'video', onProgress); }
+/* ملف HTML كبير: يترفع خام على Cloudinary (نفس الحساب المستخدم في الشات والصور)،
+   والمستند يحتفظ باللينك بدل الكود، فمايتعداش حد فايربيز 1 ميجا. */
+export async function uploadHtmlFile(file, onProgress) { return cloudinaryUpload(file, 'raw', 'clearnote/html', onProgress); }
 export async function uploadChatImage(file) { return uploadToCloudinary(file, 'chat_image'); }
 export async function uploadChatFile(file) { return uploadToCloudinary(file, 'chat_file'); }
 
@@ -141,14 +145,27 @@ export function formatChatTime(date) {
 }
 
 /* ============================================================
-   Auth & Users (unchanged)
+   Auth & Users
    ============================================================ */
 export async function signUp(email, password, name, extraData = {}) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
-  await setDoc(doc(db, "users", cred.user.uid), {
-  uid: cred.user.uid, email, name, nameLower: (name || '').toLowerCase(), usernameLower: (extraData.username || '').toLowerCase(), ...extraData,
-    followersCount: 0, followingCount: 0, postsCount: 0,
-    isVerified: false, verifiedUntil: null,
+  const uid = cred.user.uid;
+
+  // فصل البيانات الحساسة: لا تُكتب في وثيقة المستخدم العامة
+  const { nationalId = '', phone = '', uniEmail = '', email: _ignoredEmail, ...publicData } = extraData;
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, "users", uid), {
+    uid,
+    name,
+    nameLower: (name || '').toLowerCase(),
+    usernameLower: (publicData.username || '').toLowerCase(),
+    ...publicData,
+    followersCount: 0,
+    followingCount: 0,
+    postsCount: 0,
+    isVerified: false,
+    verifiedUntil: null,
     privacy: { bio: 'public', phone: 'private', uniEmail: 'private', university: 'public' },
     chatPrivacy: {
       messageRequestPolicy: 'everyone',
@@ -158,10 +175,19 @@ export async function signUp(email, password, name, extraData = {}) {
     },
     createdAt: serverTimestamp()
   });
+  batch.set(privateRef(uid), {
+    nationalId,
+    email,
+    createdAt: serverTimestamp()
+  });
+  if (phone) batch.set(contactRef(uid, 'phone'), { value: phone, updatedAt: serverTimestamp() });
+  if (uniEmail) batch.set(contactRef(uid, 'uniEmail'), { value: uniEmail, updatedAt: serverTimestamp() });
+  await batch.commit();
+
   await createAdminNotification(
     'new_student', 'طالب جديد',
     `${name} سجّل حساب (${extraData.role === 'ta' ? 'معيد' : extraData.role === 'doctor' ? 'دكتور' : 'طالب'})`,
-    'admin.html', { uid: cred.user.uid }
+    'admin.html', { uid }
   ).catch(() => {});
   return cred.user;
 }
@@ -193,6 +219,120 @@ export function isAdmin(u) { return u && u.role === 'admin'; }
 export function goTo(page) { window.location.href = page; }
 
 /* ============================================================
+   Account recovery & email verification
+   ============================================================ */
+export const APP_URL = (function () {
+  /* العنوان بيتحسب من مكان الصفحة نفسها، عشان نفس النسخة تشتغل على أي دومين
+     وترجع الطالب لنفس المكان اللي دخل منه. */
+  try {
+    const u = new URL(window.location.href);
+    return u.origin + u.pathname.replace(/[^/]*$/, '');
+  } catch (e) {
+    return 'https://clearnote7850.github.io/veos/';
+  }
+})();
+
+/**
+ * رسائل أخطاء Firebase بالعربي — مصدر واحد لكل الشاشات (دخول، تسجيل، تغيير إيميل).
+ * ملاحظة: مع Email Enumeration Protection الخطأ بيرجع invalid-credential بدل user-not-found.
+ */
+export function authErrorAr(err) {
+  const code = (err && err.code) || '';
+  const msgs = {
+    'auth/invalid-credential': 'الإيميل أو كلمة المرور مش صح',
+    'auth/invalid-login-credentials': 'الإيميل أو كلمة المرور مش صح',
+    'auth/wrong-password': 'الإيميل أو كلمة المرور مش صح',
+    'auth/user-not-found': 'الإيميل أو كلمة المرور مش صح',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرب تاني',
+    'auth/network-request-failed': 'النت مش شغال. اتأكد من الاتصال وجرب تاني',
+    'auth/email-already-in-use': 'الإيميل ده مسجل قبل كده، جرب تدخل بيه',
+    'auth/weak-password': 'كلمة المرور ضعيفة، خليها 6 حروف على الأقل',
+    'auth/invalid-email': 'الإيميل مش مكتوب صح',
+    'auth/missing-email': 'اكتب الإيميل الأول',
+    'auth/missing-password': 'اكتب كلمة المرور',
+    'auth/invalid-password': 'كلمة المرور مش صح',
+    'auth/user-disabled': 'الحساب ده موقوف، كلمنا من صفحة المساعدة',
+    'auth/requires-recent-login': 'لازم تدخل تاني عشان نتأكد إنك صاحب الحساب',
+    'auth/unauthorized-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/invalid-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/missing-continue-uri': 'دومين الرجوع مش متاح للمشروع ده. اللينك اتبعت على صفحة Firebase، ولو المشكلة فضلت كلمنا من صفحة المساعدة',
+    'auth/operation-not-allowed': 'الطريقة دي مش متاحة دلوقتي، كلمنا من صفحة المساعدة',
+    'auth/internal-error': 'حصل خطأ عندنا، جرب تاني بعد شوية'
+  };
+  return msgs[code] || 'حصل خطأ، جرب تاني';
+}
+
+/** يبعت لينك تغيير كلمة المرور، والرجوع بيكون على index.html?reset=1 */
+export function sendPasswordReset(email) {
+  return sendPasswordResetEmail(auth, email, {
+    url: APP_URL + '?reset=1',
+    handleCodeInApp: false
+  }).catch(function (err) {
+    /* لو دومين الرجوع مش متسجل في المشروع، بنبعت اللينك من غير continueUrl
+       عشان الطالب يقدر يغير كلمة المرور من صفحة Firebase الافتراضية. */
+    const code = (err && err.code) || '';
+    if (code === 'auth/unauthorized-continue-uri' || code === 'auth/invalid-continue-uri') {
+      return sendPasswordResetEmail(auth, email);
+    }
+    throw err;
+  });
+}
+
+/** يبعت إيميل التأكيد للإيميل الحالي (المستخدم لازم يكون داخل) */
+export function sendVerifyEmail() {
+  if (!auth.currentUser) return Promise.reject(new Error('لازم تدخل الأول'));
+  return sendEmailVerification(auth.currentUser);
+}
+
+/**
+ * طلب استعادة حساب من غير تسجيل دخول.
+ * شكل الوثيقة ثابت ومتفق عليه مع لوحة الإدارة: name, phone, studentCode, createdAt, status
+ */
+export function submitRecoveryRequest({ name, phone, studentCode = '' }) {
+  const ref = doc(collection(db, 'recovery_requests'));
+  return setDoc(ref, {
+    name,
+    phone,
+    studentCode,
+    createdAt: serverTimestamp(),
+    status: 'pending'
+  }).then(() => ref.id);
+}
+
+/* ============================================================
+   Sensitive data (privacy split)
+   users/{uid}/private/data      -> nationalId, email      (المالك والمدير فقط)
+   users/{uid}/contact/phone     -> { value }              (حسب خصوصية الهاتف)
+   users/{uid}/contact/uniEmail  -> { value }              (حسب خصوصية البريد الجامعي)
+   ============================================================ */
+export const PRIVATE_FIELDS = ['nationalId', 'email'];
+export const CONTACT_FIELDS = ['phone', 'uniEmail'];
+const SENSITIVE_KEYS = [...PRIVATE_FIELDS, ...CONTACT_FIELDS];
+
+const privateRef = (uid) => doc(db, 'users', uid, 'private', 'data');
+const contactRef = (uid, field) => doc(db, 'users', uid, 'contact', field);
+
+/** البيانات الخاصة للمستخدم (المالك والمدير فقط، والقواعد تمنع غيرهم) */
+export async function getPrivateData(uid) {
+  try {
+    const s = await getDoc(privateRef(uid));
+    return s.exists() ? s.data() : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+/** قراءة حقل اتصال (phone أو uniEmail) — إن منعته القواعد يعود null أي أنه مخفي */
+export async function getContactValue(uid, field) {
+  if (!CONTACT_FIELDS.includes(field)) return null;
+  try {
+    const s = await getDoc(contactRef(uid, field));
+    return s.exists() ? (s.data().value || null) : null;
+  } catch (e) {
+    return null;
+  }
+}
+/* ============================================================
    Device Fingerprint (v2)
    ============================================================ */
 const FP_STORAGE_KEY = 'clearnote_device_fp_v2';
@@ -202,7 +342,6 @@ export async function getDeviceFingerprint() {
     let fp = localStorage.getItem(FP_STORAGE_KEY);
     if (fp && fp.length >= 20) return fp;
   } catch (e) {}
-
   try {
     const random = crypto.randomUUID
       ? crypto.randomUUID().replace(/-/g, '')
@@ -230,20 +369,17 @@ export async function checkDeviceStatus(uid) {
       const d = devSnap.data();
       return { status: d.status, fp, isPrimary: d.isPrimary || false };
     }
-
     const snap = await getDocs(collection(db, 'devices', uid, 'list'));
     const existing = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     const approvedCount = existing.filter(d => d.status === 'approved').length;
     const autoApprove = existing.length === 0 || approvedCount === 0;
     const newStatus = autoApprove ? 'approved' : 'pending';
     const isPrimary = existing.length === 0;
-
     await setDoc(devRef, {
       deviceId: fp, userAgent: navigator.userAgent, platform: navigator.platform || '',
       status: newStatus, isPrimary,
       createdAt: serverTimestamp(), lastSeen: serverTimestamp()
     });
-
     if (!autoApprove) {
       const userData = await getUserData(uid);
       await createAdminNotification(
@@ -260,7 +396,7 @@ export async function checkDeviceStatus(uid) {
 }
 
 /* ============================================================
-   Profile History
+   Profile History & Profile Updates
    ============================================================ */
 export const PRIVACY_FIELDS = ['bio', 'phone', 'uniEmail', 'university'];
 export const PRIVACY_OPTIONS = ['public', 'followers', 'private'];
@@ -271,36 +407,86 @@ export const FIELD_LABELS_AR = {
   nationalId: 'الرقم القومي', privacy: 'الخصوصية'
 };
 
+/** في السجل تُخفى الأرقام الحساسة (الرقم القومي والهاتف) ويظهر آخر 4 أرقام فقط */
+function maskForHistory(field, value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (field === 'nationalId' || field === 'phone') return '••••' + String(value).slice(-4);
+  return value;
+}
+
 export async function updateUserProfile(uid, updates, editedBy = 'self') {
   const userRef = doc(db, 'users', uid);
   const userSnap = await getDoc(userRef);
   if (!userSnap.exists()) throw new Error('المستخدم غير موجود');
   const oldData = userSnap.data();
+
+  // 1) فصل الحقول حسب مكان حفظها
+  const publicUpdates = {};
+  const contactUpdates = {};
+  const privateUpdates = {};
+  Object.keys(updates).forEach((key) => {
+    if (CONTACT_FIELDS.includes(key)) contactUpdates[key] = updates[key];
+    else if (PRIVATE_FIELDS.includes(key)) privateUpdates[key] = updates[key];
+    else publicUpdates[key] = updates[key];
+  });
+
+  // 2) قراءة القيم القديمة من أماكنها الجديدة (مع الرجوع للحقل القديم قبل الترحيل)
+  const oldValues = { ...oldData };
+  const contactKeys = Object.keys(contactUpdates);
+  if (contactKeys.length) {
+    const vals = await Promise.all(contactKeys.map((k) => getContactValue(uid, k)));
+    contactKeys.forEach((k, i) => { oldValues[k] = vals[i] ?? oldData[k] ?? null; });
+  }
+  if (Object.keys(privateUpdates).length) {
+    const priv = await getPrivateData(uid);
+    Object.keys(privateUpdates).forEach((k) => { oldValues[k] = priv[k] ?? oldData[k] ?? null; });
+  }
+
+  // 3) حساب التغييرات وكتابة سجل التعديلات
   const batch = writeBatch(db);
   const changedFields = [];
-
-  Object.keys(updates).forEach(key => {
-    const oldVal = oldData[key];
+  Object.keys(updates).forEach((key) => {
+    const oldVal = oldValues[key];
     const newVal = updates[key];
     if (JSON.stringify(oldVal || '') === JSON.stringify(newVal || '')) return;
     changedFields.push(key);
     const histRef = doc(collection(db, 'users', uid, 'profile_history'));
     batch.set(histRef, {
-      field: key, fieldLabel: FIELD_LABELS_AR[key] || key,
-      oldValue: oldVal ?? null, newValue: newVal ?? null,
-      editedAt: serverTimestamp(), editedBy
+      field: key,
+      fieldLabel: FIELD_LABELS_AR[key] || key,
+      oldValue: maskForHistory(key, oldVal),
+      newValue: maskForHistory(key, newVal),
+      editedAt: serverTimestamp(),
+      editedBy
     });
   });
-
   if (changedFields.length === 0) return [];
+  const changed = new Set(changedFields);
 
-  const finalUpdates = { ...updates, updatedAt: serverTimestamp() };
-  if (typeof updates.name === 'string') finalUpdates.nameLower = updates.name.toLowerCase();
-  if (typeof updates.username === 'string') finalUpdates.usernameLower = updates.username.toLowerCase();
-  if (updates.privacy && oldData.privacy) finalUpdates.privacy = { ...oldData.privacy, ...updates.privacy };
-  if (updates.chatPrivacy && oldData.chatPrivacy) finalUpdates.chatPrivacy = { ...oldData.chatPrivacy, ...updates.chatPrivacy };
+  // 4) الحقول العامة (وثيقة المستخدم)
+  const publicFinal = { ...publicUpdates, updatedAt: serverTimestamp() };
+  if (typeof publicUpdates.name === 'string') publicFinal.nameLower = publicUpdates.name.toLowerCase();
+  if (typeof publicUpdates.username === 'string') publicFinal.usernameLower = publicUpdates.username.toLowerCase();
+  if (publicUpdates.privacy && oldData.privacy) publicFinal.privacy = { ...oldData.privacy, ...publicUpdates.privacy };
+  if (publicUpdates.chatPrivacy && oldData.chatPrivacy) publicFinal.chatPrivacy = { ...oldData.chatPrivacy, ...publicUpdates.chatPrivacy };
+  batch.update(userRef, publicFinal);
 
-  batch.update(userRef, finalUpdates);
+  // 5) حقول التواصل: الهاتف والبريد الجامعي (مستند منفصل لكل حقل)
+  contactKeys.forEach((k) => {
+    if (!changed.has(k)) return;
+    const v = String(contactUpdates[k] ?? '').trim();
+    if (v) batch.set(contactRef(uid, k), { value: v, updatedAt: serverTimestamp() });
+    else batch.delete(contactRef(uid, k));
+  });
+
+  // 6) البيانات الخاصة: الرقم القومي والبريد
+  const privKeys = Object.keys(privateUpdates).filter((k) => changed.has(k));
+  if (privKeys.length) {
+    const pData = { updatedAt: serverTimestamp() };
+    privKeys.forEach((k) => { pData[k] = privateUpdates[k]; });
+    batch.set(privateRef(uid), pData, { merge: true });
+  }
+
   await batch.commit();
   return changedFields;
 }
@@ -316,16 +502,20 @@ export async function getProfileHistory(uid, max = 50) {
   }
 }
 
+/**
+ * هل يحق للمشاهد رؤية الحقل في الواجهة؟
+ * ملاحظة: هذه الدالة للعرض فقط. الحماية الفعلية في firestore.rules.
+ * الحقول الخاصة (الرقم القومي والبريد) لا تُعرض عبرها أبداً؛ تُقرأ عبر getPrivateData للمالك والمدير فقط.
+ */
 export function canViewField(field, targetUser, viewerUid, isFollowing) {
   if (!targetUser) return false;
-  if (field === 'nationalId') return false;
+  if (PRIVATE_FIELDS.includes(field)) return false;
   if (targetUser.uid === viewerUid) return true;
   const priv = targetUser.privacy?.[field] || DEFAULT_PRIVACY[field] || 'public';
   if (priv === 'public') return true;
   if (priv === 'followers') return !!isFollowing;
   return false;
 }
-
 /* ============================================================
    Subscriptions
    ============================================================ */
@@ -384,13 +574,11 @@ export async function requestVerification(uid, userName, role, type, plan, price
   } catch (e) {
     if (e.message.includes('قيد المراجعة')) throw e;
   }
-
   const ref = doc(collection(db, 'verification_requests'));
   await setDoc(ref, {
     id: ref.id, uid, userName, role, type, plan, price, durationDays, notes,
     status: 'pending', createdAt: serverTimestamp()
   });
-
   const roleLabel = role === 'ta' ? 'معيد' : role === 'doctor' ? 'دكتور' : 'طالب';
   await createAdminNotification(
     'new_verification_request',
@@ -495,7 +683,7 @@ export async function deleteAdminNotification(id) {
 }
 
 /* ============================================================
-   Subscriptions & Devices Listeners (existing)
+   Subscriptions & Devices Listeners
    ============================================================ */
 export function listenUserSubscriptions(uid, cb) {
   const q = query(collection(db, 'subscriptions'), where('uid', '==', uid));
@@ -520,11 +708,9 @@ export function listenUserDevices(uid, cb) {
     e => { console.warn(e); cb([]); }
   );
 }
-
 /* ============================================================
    ✅ CHAT SYSTEM — Conversations
    ============================================================ */
-
 /**
  * إنشاء محادثة جديدة (مجموعة، قناة، غرفة مذاكرة، أو DM)
  * الترتيب مهم: تُنشأ المحادثة وعضوية المالك أولاً، لأن القواعد تتحقق من عضوية المنشئ.
@@ -538,11 +724,9 @@ export async function createConversation(uid, data) {
     settings = {},
     studyRoom = null
   } = data;
-
   if (!['group', 'channel', 'study_room', 'dm'].includes(type)) throw new Error('نوع غير صالح');
   const userData = await getUserData(uid);
   if (!userData) throw new Error('المستخدم غير موجود');
-
   const convRef = doc(collection(db, 'conversations'));
   const defaultSettings = {
     whoCanWrite: type === 'channel' ? 'admins' : 'all',
@@ -553,7 +737,6 @@ export async function createConversation(uid, data) {
     defaultNotifMode: 'all',
     ...settings
   };
-
   const others = memberUids.filter(u => u !== uid);
   const convData = {
     type, name: name || 'بدون اسم', description, avatarUrl,
@@ -570,14 +753,12 @@ export async function createConversation(uid, data) {
     updatedAt: serverTimestamp()
   };
   if (studyRoom) convData.studyRoom = studyRoom;
-
   // 1) المحادثة + عضوية المالك
   await setDoc(convRef, convData);
   await setDoc(doc(db, 'conversations', convRef.id, 'members', uid), {
     uid, role: 'owner', joinedAt: serverTimestamp(),
     lastReadAt: serverTimestamp(), notifMode: 'all', isPinned: false
   });
-
   // 2) باقي الأعضاء + إشعاراتهم
   if (others.length) {
     const batch = writeBatch(db);
@@ -598,7 +779,6 @@ export async function createConversation(uid, data) {
     });
     await batch.commit();
   }
-
   return { convId: convRef.id, isNew: true };
 }
 
@@ -608,12 +788,10 @@ export async function createConversation(uid, data) {
  */
 export async function getOrCreateDM(uid, targetUid) {
   if (uid === targetUid) throw new Error('لا يمكن مراسلة نفسك');
-
   // التحقق من الحظر
   const blockedByMe = (await getDoc(doc(db, 'blocks', `${uid}_${targetUid}`))).exists();
   const blockedByThem = (await getDoc(doc(db, 'blocks', `${targetUid}_${uid}`))).exists();
   if (blockedByMe || blockedByThem) return { status: 'blocked' };
-
   // البحث عن DM موجود
   const existingQ = query(
     collection(db, 'conversations'),
@@ -627,7 +805,6 @@ export async function getOrCreateDM(uid, targetUid) {
       return { convId: d.id, status: 'existing' };
     }
   }
-
   // التحقق من طلب معلق
   const reqQ = query(
     collection(db, 'message_requests'),
@@ -637,26 +814,21 @@ export async function getOrCreateDM(uid, targetUid) {
   );
   const reqSnap = await getDocs(reqQ);
   if (!reqSnap.empty) return { requestId: reqSnap.docs[0].id, status: 'pending_request' };
-
   // التحقق من خصوصية المستلم
   const targetData = await getUserData(targetUid);
   if (!targetData) throw new Error('المستخدم غير موجود');
   const policy = targetData.chatPrivacy?.messageRequestPolicy || 'everyone';
-
   if (policy === 'nobody') return { status: 'blocked', reason: 'لا يقبل طلبات مراسلة' };
-
   if (policy === 'followers') {
     const followsThem = (await getDoc(doc(db, 'follows', `${uid}_${targetUid}`))).exists();
     const followsMe = (await getDoc(doc(db, 'follows', `${targetUid}_${uid}`))).exists();
     if (!followsThem && !followsMe) return { status: 'blocked', reason: 'يقبل المراسلة من متابعيه فقط' };
   }
-
   if (policy === 'friends') {
     const f1 = (await getDoc(doc(db, 'follows', `${uid}_${targetUid}`))).exists();
     const f2 = (await getDoc(doc(db, 'follows', `${targetUid}_${uid}`))).exists();
     if (!f1 || !f2) return { status: 'blocked', reason: 'يقبل المراسلة من الأصدقاء فقط' };
   }
-
   // إنشاء طلب مراسلة
   const reqRef = doc(collection(db, 'message_requests'));
   const myData = await getUserData(uid);
@@ -671,7 +843,6 @@ export async function getOrCreateDM(uid, targetUid) {
     `${myData.name} يريد مراسلتك`,
     'chat.html', { requestId: reqRef.id }
   ).catch(() => {});
-
   return { requestId: reqRef.id, status: 'request_sent' };
 }
 
@@ -686,9 +857,7 @@ export async function acceptMessageRequest(reqId, myUid) {
   const req = reqSnap.data();
   if (req.toUid !== myUid) throw new Error('غير مصرح');
   if (req.status !== 'pending') throw new Error('تم معالجة الطلب مسبقاً');
-
   const myData = await getUserData(myUid);
-
   // 1) المحادثة + عضوية المستقبِل
   const convRef = doc(collection(db, 'conversations'));
   await setDoc(convRef, {
@@ -713,7 +882,6 @@ export async function acceptMessageRequest(reqId, myUid) {
     uid: myUid, role: 'owner', joinedAt: serverTimestamp(),
     lastReadAt: serverTimestamp(), notifMode: 'all', isPinned: false
   });
-
   // 2) الطرف الآخر + تحديث الطلب + الإشعار
   const batch = writeBatch(db);
   batch.set(doc(db, 'conversations', convRef.id, 'members', req.fromUid), {
@@ -731,7 +899,6 @@ export async function acceptMessageRequest(reqId, myUid) {
     read: false, createdAt: serverTimestamp()
   });
   await batch.commit();
-
   return convRef.id;
 }
 
@@ -745,7 +912,6 @@ export async function rejectMessageRequest(reqId, myUid, alsoBlock = false) {
   if (!reqSnap.exists()) throw new Error('الطلب غير موجود');
   const req = reqSnap.data();
   if (req.toUid !== myUid) throw new Error('غير مصرح');
-
   await updateDoc(reqRef, { status: 'rejected', reviewedAt: serverTimestamp() });
   if (alsoBlock) await blockUser(myUid, req.fromUid);
 }
@@ -817,12 +983,10 @@ export async function joinConversation(convId, uid, viaInvite = false) {
   const convSnap = await getDoc(convRef);
   if (!convSnap.exists()) throw new Error('المحادثة غير موجودة');
   const conv = convSnap.data();
-
   if (!viaInvite && (conv.visibility === 'private' || conv.visibility === 'invite-only')) {
     throw new Error('لا يمكن الانضمام مباشرة');
   }
   if (conv.memberUids?.includes(uid)) return;
-
   const batch = writeBatch(db);
   batch.set(doc(db, 'conversations', convId, 'members', uid), {
     uid, role: 'member', joinedAt: serverTimestamp(),
@@ -841,7 +1005,6 @@ export async function leaveConversation(convId, uid) {
   if (!convSnap.exists()) return;
   const conv = convSnap.data();
   if (conv.ownerUid === uid) throw new Error('المالك لا يمكنه المغادرة — يجب تسليم الملكية أولاً');
-
   const batch = writeBatch(db);
   batch.delete(doc(db, 'conversations', convId, 'members', uid));
   batch.update(convRef, {
@@ -854,12 +1017,10 @@ export async function leaveConversation(convId, uid) {
 export async function kickMember(convId, targetUid, byUid) {
   const myMem = await getMyMembership(convId, byUid);
   if (!myMem || !['owner', 'admin'].includes(myMem.role)) throw new Error('غير مصرح');
-
   if (myMem.role === 'admin') {
     const targetMem = await getMyMembership(convId, targetUid);
     if (targetMem && targetMem.role === 'owner') throw new Error('لا يمكن طرد المالك');
   }
-
   const batch = writeBatch(db);
   batch.delete(doc(db, 'conversations', convId, 'members', targetUid));
   batch.update(doc(db, 'conversations', convId), {
@@ -879,7 +1040,6 @@ export async function updateMemberRole(convId, targetUid, newRole, byUid) {
 export async function updateConversationSettings(convId, updates, byUid) {
   const myMem = await getMyMembership(convId, byUid);
   if (!myMem || !['owner', 'admin'].includes(myMem.role)) throw new Error('غير مصرح');
-
   const convRef = doc(db, 'conversations', convId);
   const convSnap = await getDoc(convRef);
   const conv = convSnap.data();
@@ -928,7 +1088,6 @@ export async function acceptInvite(code, uid) {
   if (invite.expiresAt && toDate(invite.expiresAt) < new Date()) throw new Error('انتهت صلاحية الرابط');
   if (invite.type === 'once' && invite.usedCount >= 1) throw new Error('استُخدم الرابط مسبقاً');
   if (invite.type === 'limited' && invite.usedCount >= (invite.maxUses || 0)) throw new Error('بلغ الرابط الحد الأقصى');
-
   await joinConversation(invite.convId, uid, true);
   await updateDoc(doc(db, 'invites', code), { usedCount: increment(1) });
   return invite.convId;
@@ -943,7 +1102,6 @@ export async function sendMessage(convId, msgData) {
   const convRef = doc(db, 'conversations', convId);
   const convSnap = await getDoc(convRef);
   if (!convSnap.exists()) throw new Error('المحادثة غير موجودة');
-
   const msgRef = doc(collection(db, 'conversations', convId, 'messages'));
   const msg = {
     id: msgRef.id,
@@ -963,7 +1121,6 @@ export async function sendMessage(convId, msgData) {
     task: msgData.task || null,
     createdAt: serverTimestamp()
   };
-
   const preview = msgData.type === 'text' ? msgData.content?.slice(0, 80) :
                   msgData.type === 'image' ? '📷 صورة' :
                   msgData.type === 'video' ? '🎥 فيديو' :
@@ -973,7 +1130,6 @@ export async function sendMessage(convId, msgData) {
                   msgData.type === 'quiz' ? '❓ سؤال تفاعلي' :
                   msgData.type === 'task' ? '✅ مهمة' :
                   msgData.type === 'announcement' ? '📢 إعلان' : 'رسالة';
-
   const batch = writeBatch(db);
   batch.set(msgRef, msg);
   batch.update(convRef, {
@@ -983,7 +1139,6 @@ export async function sendMessage(convId, msgData) {
     updatedAt: serverTimestamp()
   });
   batch.update(doc(db, 'conversations', convId, 'members', uid), { lastReadAt: serverTimestamp() });
-
   // إشعارات mentions
   if (msgData.mentions && msgData.mentions.length > 0) {
     msgData.mentions.forEach(muid => {
@@ -999,7 +1154,6 @@ export async function sendMessage(convId, msgData) {
       });
     });
   }
-
   await batch.commit();
   return msgRef.id;
 }
@@ -1070,7 +1224,6 @@ export async function reactToMessage(convId, msgId, emoji, uid) {
   const msg = msgSnap.data();
   const reactions = { ...(msg.reactions || {}) };
   const current = reactions[emoji] || [];
-
   if (current.includes(uid)) {
     reactions[emoji] = current.filter(u => u !== uid);
     if (reactions[emoji].length === 0) delete reactions[emoji];
@@ -1093,7 +1246,6 @@ export async function setMemberNotifMode(convId, uid, mode) {
 export async function togglePinConversation(convId, uid, pinned) {
   await updateDoc(doc(db, 'conversations', convId, 'members', uid), { isPinned: pinned });
 }
-
 /* ============================================================
    Polls, Quiz, Tasks
    ============================================================ */
@@ -1118,14 +1270,11 @@ export async function votePoll(convId, msgId, optionIds, uid) {
   const msg = msgSnap.data();
   if (!msg.poll) throw new Error('ليس استطلاعاً');
   if (msg.poll.closedAt) throw new Error('الاستطلاع مغلق');
-
   const poll = JSON.parse(JSON.stringify(msg.poll));
   const alreadyVoted = poll.options.some(o => o.votes.includes(uid));
   if (alreadyVoted && !poll.allowRevote) throw new Error('صوتت مسبقاً');
-
   const ids = Array.isArray(optionIds) ? optionIds : [optionIds];
   if (!poll.multiChoice && ids.length > 1) throw new Error('اختيار واحد فقط');
-
   // إزالة صوت المستخدم من كل الخيارات
   poll.options.forEach(o => { o.votes = o.votes.filter(u => u !== uid); });
   // إضافة الصوت الجديد
@@ -1134,7 +1283,6 @@ export async function votePoll(convId, msgId, optionIds, uid) {
     if (opt && !opt.votes.includes(uid)) opt.votes.push(uid);
   });
   poll.totalVotes = poll.options.reduce((s, o) => s + o.votes.length, 0);
-
   await updateDoc(msgRef, { poll });
 }
 
@@ -1223,7 +1371,6 @@ export async function startStudySession(convId, config, uid) {
   const ref = doc(collection(db, 'conversations', convId, 'sessions'));
   const endsAt = new Date();
   endsAt.setMinutes(endsAt.getMinutes() + workMinutes);
-
   await setDoc(ref, {
     id: ref.id, convId, ownerUid: uid,
     workMinutes, breakMinutes, cycles, topic,
@@ -1291,6 +1438,18 @@ export async function updateChatPrivacy(uid, updates) {
 }
 
 /* ============================================================
+   Public user view — يُزال أي حقل حساس قبل إرجاع المستخدم للواجهة
+   ============================================================ */
+function toPublicUser(data, id) {
+  const out = { ...data, id };
+  SENSITIVE_KEYS.forEach((k) => { delete out[k]; });
+  const priv = data.privacy || {};
+  if ((priv.bio || DEFAULT_PRIVACY.bio) !== 'public') delete out.bio;
+  if ((priv.university || DEFAULT_PRIVACY.university) !== 'public') delete out.university;
+  return out;
+}
+
+/* ============================================================
    Global Search — أشخاص ومساحات ورسائل
    ============================================================ */
 export async function searchUsersByName(queryText, max = 20) {
@@ -1302,11 +1461,12 @@ export async function searchUsersByName(queryText, max = 20) {
     where('name', '<=', queryText + '\uf8ff'),
     limit(max)
   ));
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  return snap.docs.map(d => toPublicUser(d.data(), d.id));
 }
 
 // ============================================================
 // البحث عن المستخدمين والمقترحات (الحد الأقصى 20 نتيجة)
+// البحث بالاسم واسم المستخدم فقط. البحث بالبريد والهاتف متوقف مؤقتاً.
 // ============================================================
 const PRIORITY_ROLES = ['doctor', 'ta', 'admin'];
 const SUGGEST_TTL_MS = 5 * 60 * 1000;
@@ -1338,8 +1498,8 @@ async function loadSuggestPool() {
   ]);
   suggestPool = {
     at: Date.now(),
-    priority: prioSnap.docs.map((d) => ({ ...d.data(), id: d.id })),
-    verified: verSnap.docs.map((d) => ({ ...d.data(), id: d.id }))
+    priority: prioSnap.docs.map((d) => toPublicUser(d.data(), d.id)),
+    verified: verSnap.docs.map((d) => toPublicUser(d.data(), d.id))
   };
   return suggestPool;
 }
@@ -1363,40 +1523,19 @@ export async function searchUsers(queryText, max = 20) {
   const lower = raw.toLowerCase();
   const handle = raw.replace(/^@/, '');
   const handleLower = handle.toLowerCase();
-  const digits = raw.replace(/\D/g, '');
   const col = collection(db, 'users');
-  const uniq = (arr) => [...new Set(arr.filter(Boolean))];
   const prefix = (field, value) => query(
     col, where(field, '>=', value), where(field, '<=', value + '\uf8ff'), limit(cap)
   );
-  const isEmail = raw.includes('@') && !raw.startsWith('@');
-  const isPhone = !isEmail && digits.length >= 6 && /^[+\d\s\-()]+$/.test(raw);
-  const isPublicField = (data, field) =>
-    (data.privacy?.[field] || DEFAULT_PRIVACY[field]) === 'public';
 
-  const tasks = [];
-  if (isEmail) {
-    const vals = uniq([raw, lower]);
-    tasks.push({ kind: 'email', q: query(col, where('email', 'in', vals), limit(cap)) });
-    tasks.push({ kind: 'uniEmail', q: query(col, where('uniEmail', 'in', vals), limit(cap)) });
-  } else if (isPhone) {
-    const local = digits.startsWith('20') && digits.length >= 12
-      ? digits.slice(2)
-      : digits.replace(/^0+/, '');
-    const variants = uniq([digits, `0${local}`, `20${local}`]);
-    tasks.push({ kind: 'phone', q: query(col, where('phone', 'in', uniq([raw, ...variants])), limit(cap)) });
-    tasks.push({ kind: 'phone', q: query(col, where('digits', 'in', variants), limit(cap)) });
-  } else {
-    tasks.push({ kind: 'name', q: prefix('name', raw) });
-    tasks.push({ kind: 'name', q: prefix('nameLower', lower) });
-    tasks.push({ kind: 'name', q: query(col, where('lower', 'in', [lower]), limit(cap)) });
-    tasks.push({ kind: 'name', q: query(col, where('term', 'in', uniq([raw, lower])), limit(cap)) });
-    tasks.push({ kind: 'username', q: prefix('username', handle) });
-    tasks.push({ kind: 'username', q: prefix('usernameLower', handleLower) });
-  }
+  const tasks = [
+    { kind: 'name', q: prefix('name', raw) },
+    { kind: 'name', q: prefix('nameLower', lower) },
+    { kind: 'username', q: prefix('username', handle) },
+    { kind: 'username', q: prefix('usernameLower', handleLower) }
+  ];
 
-  const scoreOf = (kind, d) => {
-    if (kind === 'email' || kind === 'uniEmail' || kind === 'phone') return 3;
+  const scoreOf = (d) => {
     const nm = String(d.nameLower || d.name || '').toLowerCase();
     const un = String(d.usernameLower || d.username || '').replace(/^@/, '').toLowerCase();
     if (nm === lower || (handleLower && un === handleLower)) return 3;
@@ -1408,6 +1547,7 @@ export async function searchUsers(queryText, max = 20) {
   const found = new Map();
   let firstError = null;
   let okCount = 0;
+
   settled.forEach((r, i) => {
     const { kind } = tasks[i];
     if (r.status === 'rejected') {
@@ -1418,13 +1558,14 @@ export async function searchUsers(queryText, max = 20) {
     okCount += 1;
     r.value.docs.forEach((d) => {
       const data = d.data();
-      if (kind === 'phone' && !isPublicField(data, 'phone')) return;
-      if (kind === 'uniEmail' && !isPublicField(data, 'uniEmail')) return;
-      const score = scoreOf(kind, data);
+      const score = scoreOf(data);
       const prev = found.get(d.id);
-      if (!prev || score > prev.score) found.set(d.id, { score, user: { ...data, id: d.id } });
+      if (!prev || score > prev.score) {
+        found.set(d.id, { score, user: toPublicUser(data, d.id) });
+      }
     });
   });
+
   if (okCount === 0 && firstError) throw firstError;
 
   // الترتيب: الأدق مطابقةً أولاً، ثم الموثّقون، ثم أدوار الأولوية، ثم الاسم
@@ -1437,6 +1578,7 @@ export async function searchUsers(queryText, max = 20) {
     .slice(0, cap)
     .map((x) => x.user);
 }
+
 export async function searchConversationsByName(queryText, max = 20) {
   if (!queryText || queryText.length < 2) return [];
   const snap = await getDocs(query(
@@ -1447,6 +1589,57 @@ export async function searchConversationsByName(queryText, max = 20) {
     limit(max)
   ));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+/* ============================================================
+   Migration — ترحيل بيانات الطلاب القديمة (يشغّله المدير مرة واحدة)
+   ينقل الرقم القومي والبريد والهاتف والبريد الجامعي من وثيقة المستخدم
+   إلى المستندات الخاصة، ثم يحذفها من وثيقة المستخدم.
+   آمن للتكرار: الوثائق المرحّلة سابقاً تُتخطى.
+   ============================================================ */
+export async function migrateSensitiveData(adminUid) {
+  const me = await getUserData(adminUid);
+  if (!me || me.role !== 'admin') throw new Error('هذه العملية للمدير فقط');
+
+  const snap = await getDocs(collection(db, 'users'));
+  let moved = 0;
+  let skipped = 0;
+  const failed = [];
+
+  for (const d of snap.docs) {
+    const uid = d.id;
+    const u = d.data();
+    const hasOld = SENSITIVE_KEYS.some((k) => u[k] !== undefined);
+    if (!hasOld) { skipped += 1; continue; }
+
+    try {
+      const batch = writeBatch(db);
+
+      const priv = { updatedAt: serverTimestamp() };
+      if (u.nationalId !== undefined) priv.nationalId = String(u.nationalId || '');
+      if (u.email !== undefined) priv.email = String(u.email || '');
+      batch.set(privateRef(uid), priv, { merge: true });
+
+      if (u.phone) {
+        batch.set(contactRef(uid, 'phone'), { value: String(u.phone), updatedAt: serverTimestamp() });
+      }
+      if (u.uniEmail) {
+        batch.set(contactRef(uid, 'uniEmail'), { value: String(u.uniEmail), updatedAt: serverTimestamp() });
+      }
+
+      const clear = {};
+      SENSITIVE_KEYS.forEach((k) => { if (u[k] !== undefined) clear[k] = deleteField(); });
+      batch.update(doc(db, 'users', uid), clear);
+
+      await batch.commit();
+      moved += 1;
+    } catch (e) {
+      console.warn('migration failed for', uid, e);
+      failed.push(uid);
+    }
+  }
+
+  return { total: snap.size, moved, skipped, failed };
 }
 
 /* ============================================================

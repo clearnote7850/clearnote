@@ -1,7 +1,8 @@
 // ============================================================
 // ClearNote · js/chat-nav.js
-// شريط التنقل المشترك لصفحة الدردشات، مطابق لشريط app.html:
-// جانبي على الكمبيوتر، وسفلي على الهاتف (يختفي داخل المحادثة).
+// شريط التنقل المشترك لصفحة الدردشات — نفس رف js/ui.js بالضبط:
+// رف عمودي على الكمبيوتر، وشريط سفلي على الهاتف (يختفي داخل المحادثة)،
+// والفتحة الدائرية تنتقل بين العناصر في الاتجاهين.
 // يربط زر الرجوع بالمحادثة وبوضع التحديد وبالنوافذ المفتوحة.
 // ============================================================
 import { ChatCore } from './chat-core.js';
@@ -24,26 +25,19 @@ const ITEMS = [
   { id: 'profile', label: 'حسابي', icon: 'user', href: 'profile.html' },
 ];
 
+/* الهيكل فقط: شكل الرف نفسه وحركته يملكهما js/ui.js وcss/ui.css */
 const CSS = `
 .cn-shell{display:flex;flex-direction:row;width:100%;height:100vh;height:100dvh}
 .cn-main{order:1;flex:1 1 auto;min-width:0;min-height:0;position:relative}
 .cn-main>*{max-height:100%}
-.cn-side{order:0;flex:0 0 84px;display:flex;flex-direction:column;gap:6px;padding:14px 8px;background:var(--navy,#152741);box-shadow:-2px 0 12px rgba(0,0,0,.12)}
-.cn-bottom{display:none;order:2;flex:0 0 auto;align-items:stretch;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--navy,#152741);box-shadow:0 -2px 12px rgba(0,0,0,.12)}
-.cn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:6px 4px;border-radius:12px;color:rgba(255,255,255,.72);text-decoration:none;font-size:11px;font-weight:700;line-height:1.2;transition:background .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent}
-.cn-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cn-item svg{width:22px;height:22px;flex:0 0 auto}
-.cn-item:hover{background:rgba(255,255,255,.1);color:#fff}
-.cn-item[aria-current="page"]{color:var(--accent,#e0a040);background:rgba(255,255,255,.08)}
-.cn-item:focus-visible{outline:2px solid var(--accent,#e0a040);outline-offset:2px}
-.cn-bottom .cn-item{flex:1 1 0;min-width:0}
-@media (max-width:760px){
-  .cn-shell{flex-direction:column}
-  .cn-side{display:none}
-  .cn-bottom{display:flex}
-  html.cn-room .cn-bottom{display:none}
+@media (min-width:900px){
+  .cn-shell{padding-inline-start:calc(var(--cnu-rail-w,84px) + 12px);background:var(--cs-bg,#fff)}
 }
-@media (prefers-reduced-motion:reduce){.cn-item{transition:none}}
+@media (max-width:899px){
+  .cn-shell{flex-direction:column;padding-bottom:calc(var(--cnu-bar-h,60px) + 26px + env(safe-area-inset-bottom,0px))}
+  html.cn-room .cn-shell{padding-bottom:0}
+  html.cn-room .cnu-rail--h{display:none}
+}
 `;
 
 let started = false;
@@ -58,13 +52,17 @@ function injectStyle() {
 
 function buildNav(cls) {
   const nav = document.createElement('nav');
-  nav.className = `cn-nav ${cls}`;
+  nav.className = `cnu-rail ${cls}`;
   nav.setAttribute('aria-label', 'التنقل الرئيسي');
+  if (cls === 'cnu-rail--v') nav.classList.add('cnu-rail--full');
   for (const it of ITEMS) {
     const a = document.createElement('a');
-    a.className = 'cn-item';
+    a.className = 'nav-item';
     a.href = it.href;
-    if (it.id === 'chats') a.setAttribute('aria-current', 'page');
+    if (it.id === 'chats') {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'page');
+    }
     a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[it.icon]}"/></svg><span>${it.label}</span>`;
     a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -76,7 +74,7 @@ function buildNav(cls) {
   return nav;
 }
 
-// نغلف محتوى الصفحة في حاوية مرنة، فيقف شريط التنقل بجانبها أو أسفلها دون أن يغطيها
+// نغلف محتوى الصفحة في حاوية مرنة، فيقف الرف بجانبها أو الشريط أسفلها دون أن يغطيها
 function buildShell() {
   const body = document.body;
   const shell = document.createElement('div');
@@ -87,8 +85,12 @@ function buildShell() {
     if (n.nodeType === 1 && /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(n.tagName)) continue;
     main.append(n);
   }
-  shell.append(main, buildNav('cn-side'), buildNav('cn-bottom'));
+  const side = buildNav('cnu-rail--v');
+  const bottom = buildNav('cnu-rail--h');
+  shell.append(main, side, bottom);
   body.append(shell);
+  // نفس مكوّن الرف المستخدم في بقية الصفحات
+  if (window.CNU && window.CNU.rails) window.CNU.rails(shell);
 }
 
 function onRoute(key) {

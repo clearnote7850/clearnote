@@ -38,8 +38,99 @@ details[open] summary i{transform:rotate(180deg)}
 details p{margin-top:8px;font-size:14px;color:var(--text)}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 </style>
+<link rel="stylesheet" href="css/ui.css">
+<script src="js/ui.js" defer></script>
 </head>
 <body>
+<style id="cnu-boot">
+/* ===== مؤشر التحميل + ستارة الانتظار — كود جوه الصفحة، مفيش أي طلب خارجي ===== */
+/* ===== المدار — ستة شرر بتلف وتتوسّع، بعدين بتنط على القلب وتضرب حلقة ===== */
+.cnu-loader{display:inline-flex;align-items:center;justify-content:center;width:var(--cnu-size,56px);height:var(--cnu-size,56px);color:#152741;line-height:0;flex:0 0 auto;contain:layout paint}
+.cnu-loader svg{width:100%;height:100%;display:block;overflow:visible}
+.cnu-loader svg *{transform-box:fill-box;transform-origin:center}
+.cnu-loader--xs{--cnu-size:15px}
+.cnu-loader--sm{--cnu-size:28px}
+.cnu-loader--md{--cnu-size:40px}
+.cnu-loader--lg{--cnu-size:56px}
+.cnu-loader--xl{--cnu-size:72px}
+.cnu-loader--onDark{color:#fff}
+/* على ١٥px المدار بيبقى نقط صغيرة مش مقروءة، فبنشيله ونسيب القلب */
+.cnu-loader--xs .lo-spin{display:none}
+.lo-dot,.lo-core{fill:currentColor}
+.lo-spin{animation:lo-spin 2000ms cubic-bezier(.5,.02,.5,.98) infinite}
+.lo-dot{transform:translate(0,0) scale(.28);opacity:.35;animation:lo-dot 2000ms cubic-bezier(.4,0,.25,1) infinite;animation-delay:calc(var(--i,0) * 16ms)}
+.lo-core{transform:scale(.55);opacity:.45;animation:lo-core 2000ms cubic-bezier(.4,0,.25,1) infinite}
+.lo-halo{transform:scale(.45);opacity:0;animation:lo-halo 2000ms cubic-bezier(.4,0,.25,1) infinite}
+@keyframes lo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lo-dot{
+  0%{transform:translate(0,0) scale(.28);opacity:.35}
+  9%{transform:translate(calc(var(--x) * .5),calc(var(--y) * .5)) scale(.6);opacity:1}
+  27%{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(1);opacity:1}
+  52%{transform:translate(calc(var(--x) * 1.3),calc(var(--y) * 1.3)) scale(.86);opacity:1}
+  67%{transform:translate(0,0) scale(.92);opacity:1}
+  75%{transform:translate(0,0) scale(.28);opacity:0}
+  100%{transform:translate(0,0) scale(.28);opacity:.35}
+}
+@keyframes lo-core{
+  0%{transform:scale(.55);opacity:.45}
+  30%{transform:scale(.5);opacity:0}
+  58%{transform:scale(.5);opacity:0}
+  70%{transform:scale(.85);opacity:.7}
+  76%{transform:scale(1.18);opacity:1}
+  86%{transform:scale(1);opacity:1}
+  95%{transform:scale(.6);opacity:.5}
+  100%{transform:scale(.55);opacity:.45}
+}
+@keyframes lo-halo{
+  0%,74%{transform:scale(.45);opacity:0}
+  79%{transform:scale(.95);opacity:.5}
+  95%{transform:scale(1.95);opacity:0}
+  100%{transform:scale(1.95);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .cnu-loader svg *{animation:none!important}
+  .lo-dot{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.9);opacity:1}
+  .lo-core{transform:scale(.8);opacity:.55}
+  .lo-halo{opacity:0}
+}
+/* ---------- ستارة التحميل: جوه الصفحة، قبل أي ملف خارجي ---------- */
+#cnuBoot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f6f8;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;pointer-events:none;transition:background .3s ease,opacity .3s ease}
+#cnuBoot.is-clear{background:transparent}
+#cnuBoot.is-clear .cnu-boot-t{opacity:0}
+#cnuBoot.is-gone{opacity:0}
+.cnu-boot-t{margin:0;font-size:13px;font-weight:700;color:#5b6472;transition:opacity .22s ease}
+.cnu-boot-slow{display:none;flex-direction:column;align-items:center;gap:8px}
+#cnuBoot.is-slow .cnu-boot-slow{display:flex}
+#cnuBoot.is-slow .cnu-boot-t{opacity:0}
+.cnu-boot-slow p{margin:0;font-size:12.5px;color:#5b6472}
+.cnu-boot-slow button{pointer-events:auto;font-family:inherit;font-size:12.5px;font-weight:800;color:#152741;background:#fff;border:1px solid rgba(21,39,65,.2);border-radius:999px;padding:8px 18px;cursor:pointer}
+</style>
+<div id="cnuBoot">
+  <span class="cnu-loader cnu-loader--xl" role="status" aria-label="جارٍ التحميل"><svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false"><g class="lo-spin"><circle class="lo-dot" r="4.4" style="--x:0.0px;--y:-14.0px;--i:0"/><circle class="lo-dot" r="4.0" style="--x:12.12px;--y:-7.0px;--i:1"/><circle class="lo-dot" r="3.4" style="--x:12.12px;--y:7.0px;--i:2"/><circle class="lo-dot" r="2.9" style="--x:0.0px;--y:14.0px;--i:3"/><circle class="lo-dot" r="2.5" style="--x:-12.12px;--y:7.0px;--i:4"/><circle class="lo-dot" r="2.2" style="--x:-12.12px;--y:-7.0px;--i:5"/></g><circle class="lo-core" r="6.2"/><circle class="lo-halo" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+  <p class="cnu-boot-t">جارٍ التحميل…</p>
+  <div class="cnu-boot-slow"><p>الاتصال بطيء…</p><button type="button" onclick="location.reload()">إعادة المحاولة</button></div>
+</div>
+<script>
+(function(){
+  var b = document.getElementById('cnuBoot'); if (!b) return;
+  var cleared = false;
+  try {
+    var n = Number(sessionStorage.getItem('cn-internal')) || 0;
+    if (n && Date.now() - n < 8000) { b.style.display = 'none'; return; }
+  } catch (e) {}
+  function clearCurtain() {
+    if (cleared) return; cleared = true;
+    b.classList.add('is-clear');
+    setTimeout(function(){ b.classList.add('is-gone'); }, 1500);
+    setTimeout(function(){ b.style.display = 'none'; }, 1900);
+  }
+  if (document.readyState === 'complete') clearCurtain();
+  else window.addEventListener('load', clearCurtain);
+  setTimeout(function(){ if (!cleared) b.classList.add('is-slow'); }, 6000);
+  setTimeout(clearCurtain, 12000);
+})();
+</script>
+
 <header class="top">
   <button class="back" id="backBtn" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
   <h1>الدعم والمساعدة</h1>

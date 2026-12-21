@@ -1,0 +1,394 @@
+/* =========================================================
+   ClearNote — طبقة الصقل البصري والحركة التقديمية
+   الملف: css/polish.css
+   ---------------------------------------------------------
+   - طبقة إضافية فقط (Additive layer): لا تغيّر البنية ولا التخطيط
+     ولا الألوان الأساسية، ولا تحذف أي شيء من styles.css أو
+     css/chat-shared.css أو css/motion.css.
+   - كل الأصناف تبدأ بالبادئة cnp- لتفادي أي تعارض.
+   - تعمل الصفحة بشكلها الطبيعي تماماً إذا لم يُحمَّل هذا الملف
+     أو إذا لم يعمل JavaScript.
+   - تحترم إعداد "تقليل الحركة" في الجهاز.
+   - تُربط في كل الصفحات بعد التنسيقات الأصلية.
+   ========================================================= */
+
+/* ---------- 1) متغيرات الطبقة ---------- */
+:root {
+  --cnp-gold: #c9a24a;
+  --cnp-gold-deep: #a8741a;
+  --cnp-navy: #152741;
+  --cnp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cnp-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --cnp-dur: 520ms;
+  --cnp-step: 60ms;
+  --cnp-shadow-soft: 0 1px 2px rgba(12, 24, 48, 0.04), 0 6px 18px rgba(12, 24, 48, 0.07);
+  --cnp-shadow-lift: 0 6px 14px rgba(12, 24, 48, 0.08), 0 18px 40px rgba(12, 24, 48, 0.12);
+  --cnp-ring: 0 0 0 3px rgba(201, 162, 74, 0.30);
+}
+
+/* ---------- 2) أساسيات: تحديد النص، التركيز، أشرطة التمرير ---------- */
+::selection {
+  background: rgba(201, 162, 74, 0.28);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cnp-gold-deep);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: var(--cnp-ring);
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+:target {
+  scroll-margin-top: 88px;
+}
+
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 133, 152, 0.45) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(120, 133, 152, 0.38);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(120, 133, 152, 0.62);
+    background-clip: content-box;
+  }
+}
+
+/* ---------- 3) مفاتيح الحركة ---------- */
+@keyframes cnp-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes cnp-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes cnp-pop {
+  from { opacity: 0; transform: scale(0.965); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes cnp-rule {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes cnp-drift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes cnp-glow {
+  from { opacity: 0.45; transform: translateX(-50%) scale(0.94); }
+  to   { opacity: 0.85; transform: translateX(-50%) scale(1.06); }
+}
+
+@keyframes cnp-sheen {
+  from { transform: translateX(-170%); }
+  to   { transform: translateX(170%); }
+}
+
+@keyframes cnp-topbar {
+  from { box-shadow: 0 1px 0 rgba(12, 24, 48, 0); }
+  to   { box-shadow: 0 6px 18px rgba(12, 24, 48, 0.18); }
+}
+
+/* ---------- 4) دخول الصفحة: تتابع تقديمي ----------
+   يُشغَّل عند فتح الصفحة فقط، وينتهي عند حالته الطبيعية،
+   ولا يترك أي أثر بعد انتهائه (backwards fill). */
+
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > * {
+  animation: cnp-rise var(--cnp-dur) var(--cnp-ease) backwards;
+  animation-delay: calc(var(--cnp-i, 0) * var(--cnp-step));
+}
+
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(2) { --cnp-i: 1; }
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(3) { --cnp-i: 2; }
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(4) { --cnp-i: 3; }
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(5) { --cnp-i: 4; }
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(6) { --cnp-i: 5; }
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *:nth-child(n+7) { --cnp-i: 6; }
+
+/* صفحة الملف الشخصي: ظهور هادئ بالشفافية فقط
+   (بدون إزاحة، حتى لا تتأثر العناصر الثابتة داخلها) */
+html[data-cnp-page="profile"] main > * {
+  animation: cnp-fade 480ms var(--cnp-ease) backwards;
+  animation-delay: calc(var(--cnp-i, 0) * var(--cnp-step));
+}
+
+html[data-cnp-page="profile"] main > *:nth-child(2) { --cnp-i: 1; }
+html[data-cnp-page="profile"] main > *:nth-child(3) { --cnp-i: 2; }
+html[data-cnp-page="profile"] main > *:nth-child(4) { --cnp-i: 3; }
+html[data-cnp-page="profile"] main > *:nth-child(n+5) { --cnp-i: 4; }
+
+/* شاشة الدخول: بطاقة الحساب تصعد بهدوء */
+.auth-box {
+  position: relative;
+  animation: cnp-pop 640ms var(--cnp-ease) backwards;
+}
+
+/* خط ذهبي رفيع أعلى بطاقة الدخول */
+.auth-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  border-radius: var(--r-xl, 20px) var(--r-xl, 20px) 0 0;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0) 0%, var(--cnp-gold) 28%, var(--cnp-gold) 72%, rgba(201, 162, 74, 0) 100%);
+  pointer-events: none;
+}
+
+/* وهج ذهبي هادئ خلف شاشة الدخول */
+.auth-screen {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-screen::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 10%;
+  width: min(78vw, 560px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 162, 74, 0.20) 0%, rgba(201, 162, 74, 0.06) 45%, transparent 70%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: cnp-glow 9s var(--cnp-ease-soft) infinite alternate;
+}
+
+/* ---------- 5) عناوين الأقسام: خط ذهبي يرتسم ---------- */
+.section-title {
+  position: relative;
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -6px;
+  width: 34px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cnp-gold), rgba(201, 162, 74, 0));
+  transform-origin: right center;
+  animation: cnp-rule 700ms var(--cnp-ease) 140ms backwards;
+}
+
+/* عناوين الأقسام في الصفحات التي تستخدم h2 مباشرة */
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"]) .section > h2 {
+  position: relative;
+}
+
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"]) .section > h2::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -8px;
+  width: 34px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cnp-gold), rgba(201, 162, 74, 0));
+  transform-origin: right center;
+  animation: cnp-rule 700ms var(--cnp-ease) 140ms backwards;
+}
+
+/* ---------- 5ب) عمق أهدأ لبطاقات الصفحات الثابتة ---------- */
+:is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) .section {
+  box-shadow: var(--cnp-shadow-soft);
+  border-color: rgba(21, 39, 65, 0.08);
+  transition: box-shadow 320ms var(--cnp-ease), border-color 320ms var(--cnp-ease);
+}
+
+html[data-cnp-page="about"] .hero {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-cnp-page="about"] .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.16), transparent 62%);
+  pointer-events: none;
+}
+
+/* ---------- 6) البطاقات: عمق وحركة عند اللمس ---------- */
+.card-item,
+.feat,
+.stat-card,
+.quick-card,
+.sub-card,
+.help-tile,
+.more {
+  transition: transform 320ms var(--cnp-ease), box-shadow 320ms var(--cnp-ease), border-color 320ms var(--cnp-ease);
+}
+
+.card-item:hover,
+.feat:hover,
+.stat-card:hover,
+.quick-card:hover,
+.sub-card:hover,
+.more:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--cnp-shadow-lift);
+}
+
+/* بطاقات اللمس: لا تتحرك عند اللمس على الهاتف */
+@media (hover: none) {
+  .card-item:hover,
+  .feat:hover,
+  .stat-card:hover,
+  .quick-card:hover,
+  .sub-card:hover,
+  .more:hover {
+    transform: none;
+    box-shadow: var(--cnp-shadow-soft);
+  }
+}
+
+/* سهم "المزيد" ينزلق قليلاً */
+.more > i:last-child {
+  transition: transform 300ms var(--cnp-ease);
+}
+
+.more:hover > i:last-child {
+  transform: translateX(-4px);
+}
+
+/* ---------- 7) الأزرار: لمعة ذهبية خفيفة عند المرور ---------- */
+.btn-primary,
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after,
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 55%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transform: translateX(-170%);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after,
+.btn:hover::after {
+  animation: cnp-sheen 720ms var(--cnp-ease);
+}
+
+/* ---------- 8) الحقول: انتقال ناعم ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+/* ---------- 9) صفحة "حول البرنامج": تدرّج هادئ في الترويسة ---------- */
+html[data-cnp-page="about"] .hero {
+  background-size: 200% 200%;
+  animation: cnp-drift 24s var(--cnp-ease-soft) infinite;
+}
+
+/* ---------- 10) صفحة الدعم: ظهور الإجابة عند الفتح ---------- */
+details[open] > p {
+  animation: cnp-rise 320ms var(--cnp-ease) backwards;
+}
+
+/* ---------- 11) الكشف عند التمرير ----------
+   يفعّلها js/polish.js فقط، وللعناصر التي تبدأ أسفل الشاشة،
+   فلا يوجد أي وميض أو اختفاء لمحتوى ظاهر. */
+
+html.cnp-js .cnp-pending {
+  opacity: 0;
+}
+
+html.cnp-js .cnp-in {
+  animation: cnp-rise 620ms var(--cnp-ease) backwards;
+}
+
+/* ---------- 12) الترويسة تكتسب ظلاً عند التمرير ----------
+   تحسين تدريجي: يعمل في المتصفحات التي تدعمه فقط،
+   وبدونه تبقى الترويسة كما هي. */
+
+@supports (animation-timeline: scroll()) {
+  .top,
+  .top-navbar,
+  .top-bar,
+  .admin-topbar {
+    animation: cnp-topbar linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 90px;
+  }
+}
+
+/* ---------- 13) تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(html[data-cnp-page="about"], html[data-cnp-page="support"], html[data-cnp-page="search"]) main > *,
+  html[data-cnp-page="profile"] main > *,
+  .auth-box,
+  .auth-screen::before,
+  .section-title::after,
+  :is(html[data-cnp-page="about"], html[data-cnp-page="support"]) .section > h2::after,
+  html[data-cnp-page="about"] .hero,
+  details[open] > p,
+  html.cnp-js .cnp-in,
+  .top,
+  .top-navbar,
+  .top-bar,
+  .admin-topbar {
+    animation: none !important;
+  }
+
+  html.cnp-js .cnp-pending {
+    opacity: 1 !important;
+  }
+
+  .btn-primary::after,
+  .btn::after {
+    display: none !important;
+  }
+
+  .card-item,
+  .feat,
+  .stat-card,
+  .quick-card,
+  .sub-card,
+  .help-tile,
+  .more,
+  .more > i:last-child {
+    transition: none !important;
+  }
+}
