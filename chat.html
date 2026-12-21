@@ -49,15 +49,6 @@
       background: inherit;
     }
     .cs-boot.is-hidden { display: none; }
-    .cs-boot-spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid currentColor;
-      border-inline-end-color: transparent;
-      border-radius: 50%;
-      opacity: .6;
-      animation: cs-boot-spin .8s linear infinite;
-    }
     .cs-boot-text { margin: 0; font-size: 15px; line-height: 1.7; opacity: .85; max-width: 420px; }
     .cs-boot-retry {
       margin-top: 4px;
@@ -70,14 +61,66 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .cs-boot.is-error .cs-boot-spinner { display: none; }
-    @keyframes cs-boot-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .cs-boot-spinner { animation-duration: 2.4s; }
-    }
   </style>
+<link rel="stylesheet" href="css/ui.css">
+<script src="js/ui.js" defer></script>
+<script type="module" src="js/notify.js?v=1"></script>
 </head>
 <body>
+<style id="cnu-boot">
+/* ===== مؤشر التحميل + ستارة الانتظار — كود جوه الصفحة، مفيش أي طلب خارجي ===== */
+/* ===== المدار — ستة شرر بتلف وتتوسّع، بعدين بتنط على القلب وتضرب حلقة ===== */
+.cnu-loader{display:inline-flex;align-items:center;justify-content:center;width:var(--cnu-size,56px);height:var(--cnu-size,56px);color:#152741;line-height:0;flex:0 0 auto;contain:layout paint}
+.cnu-loader svg{width:100%;height:100%;display:block;overflow:visible}
+.cnu-loader svg *{transform-box:fill-box;transform-origin:center}
+.cnu-loader--xs{--cnu-size:15px}
+.cnu-loader--sm{--cnu-size:28px}
+.cnu-loader--md{--cnu-size:40px}
+.cnu-loader--lg{--cnu-size:56px}
+.cnu-loader--xl{--cnu-size:72px}
+.cnu-loader--onDark{color:#fff}
+/* على ١٥px المدار بيبقى نقط صغيرة مش مقروءة، فبنشيله ونسيب القلب */
+.cnu-loader--xs .lo-spin{display:none}
+.lo-dot,.lo-core{fill:currentColor}
+.lo-spin{animation:lo-spin 2000ms cubic-bezier(.5,.02,.5,.98) infinite}
+.lo-dot{transform:translate(0,0) scale(.28);opacity:.35;animation:lo-dot 2000ms cubic-bezier(.4,0,.25,1) infinite;animation-delay:calc(var(--i,0) * 16ms)}
+.lo-core{transform:scale(.55);opacity:.45;animation:lo-core 2000ms cubic-bezier(.4,0,.25,1) infinite}
+.lo-halo{transform:scale(.45);opacity:0;animation:lo-halo 2000ms cubic-bezier(.4,0,.25,1) infinite}
+@keyframes lo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lo-dot{
+  0%{transform:translate(0,0) scale(.28);opacity:.35}
+  9%{transform:translate(calc(var(--x) * .5),calc(var(--y) * .5)) scale(.6);opacity:1}
+  27%{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(1);opacity:1}
+  52%{transform:translate(calc(var(--x) * 1.3),calc(var(--y) * 1.3)) scale(.86);opacity:1}
+  67%{transform:translate(0,0) scale(.92);opacity:1}
+  75%{transform:translate(0,0) scale(.28);opacity:0}
+  100%{transform:translate(0,0) scale(.28);opacity:.35}
+}
+@keyframes lo-core{
+  0%{transform:scale(.55);opacity:.45}
+  30%{transform:scale(.5);opacity:0}
+  58%{transform:scale(.5);opacity:0}
+  70%{transform:scale(.85);opacity:.7}
+  76%{transform:scale(1.18);opacity:1}
+  86%{transform:scale(1);opacity:1}
+  95%{transform:scale(.6);opacity:.5}
+  100%{transform:scale(.55);opacity:.45}
+}
+@keyframes lo-halo{
+  0%,74%{transform:scale(.45);opacity:0}
+  79%{transform:scale(.95);opacity:.5}
+  95%{transform:scale(1.95);opacity:0}
+  100%{transform:scale(1.95);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .cnu-loader svg *{animation:none!important}
+  .lo-dot{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.9);opacity:1}
+  .lo-core{transform:scale(.8);opacity:.55}
+  .lo-halo{opacity:0}
+}
+/* الوضع الليلي: الستارة بتبقى غامقة، فالمؤشر يقلب أبيض */
+html[data-theme="dark"] #csBoot .cnu-loader{color:#fff}
+</style>
   <noscript>
     <div class="cs-boot is-error">
       <p class="cs-boot-text">يحتاج تطبيق الدردشات إلى تفعيل JavaScript في المتصفح.</p>
@@ -85,7 +128,7 @@
   </noscript>
   <!-- شاشة التحميل: تُخفى عند جهوزية ChatCore، وتعرض الخطأ عند الفشل -->
   <div id="csBoot" class="cs-boot" role="status" aria-live="polite">
-    <div class="cs-boot-spinner" aria-hidden="true"></div>
+    <span class="cnu-loader cnu-loader--md" role="status" aria-label="جارٍ التحميل"><svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false"><g class="lo-spin"><circle class="lo-dot" r="4.4" style="--x:0.0px;--y:-14.0px;--i:0"/><circle class="lo-dot" r="4.0" style="--x:12.12px;--y:-7.0px;--i:1"/><circle class="lo-dot" r="3.4" style="--x:12.12px;--y:7.0px;--i:2"/><circle class="lo-dot" r="2.9" style="--x:0.0px;--y:14.0px;--i:3"/><circle class="lo-dot" r="2.5" style="--x:-12.12px;--y:7.0px;--i:4"/><circle class="lo-dot" r="2.2" style="--x:-12.12px;--y:-7.0px;--i:5"/></g><circle class="lo-core" r="6.2"/><circle class="lo-halo" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     <p id="csBootText" class="cs-boot-text">جارٍ تحميل الدردشات…</p>
     <button id="csBootRetry" class="cs-boot-retry" type="button" hidden>إعادة المحاولة</button>
   </div>
@@ -109,7 +152,7 @@
       },
       // عدّل المسارات إن اختلفت أسماء الصفحات في المشروع
       routes: Object.freeze({
-        login: 'login.html',
+        login: 'index.html',
         profile: (uid) => `profile.html?uid=${encodeURIComponent(uid)}`,
         newChat: 'search.html?mode=chat'
       })
@@ -123,8 +166,16 @@
        أدوات الشاشة الأولى
        ========================================================== */
     function hideBoot() {
+      if (window.CNU) { CNU.afterMin(function () { CNU.hide(bootEl); }, 900); return; }
       bootEl.classList.add('is-hidden');
     }
+    /* شبكة أمان: إن طال الانتظار يظهر زر إعادة المحاولة بدل التعليق */
+    window.setTimeout(function () {
+      if (bootEl.getAttribute('data-cnu-gone') === '1' || bootEl.classList.contains('is-hidden')) return;
+      if (bootEl.classList.contains('is-error')) return;
+      bootText.textContent = 'الاتصال بطيء… إذا وقفت الصفحة، اضغط إعادة المحاولة.';
+      bootRetry.hidden = false;
+    }, 6000);
     function showBootError(message) {
       bootEl.classList.add('is-error');
       bootEl.classList.remove('is-hidden');

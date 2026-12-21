@@ -36,7 +36,7 @@ const UI = Object.freeze({
   LOAD_OLDER_PX: 90,
   TOAST_MAX: 3,
   TOAST_MS: 3200,
-  QUICK_REACTIONS: Object.freeze(['❤️', '👍', '😂',  '😢', '🔥', '😭', '☺', '💗']),
+  QUICK_REACTIONS: Object.freeze(['❤️', '👍', '😂', '😮', '😢', '🙏']),
   TABS: Object.freeze([
     Object.freeze({ id: 'all', label: 'الكل' }),
     Object.freeze({ id: 'unread', label: 'غير مقروء' }),
