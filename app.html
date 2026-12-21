@@ -1595,8 +1595,8 @@ function arrivalSource() {
     const ref = document.referrer || '';
     let src = 'direct';
     if (explicit) src = explicit;
-    else if (!ref) src = 'direct';
     else if (params.get('node')) src = 'share';
+    else if (!ref) src = 'direct';
     else if (/google\.|bing\.|yahoo\.|duckduckgo\./i.test(ref)) src = 'search';
     else if (/invite/i.test(ref)) src = 'invite';
     else src = 'link';
