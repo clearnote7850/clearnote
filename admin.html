@@ -1043,12 +1043,12 @@ window.saveModuleCode = async function() {
   const title = document.getElementById("moduleTitleInput").value.trim();
   const access = document.getElementById("moduleAccessInput").value;
   const code = document.getElementById("moduleCode").value;
-  if (!code || !code.trim()) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
+  const bigUrl = window.pendingHtmlUrl || null;
+  if (!bigUrl && (!code || !code.trim())) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
   const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
   const siblings = treeData.filter(n => n.parentId === nodeId);
   const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
   try {
-    const bigUrl = window.pendingHtmlUrl || null;
     const payload = bigUrl ? { htmlUrl: bigUrl, htmlContent: '' } : { htmlContent: code, htmlUrl: '' };
     if (existing) await updateDoc(doc(db, "content_tree", existing.id), Object.assign({ title, access }, payload));
     else await addDoc(collection(db, "content_tree"), Object.assign({ parentId: nodeId, type: 'module_' + moduleKey, title, access, order: newOrder, createdAt: serverTimestamp() }, payload));
