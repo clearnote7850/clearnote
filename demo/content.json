@@ -1,0 +1,1386 @@
+{
+ "version": 1,
+ "nodes": [
+  {
+   "id": "demo-year-1",
+   "parentId": "root",
+   "type": "year",
+   "title": "الفرقة الأولى",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-program",
+   "parentId": "demo-year-1",
+   "type": "custom",
+   "title": "البرنامج العام",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-anatomy",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "أناتومي",
+   "description": "Anatomy",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-anatomy-l1",
+   "parentId": "demo-sub-anatomy",
+   "type": "custom",
+   "title": "مقدمة التشريح",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-anatomy-l1-explain",
+   "parentId": "demo-sub-anatomy-l1",
+   "type": "module_explain",
+   "title": "شرح مقدمة التشريح",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — مقدمة التشريح</h2><p style=\"line-height:1.9\">شرح الدرس في أناتومي، والجزء ده بيغطي مقدمة التشريح بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l1-questions",
+   "parentId": "demo-sub-anatomy-l1",
+   "type": "module_questions",
+   "title": "أسئلة مقدمة التشريح",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — مقدمة التشريح</h2><p style=\"line-height:1.9\">أسئلة الدرس في أناتومي، والجزء ده بيغطي مقدمة التشريح بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l1-summary",
+   "parentId": "demo-sub-anatomy-l1",
+   "type": "module_summary",
+   "title": "ملخص مقدمة التشريح",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — مقدمة التشريح</h2><p style=\"line-height:1.9\">ملخص الدرس في أناتومي، والجزء ده بيغطي مقدمة التشريح بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l1-terms",
+   "parentId": "demo-sub-anatomy-l1",
+   "type": "module_terms",
+   "title": "مصطلحات مقدمة التشريح",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — مقدمة التشريح</h2><p style=\"line-height:1.9\">مصطلحات الدرس في أناتومي، والجزء ده بيغطي مقدمة التشريح بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l2",
+   "parentId": "demo-sub-anatomy",
+   "type": "custom",
+   "title": "الجهاز الحركي",
+   "order": 2,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-anatomy-l2-explain",
+   "parentId": "demo-sub-anatomy-l2",
+   "type": "module_explain",
+   "title": "شرح الجهاز الحركي",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز الحركي</h2><p style=\"line-height:1.9\">شرح الدرس في أناتومي، والجزء ده بيغطي الجهاز الحركي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l2-questions",
+   "parentId": "demo-sub-anatomy-l2",
+   "type": "module_questions",
+   "title": "أسئلة الجهاز الحركي",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز الحركي</h2><p style=\"line-height:1.9\">أسئلة الدرس في أناتومي، والجزء ده بيغطي الجهاز الحركي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l2-summary",
+   "parentId": "demo-sub-anatomy-l2",
+   "type": "module_summary",
+   "title": "ملخص الجهاز الحركي",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز الحركي</h2><p style=\"line-height:1.9\">ملخص الدرس في أناتومي، والجزء ده بيغطي الجهاز الحركي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l2-terms",
+   "parentId": "demo-sub-anatomy-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الجهاز الحركي",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز الحركي</h2><p style=\"line-height:1.9\">مصطلحات الدرس في أناتومي، والجزء ده بيغطي الجهاز الحركي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l3",
+   "parentId": "demo-sub-anatomy",
+   "type": "custom",
+   "title": "الجهاز العصبي",
+   "order": 3,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-anatomy-l3-explain",
+   "parentId": "demo-sub-anatomy-l3",
+   "type": "module_explain",
+   "title": "شرح الجهاز العصبي",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز العصبي</h2><p style=\"line-height:1.9\">شرح الدرس في أناتومي، والجزء ده بيغطي الجهاز العصبي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l3-questions",
+   "parentId": "demo-sub-anatomy-l3",
+   "type": "module_questions",
+   "title": "أسئلة الجهاز العصبي",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز العصبي</h2><p style=\"line-height:1.9\">أسئلة الدرس في أناتومي، والجزء ده بيغطي الجهاز العصبي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l3-summary",
+   "parentId": "demo-sub-anatomy-l3",
+   "type": "module_summary",
+   "title": "ملخص الجهاز العصبي",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز العصبي</h2><p style=\"line-height:1.9\">ملخص الدرس في أناتومي، والجزء ده بيغطي الجهاز العصبي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-anatomy-l3-terms",
+   "parentId": "demo-sub-anatomy-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الجهاز العصبي",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">أناتومي — الجهاز العصبي</h2><p style=\"line-height:1.9\">مصطلحات الدرس في أناتومي، والجزء ده بيغطي الجهاز العصبي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biochemistry",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "كيميا حيوي",
+   "description": "Biochemistry",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l1",
+   "parentId": "demo-sub-biochemistry",
+   "type": "custom",
+   "title": "الأحماض الأمينية",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l1-explain",
+   "parentId": "demo-sub-biochemistry-l1",
+   "type": "module_explain",
+   "title": "شرح الأحماض الأمينية",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأحماض الأمينية</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا حيوي، والجزء ده بيغطي الأحماض الأمينية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l1-questions",
+   "parentId": "demo-sub-biochemistry-l1",
+   "type": "module_questions",
+   "title": "أسئلة الأحماض الأمينية",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأحماض الأمينية</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا حيوي، والجزء ده بيغطي الأحماض الأمينية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l1-summary",
+   "parentId": "demo-sub-biochemistry-l1",
+   "type": "module_summary",
+   "title": "ملخص الأحماض الأمينية",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأحماض الأمينية</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا حيوي، والجزء ده بيغطي الأحماض الأمينية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l1-terms",
+   "parentId": "demo-sub-biochemistry-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الأحماض الأمينية",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأحماض الأمينية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا حيوي، والجزء ده بيغطي الأحماض الأمينية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l2",
+   "parentId": "demo-sub-biochemistry",
+   "type": "custom",
+   "title": "الإنزيمات",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l2-explain",
+   "parentId": "demo-sub-biochemistry-l2",
+   "type": "module_explain",
+   "title": "شرح الإنزيمات",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الإنزيمات</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا حيوي، والجزء ده بيغطي الإنزيمات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l2-questions",
+   "parentId": "demo-sub-biochemistry-l2",
+   "type": "module_questions",
+   "title": "أسئلة الإنزيمات",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الإنزيمات</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا حيوي، والجزء ده بيغطي الإنزيمات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l2-summary",
+   "parentId": "demo-sub-biochemistry-l2",
+   "type": "module_summary",
+   "title": "ملخص الإنزيمات",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الإنزيمات</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا حيوي، والجزء ده بيغطي الإنزيمات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l2-terms",
+   "parentId": "demo-sub-biochemistry-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الإنزيمات",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الإنزيمات</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا حيوي، والجزء ده بيغطي الإنزيمات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l3",
+   "parentId": "demo-sub-biochemistry",
+   "type": "custom",
+   "title": "الأيض",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l3-explain",
+   "parentId": "demo-sub-biochemistry-l3",
+   "type": "module_explain",
+   "title": "شرح الأيض",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأيض</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا حيوي، والجزء ده بيغطي الأيض بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l3-questions",
+   "parentId": "demo-sub-biochemistry-l3",
+   "type": "module_questions",
+   "title": "أسئلة الأيض",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأيض</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا حيوي، والجزء ده بيغطي الأيض بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l3-summary",
+   "parentId": "demo-sub-biochemistry-l3",
+   "type": "module_summary",
+   "title": "ملخص الأيض",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأيض</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا حيوي، والجزء ده بيغطي الأيض بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biochemistry-l3-terms",
+   "parentId": "demo-sub-biochemistry-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الأيض",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا حيوي — الأيض</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا حيوي، والجزء ده بيغطي الأيض بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "بايولوجي",
+   "description": "Biology",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l1",
+   "parentId": "demo-sub-biology",
+   "type": "custom",
+   "title": "الخلية",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l1-explain",
+   "parentId": "demo-sub-biology-l1",
+   "type": "module_explain",
+   "title": "شرح الخلية",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الخلية</h2><p style=\"line-height:1.9\">شرح الدرس في بايولوجي، والجزء ده بيغطي الخلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l1-questions",
+   "parentId": "demo-sub-biology-l1",
+   "type": "module_questions",
+   "title": "أسئلة الخلية",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الخلية</h2><p style=\"line-height:1.9\">أسئلة الدرس في بايولوجي، والجزء ده بيغطي الخلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l1-summary",
+   "parentId": "demo-sub-biology-l1",
+   "type": "module_summary",
+   "title": "ملخص الخلية",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الخلية</h2><p style=\"line-height:1.9\">ملخص الدرس في بايولوجي، والجزء ده بيغطي الخلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l1-terms",
+   "parentId": "demo-sub-biology-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الخلية",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الخلية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في بايولوجي، والجزء ده بيغطي الخلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l2",
+   "parentId": "demo-sub-biology",
+   "type": "custom",
+   "title": "الوراثة",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l2-explain",
+   "parentId": "demo-sub-biology-l2",
+   "type": "module_explain",
+   "title": "شرح الوراثة",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الوراثة</h2><p style=\"line-height:1.9\">شرح الدرس في بايولوجي، والجزء ده بيغطي الوراثة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l2-questions",
+   "parentId": "demo-sub-biology-l2",
+   "type": "module_questions",
+   "title": "أسئلة الوراثة",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الوراثة</h2><p style=\"line-height:1.9\">أسئلة الدرس في بايولوجي، والجزء ده بيغطي الوراثة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l2-summary",
+   "parentId": "demo-sub-biology-l2",
+   "type": "module_summary",
+   "title": "ملخص الوراثة",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الوراثة</h2><p style=\"line-height:1.9\">ملخص الدرس في بايولوجي، والجزء ده بيغطي الوراثة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l2-terms",
+   "parentId": "demo-sub-biology-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الوراثة",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — الوراثة</h2><p style=\"line-height:1.9\">مصطلحات الدرس في بايولوجي، والجزء ده بيغطي الوراثة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l3",
+   "parentId": "demo-sub-biology",
+   "type": "custom",
+   "title": "التكاثر",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l3-explain",
+   "parentId": "demo-sub-biology-l3",
+   "type": "module_explain",
+   "title": "شرح التكاثر",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — التكاثر</h2><p style=\"line-height:1.9\">شرح الدرس في بايولوجي، والجزء ده بيغطي التكاثر بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l3-questions",
+   "parentId": "demo-sub-biology-l3",
+   "type": "module_questions",
+   "title": "أسئلة التكاثر",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — التكاثر</h2><p style=\"line-height:1.9\">أسئلة الدرس في بايولوجي، والجزء ده بيغطي التكاثر بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l3-summary",
+   "parentId": "demo-sub-biology-l3",
+   "type": "module_summary",
+   "title": "ملخص التكاثر",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — التكاثر</h2><p style=\"line-height:1.9\">ملخص الدرس في بايولوجي، والجزء ده بيغطي التكاثر بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biology-l3-terms",
+   "parentId": "demo-sub-biology-l3",
+   "type": "module_terms",
+   "title": "مصطلحات التكاثر",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">بايولوجي — التكاثر</h2><p style=\"line-height:1.9\">مصطلحات الدرس في بايولوجي، والجزء ده بيغطي التكاثر بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-biophysics",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "فيزياء حيوي",
+   "description": "Biophysics",
+   "order": 4,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-biophysics-l1",
+   "parentId": "demo-sub-biophysics",
+   "type": "custom",
+   "title": "الأغشية",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-biophysics-l1-explain",
+   "parentId": "demo-sub-biophysics-l1",
+   "type": "module_explain",
+   "title": "شرح الأغشية",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الأغشية</h2><p style=\"line-height:1.9\">شرح الدرس في فيزياء حيوي، والجزء ده بيغطي الأغشية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l1-questions",
+   "parentId": "demo-sub-biophysics-l1",
+   "type": "module_questions",
+   "title": "أسئلة الأغشية",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الأغشية</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيزياء حيوي، والجزء ده بيغطي الأغشية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l1-summary",
+   "parentId": "demo-sub-biophysics-l1",
+   "type": "module_summary",
+   "title": "ملخص الأغشية",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الأغشية</h2><p style=\"line-height:1.9\">ملخص الدرس في فيزياء حيوي، والجزء ده بيغطي الأغشية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l1-terms",
+   "parentId": "demo-sub-biophysics-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الأغشية",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الأغشية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيزياء حيوي، والجزء ده بيغطي الأغشية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l2",
+   "parentId": "demo-sub-biophysics",
+   "type": "custom",
+   "title": "الانتشار",
+   "order": 2,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-biophysics-l2-explain",
+   "parentId": "demo-sub-biophysics-l2",
+   "type": "module_explain",
+   "title": "شرح الانتشار",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الانتشار</h2><p style=\"line-height:1.9\">شرح الدرس في فيزياء حيوي، والجزء ده بيغطي الانتشار بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l2-questions",
+   "parentId": "demo-sub-biophysics-l2",
+   "type": "module_questions",
+   "title": "أسئلة الانتشار",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الانتشار</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيزياء حيوي، والجزء ده بيغطي الانتشار بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l2-summary",
+   "parentId": "demo-sub-biophysics-l2",
+   "type": "module_summary",
+   "title": "ملخص الانتشار",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الانتشار</h2><p style=\"line-height:1.9\">ملخص الدرس في فيزياء حيوي، والجزء ده بيغطي الانتشار بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l2-terms",
+   "parentId": "demo-sub-biophysics-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الانتشار",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الانتشار</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيزياء حيوي، والجزء ده بيغطي الانتشار بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l3",
+   "parentId": "demo-sub-biophysics",
+   "type": "custom",
+   "title": "الجهد الكهربي",
+   "order": 3,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-biophysics-l3-explain",
+   "parentId": "demo-sub-biophysics-l3",
+   "type": "module_explain",
+   "title": "شرح الجهد الكهربي",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الجهد الكهربي</h2><p style=\"line-height:1.9\">شرح الدرس في فيزياء حيوي، والجزء ده بيغطي الجهد الكهربي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l3-questions",
+   "parentId": "demo-sub-biophysics-l3",
+   "type": "module_questions",
+   "title": "أسئلة الجهد الكهربي",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الجهد الكهربي</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيزياء حيوي، والجزء ده بيغطي الجهد الكهربي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l3-summary",
+   "parentId": "demo-sub-biophysics-l3",
+   "type": "module_summary",
+   "title": "ملخص الجهد الكهربي",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الجهد الكهربي</h2><p style=\"line-height:1.9\">ملخص الدرس في فيزياء حيوي، والجزء ده بيغطي الجهد الكهربي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-biophysics-l3-terms",
+   "parentId": "demo-sub-biophysics-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الجهد الكهربي",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيزياء حيوي — الجهد الكهربي</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيزياء حيوي، والجزء ده بيغطي الجهد الكهربي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-chemistry",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "كيميا عام",
+   "description": "General Chemistry",
+   "order": 5,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l1",
+   "parentId": "demo-sub-chemistry",
+   "type": "custom",
+   "title": "الروابط",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l1-explain",
+   "parentId": "demo-sub-chemistry-l1",
+   "type": "module_explain",
+   "title": "شرح الروابط",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الروابط</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا عام، والجزء ده بيغطي الروابط بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l1-questions",
+   "parentId": "demo-sub-chemistry-l1",
+   "type": "module_questions",
+   "title": "أسئلة الروابط",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الروابط</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا عام، والجزء ده بيغطي الروابط بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l1-summary",
+   "parentId": "demo-sub-chemistry-l1",
+   "type": "module_summary",
+   "title": "ملخص الروابط",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الروابط</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا عام، والجزء ده بيغطي الروابط بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l1-terms",
+   "parentId": "demo-sub-chemistry-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الروابط",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الروابط</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا عام، والجزء ده بيغطي الروابط بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l2",
+   "parentId": "demo-sub-chemistry",
+   "type": "custom",
+   "title": "الاتزان",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l2-explain",
+   "parentId": "demo-sub-chemistry-l2",
+   "type": "module_explain",
+   "title": "شرح الاتزان",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الاتزان</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا عام، والجزء ده بيغطي الاتزان بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l2-questions",
+   "parentId": "demo-sub-chemistry-l2",
+   "type": "module_questions",
+   "title": "أسئلة الاتزان",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الاتزان</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا عام، والجزء ده بيغطي الاتزان بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l2-summary",
+   "parentId": "demo-sub-chemistry-l2",
+   "type": "module_summary",
+   "title": "ملخص الاتزان",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الاتزان</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا عام، والجزء ده بيغطي الاتزان بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l2-terms",
+   "parentId": "demo-sub-chemistry-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الاتزان",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الاتزان</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا عام، والجزء ده بيغطي الاتزان بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l3",
+   "parentId": "demo-sub-chemistry",
+   "type": "custom",
+   "title": "الأحماض والقواعد",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l3-explain",
+   "parentId": "demo-sub-chemistry-l3",
+   "type": "module_explain",
+   "title": "شرح الأحماض والقواعد",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الأحماض والقواعد</h2><p style=\"line-height:1.9\">شرح الدرس في كيميا عام، والجزء ده بيغطي الأحماض والقواعد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l3-questions",
+   "parentId": "demo-sub-chemistry-l3",
+   "type": "module_questions",
+   "title": "أسئلة الأحماض والقواعد",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الأحماض والقواعد</h2><p style=\"line-height:1.9\">أسئلة الدرس في كيميا عام، والجزء ده بيغطي الأحماض والقواعد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l3-summary",
+   "parentId": "demo-sub-chemistry-l3",
+   "type": "module_summary",
+   "title": "ملخص الأحماض والقواعد",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الأحماض والقواعد</h2><p style=\"line-height:1.9\">ملخص الدرس في كيميا عام، والجزء ده بيغطي الأحماض والقواعد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-chemistry-l3-terms",
+   "parentId": "demo-sub-chemistry-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الأحماض والقواعد",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">كيميا عام — الأحماض والقواعد</h2><p style=\"line-height:1.9\">مصطلحات الدرس في كيميا عام، والجزء ده بيغطي الأحماض والقواعد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "هندسة وراثية",
+   "description": "Genetic Engineering",
+   "order": 6,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l1",
+   "parentId": "demo-sub-genetics",
+   "type": "custom",
+   "title": "الحمض النووي",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l1-explain",
+   "parentId": "demo-sub-genetics-l1",
+   "type": "module_explain",
+   "title": "شرح الحمض النووي",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الحمض النووي</h2><p style=\"line-height:1.9\">شرح الدرس في هندسة وراثية، والجزء ده بيغطي الحمض النووي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l1-questions",
+   "parentId": "demo-sub-genetics-l1",
+   "type": "module_questions",
+   "title": "أسئلة الحمض النووي",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الحمض النووي</h2><p style=\"line-height:1.9\">أسئلة الدرس في هندسة وراثية، والجزء ده بيغطي الحمض النووي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l1-summary",
+   "parentId": "demo-sub-genetics-l1",
+   "type": "module_summary",
+   "title": "ملخص الحمض النووي",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الحمض النووي</h2><p style=\"line-height:1.9\">ملخص الدرس في هندسة وراثية، والجزء ده بيغطي الحمض النووي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l1-terms",
+   "parentId": "demo-sub-genetics-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الحمض النووي",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الحمض النووي</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هندسة وراثية، والجزء ده بيغطي الحمض النووي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l2",
+   "parentId": "demo-sub-genetics",
+   "type": "custom",
+   "title": "الهندسة الوراثية",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l2-explain",
+   "parentId": "demo-sub-genetics-l2",
+   "type": "module_explain",
+   "title": "شرح الهندسة الوراثية",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الهندسة الوراثية</h2><p style=\"line-height:1.9\">شرح الدرس في هندسة وراثية، والجزء ده بيغطي الهندسة الوراثية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l2-questions",
+   "parentId": "demo-sub-genetics-l2",
+   "type": "module_questions",
+   "title": "أسئلة الهندسة الوراثية",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الهندسة الوراثية</h2><p style=\"line-height:1.9\">أسئلة الدرس في هندسة وراثية، والجزء ده بيغطي الهندسة الوراثية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l2-summary",
+   "parentId": "demo-sub-genetics-l2",
+   "type": "module_summary",
+   "title": "ملخص الهندسة الوراثية",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الهندسة الوراثية</h2><p style=\"line-height:1.9\">ملخص الدرس في هندسة وراثية، والجزء ده بيغطي الهندسة الوراثية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l2-terms",
+   "parentId": "demo-sub-genetics-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الهندسة الوراثية",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — الهندسة الوراثية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هندسة وراثية، والجزء ده بيغطي الهندسة الوراثية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l3",
+   "parentId": "demo-sub-genetics",
+   "type": "custom",
+   "title": "التطبيقات",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l3-explain",
+   "parentId": "demo-sub-genetics-l3",
+   "type": "module_explain",
+   "title": "شرح التطبيقات",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — التطبيقات</h2><p style=\"line-height:1.9\">شرح الدرس في هندسة وراثية، والجزء ده بيغطي التطبيقات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l3-questions",
+   "parentId": "demo-sub-genetics-l3",
+   "type": "module_questions",
+   "title": "أسئلة التطبيقات",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — التطبيقات</h2><p style=\"line-height:1.9\">أسئلة الدرس في هندسة وراثية، والجزء ده بيغطي التطبيقات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l3-summary",
+   "parentId": "demo-sub-genetics-l3",
+   "type": "module_summary",
+   "title": "ملخص التطبيقات",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — التطبيقات</h2><p style=\"line-height:1.9\">ملخص الدرس في هندسة وراثية، والجزء ده بيغطي التطبيقات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-genetics-l3-terms",
+   "parentId": "demo-sub-genetics-l3",
+   "type": "module_terms",
+   "title": "مصطلحات التطبيقات",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هندسة وراثية — التطبيقات</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هندسة وراثية، والجزء ده بيغطي التطبيقات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-histology",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "هيستولوجي",
+   "description": "Histology",
+   "order": 7,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-histology-l1",
+   "parentId": "demo-sub-histology",
+   "type": "custom",
+   "title": "الأنسجة الأساسية",
+   "order": 1,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-histology-l1-explain",
+   "parentId": "demo-sub-histology-l1",
+   "type": "module_explain",
+   "title": "شرح الأنسجة الأساسية",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الأنسجة الأساسية</h2><p style=\"line-height:1.9\">شرح الدرس في هيستولوجي، والجزء ده بيغطي الأنسجة الأساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l1-questions",
+   "parentId": "demo-sub-histology-l1",
+   "type": "module_questions",
+   "title": "أسئلة الأنسجة الأساسية",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الأنسجة الأساسية</h2><p style=\"line-height:1.9\">أسئلة الدرس في هيستولوجي، والجزء ده بيغطي الأنسجة الأساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l1-summary",
+   "parentId": "demo-sub-histology-l1",
+   "type": "module_summary",
+   "title": "ملخص الأنسجة الأساسية",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الأنسجة الأساسية</h2><p style=\"line-height:1.9\">ملخص الدرس في هيستولوجي، والجزء ده بيغطي الأنسجة الأساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l1-terms",
+   "parentId": "demo-sub-histology-l1",
+   "type": "module_terms",
+   "title": "مصطلحات الأنسجة الأساسية",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الأنسجة الأساسية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هيستولوجي، والجزء ده بيغطي الأنسجة الأساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l2",
+   "parentId": "demo-sub-histology",
+   "type": "custom",
+   "title": "الجهاز الهضمي",
+   "order": 2,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-histology-l2-explain",
+   "parentId": "demo-sub-histology-l2",
+   "type": "module_explain",
+   "title": "شرح الجهاز الهضمي",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الجهاز الهضمي</h2><p style=\"line-height:1.9\">شرح الدرس في هيستولوجي، والجزء ده بيغطي الجهاز الهضمي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l2-questions",
+   "parentId": "demo-sub-histology-l2",
+   "type": "module_questions",
+   "title": "أسئلة الجهاز الهضمي",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الجهاز الهضمي</h2><p style=\"line-height:1.9\">أسئلة الدرس في هيستولوجي، والجزء ده بيغطي الجهاز الهضمي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l2-summary",
+   "parentId": "demo-sub-histology-l2",
+   "type": "module_summary",
+   "title": "ملخص الجهاز الهضمي",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الجهاز الهضمي</h2><p style=\"line-height:1.9\">ملخص الدرس في هيستولوجي، والجزء ده بيغطي الجهاز الهضمي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l2-terms",
+   "parentId": "demo-sub-histology-l2",
+   "type": "module_terms",
+   "title": "مصطلحات الجهاز الهضمي",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الجهاز الهضمي</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هيستولوجي، والجزء ده بيغطي الجهاز الهضمي بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l3",
+   "parentId": "demo-sub-histology",
+   "type": "custom",
+   "title": "الغدد",
+   "order": 3,
+   "access": "public"
+  },
+  {
+   "id": "demo-sub-histology-l3-explain",
+   "parentId": "demo-sub-histology-l3",
+   "type": "module_explain",
+   "title": "شرح الغدد",
+   "order": 1,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الغدد</h2><p style=\"line-height:1.9\">شرح الدرس في هيستولوجي، والجزء ده بيغطي الغدد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l3-questions",
+   "parentId": "demo-sub-histology-l3",
+   "type": "module_questions",
+   "title": "أسئلة الغدد",
+   "order": 2,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الغدد</h2><p style=\"line-height:1.9\">أسئلة الدرس في هيستولوجي، والجزء ده بيغطي الغدد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l3-summary",
+   "parentId": "demo-sub-histology-l3",
+   "type": "module_summary",
+   "title": "ملخص الغدد",
+   "order": 3,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الغدد</h2><p style=\"line-height:1.9\">ملخص الدرس في هيستولوجي، والجزء ده بيغطي الغدد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-histology-l3-terms",
+   "parentId": "demo-sub-histology-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الغدد",
+   "order": 4,
+   "access": "public",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">هيستولوجي — الغدد</h2><p style=\"line-height:1.9\">مصطلحات الدرس في هيستولوجي، والجزء ده بيغطي الغدد بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>"
+  },
+  {
+   "id": "demo-sub-physiology",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "فيسيولوجي",
+   "description": "Physiology",
+   "order": 8,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l1",
+   "parentId": "demo-sub-physiology",
+   "type": "custom",
+   "title": "القلب والدورة",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l1-explain",
+   "parentId": "demo-sub-physiology-l1",
+   "type": "module_explain",
+   "title": "شرح القلب والدورة",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — القلب والدورة</h2><p style=\"line-height:1.9\">شرح الدرس في فيسيولوجي، والجزء ده بيغطي القلب والدورة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l1-questions",
+   "parentId": "demo-sub-physiology-l1",
+   "type": "module_questions",
+   "title": "أسئلة القلب والدورة",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — القلب والدورة</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيسيولوجي، والجزء ده بيغطي القلب والدورة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l1-summary",
+   "parentId": "demo-sub-physiology-l1",
+   "type": "module_summary",
+   "title": "ملخص القلب والدورة",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — القلب والدورة</h2><p style=\"line-height:1.9\">ملخص الدرس في فيسيولوجي، والجزء ده بيغطي القلب والدورة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l1-terms",
+   "parentId": "demo-sub-physiology-l1",
+   "type": "module_terms",
+   "title": "مصطلحات القلب والدورة",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — القلب والدورة</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيسيولوجي، والجزء ده بيغطي القلب والدورة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l2",
+   "parentId": "demo-sub-physiology",
+   "type": "custom",
+   "title": "التنفس",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l2-explain",
+   "parentId": "demo-sub-physiology-l2",
+   "type": "module_explain",
+   "title": "شرح التنفس",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — التنفس</h2><p style=\"line-height:1.9\">شرح الدرس في فيسيولوجي، والجزء ده بيغطي التنفس بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l2-questions",
+   "parentId": "demo-sub-physiology-l2",
+   "type": "module_questions",
+   "title": "أسئلة التنفس",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — التنفس</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيسيولوجي، والجزء ده بيغطي التنفس بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l2-summary",
+   "parentId": "demo-sub-physiology-l2",
+   "type": "module_summary",
+   "title": "ملخص التنفس",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — التنفس</h2><p style=\"line-height:1.9\">ملخص الدرس في فيسيولوجي، والجزء ده بيغطي التنفس بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l2-terms",
+   "parentId": "demo-sub-physiology-l2",
+   "type": "module_terms",
+   "title": "مصطلحات التنفس",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — التنفس</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيسيولوجي، والجزء ده بيغطي التنفس بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l3",
+   "parentId": "demo-sub-physiology",
+   "type": "custom",
+   "title": "الكلية",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l3-explain",
+   "parentId": "demo-sub-physiology-l3",
+   "type": "module_explain",
+   "title": "شرح الكلية",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — الكلية</h2><p style=\"line-height:1.9\">شرح الدرس في فيسيولوجي، والجزء ده بيغطي الكلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l3-questions",
+   "parentId": "demo-sub-physiology-l3",
+   "type": "module_questions",
+   "title": "أسئلة الكلية",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — الكلية</h2><p style=\"line-height:1.9\">أسئلة الدرس في فيسيولوجي، والجزء ده بيغطي الكلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l3-summary",
+   "parentId": "demo-sub-physiology-l3",
+   "type": "module_summary",
+   "title": "ملخص الكلية",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — الكلية</h2><p style=\"line-height:1.9\">ملخص الدرس في فيسيولوجي، والجزء ده بيغطي الكلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-physiology-l3-terms",
+   "parentId": "demo-sub-physiology-l3",
+   "type": "module_terms",
+   "title": "مصطلحات الكلية",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">فيسيولوجي — الكلية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في فيسيولوجي، والجزء ده بيغطي الكلية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social",
+   "parentId": "demo-program",
+   "type": "custom",
+   "title": "قضايا مجتمعية",
+   "description": "Social Issues",
+   "order": 9,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l1",
+   "parentId": "demo-sub-social",
+   "type": "custom",
+   "title": "مفاهيم أساسية",
+   "order": 1,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l1-explain",
+   "parentId": "demo-sub-social-l1",
+   "type": "module_explain",
+   "title": "شرح مفاهيم أساسية",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — مفاهيم أساسية</h2><p style=\"line-height:1.9\">شرح الدرس في قضايا مجتمعية، والجزء ده بيغطي مفاهيم أساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l1-questions",
+   "parentId": "demo-sub-social-l1",
+   "type": "module_questions",
+   "title": "أسئلة مفاهيم أساسية",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — مفاهيم أساسية</h2><p style=\"line-height:1.9\">أسئلة الدرس في قضايا مجتمعية، والجزء ده بيغطي مفاهيم أساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l1-summary",
+   "parentId": "demo-sub-social-l1",
+   "type": "module_summary",
+   "title": "ملخص مفاهيم أساسية",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — مفاهيم أساسية</h2><p style=\"line-height:1.9\">ملخص الدرس في قضايا مجتمعية، والجزء ده بيغطي مفاهيم أساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l1-terms",
+   "parentId": "demo-sub-social-l1",
+   "type": "module_terms",
+   "title": "مصطلحات مفاهيم أساسية",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — مفاهيم أساسية</h2><p style=\"line-height:1.9\">مصطلحات الدرس في قضايا مجتمعية، والجزء ده بيغطي مفاهيم أساسية بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l2",
+   "parentId": "demo-sub-social",
+   "type": "custom",
+   "title": "قضايا معاصرة",
+   "order": 2,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l2-explain",
+   "parentId": "demo-sub-social-l2",
+   "type": "module_explain",
+   "title": "شرح قضايا معاصرة",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — قضايا معاصرة</h2><p style=\"line-height:1.9\">شرح الدرس في قضايا مجتمعية، والجزء ده بيغطي قضايا معاصرة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l2-questions",
+   "parentId": "demo-sub-social-l2",
+   "type": "module_questions",
+   "title": "أسئلة قضايا معاصرة",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — قضايا معاصرة</h2><p style=\"line-height:1.9\">أسئلة الدرس في قضايا مجتمعية، والجزء ده بيغطي قضايا معاصرة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l2-summary",
+   "parentId": "demo-sub-social-l2",
+   "type": "module_summary",
+   "title": "ملخص قضايا معاصرة",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — قضايا معاصرة</h2><p style=\"line-height:1.9\">ملخص الدرس في قضايا مجتمعية، والجزء ده بيغطي قضايا معاصرة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l2-terms",
+   "parentId": "demo-sub-social-l2",
+   "type": "module_terms",
+   "title": "مصطلحات قضايا معاصرة",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — قضايا معاصرة</h2><p style=\"line-height:1.9\">مصطلحات الدرس في قضايا مجتمعية، والجزء ده بيغطي قضايا معاصرة بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l3",
+   "parentId": "demo-sub-social",
+   "type": "custom",
+   "title": "حلول ومقترحات",
+   "order": 3,
+   "access": "paid",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l3-explain",
+   "parentId": "demo-sub-social-l3",
+   "type": "module_explain",
+   "title": "شرح حلول ومقترحات",
+   "order": 1,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — حلول ومقترحات</h2><p style=\"line-height:1.9\">شرح الدرس في قضايا مجتمعية، والجزء ده بيغطي حلول ومقترحات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l3-questions",
+   "parentId": "demo-sub-social-l3",
+   "type": "module_questions",
+   "title": "أسئلة حلول ومقترحات",
+   "order": 2,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — حلول ومقترحات</h2><p style=\"line-height:1.9\">أسئلة الدرس في قضايا مجتمعية، والجزء ده بيغطي حلول ومقترحات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l3-summary",
+   "parentId": "demo-sub-social-l3",
+   "type": "module_summary",
+   "title": "ملخص حلول ومقترحات",
+   "order": 3,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — حلول ومقترحات</h2><p style=\"line-height:1.9\">ملخص الدرس في قضايا مجتمعية، والجزء ده بيغطي حلول ومقترحات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  },
+  {
+   "id": "demo-sub-social-l3-terms",
+   "parentId": "demo-sub-social-l3",
+   "type": "module_terms",
+   "title": "مصطلحات حلول ومقترحات",
+   "order": 4,
+   "access": "paid",
+   "htmlContent": "<div style=\"font-family:Cairo,sans-serif;color:#1f2d3d\"><h2 style=\"color:#152741;margin:0 0 12px\">قضايا مجتمعية — حلول ومقترحات</h2><p style=\"line-height:1.9\">مصطلحات الدرس في قضايا مجتمعية، والجزء ده بيغطي حلول ومقترحات بالتفصيل اللي بيحتاجه الطالب قبل المحاضرة.</p><h3 style=\"color:#152741;margin:18px 0 8px\">النقاط الأساسية</h3><ul style=\"line-height:2;padding-inline-start:22px\"><li>التعريف والمصطلحات المهمة في الجزء ده.</li><li>العلاقة بينه وبين اللي قبله في المادة.</li><li>أكتر النقاط اللي بتتسأل في الامتحان.</li></ul><p style=\"line-height:1.9;margin-top:16px\">آخر خطوة: راجع الأسئلة والملخص بعد الشرح، وبعدها ارجع للفيديو لو محتاج تسمع الشرح تاني.</p></div>",
+   "demoLock": true
+  }
+ ]
+}

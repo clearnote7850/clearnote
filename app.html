@@ -479,6 +479,18 @@ let currentVideoDuration = 0;
 let currentBookmarks = [];
 let currentLocalProgress = 0;
 
+/* ===== نسخة تجريبية للتصوير =====
+   بتشتغل بباراميتر ?demo=1 أو من demo.html، وبتقرا الشجرة من demo/content.json
+   بدل فايربيز: مفيش أي كتابة ولا أي لمس لبيانات الإنتاج.
+   ?unlock=<اسم المادة بالإنجليزي> بيفتح مادة واحدة للتصوير. */
+const DEMO_MODE = (function () {
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get('demo') === '1') { sessionStorage.setItem('cn_demo', '1'); return true; }
+    return sessionStorage.getItem('cn_demo') === '1';
+  } catch (e) { return false; }
+})();
+
 // زر الرجوع: الشاشة الرئيسية هي الجذر، وكل شاشة أو نافذة خطوة
 window.goPage = NavBack.goPage;
 window.showToast = showToast;
@@ -527,7 +539,59 @@ function startTreeSync() {
 }
 
 /* ===== Init ===== */
+/* تشغيل النسخة التجريبية: نفس الواجهة بالحرف، والشجرة من ملف */
+async function initDemo() {
+  currentUser = { uid: 'demo', email: 'demo@clearnote.app' };
+  currentUserData = { name: 'ClearNote', role: 'student' };
+  const greet = document.getElementById('greetName');
+  if (greet) greet.textContent = 'ClearNote';
+  try { renderTopAvatar(null, 'ClearNote'); } catch (e) {}
+  hideLoading();
+  afterIntro(() => M.typeHeading(document.getElementById('greetHeading'), 'home-greet'));
+
+  const params = new URLSearchParams(location.search);
+  let unlock = params.get('unlock');
+  try {
+    if (unlock) sessionStorage.setItem('cn_unlock', unlock);
+    else unlock = sessionStorage.getItem('cn_unlock');
+  } catch (e) {}
+
+  let nodes = [];
+  try {
+    const res = await fetch('demo/content.json', { cache: 'no-store' });
+    const seed = await res.json();
+    nodes = Array.isArray(seed.nodes) ? seed.nodes : [];
+  } catch (e) { console.warn('demo seed failed:', e); }
+  if (unlock) {
+    const subId = 'demo-sub-' + unlock;
+    nodes = nodes.map(n => (n.id === subId || n.id.indexOf(subId + '-') === 0)
+      ? Object.assign({}, n, { access: 'public', demoLock: false }) : n);
+  }
+  nodes.sort((a, b) => (a.order || 0) - (b.order || 0));
+  treeData = nodes;
+  userSubs = {};
+
+  renderHome();
+  const wanted = params.get('node');
+  const sharedNode = wanted ? treeData.find(n => n.id === wanted) : null;
+  if (sharedNode) {
+    NavBack.navigate('content:root');
+    if (sharedNode.type && sharedNode.type.indexOf('module_') === 0) handleNodeClick(sharedNode);
+    else NavBack.navigate('content:' + wanted);
+  } else if (params.get('view') === 'content') {
+    NavBack.navigate('content:root');
+  } else if (params.get('view') === 'pomodoro') {
+    NavBack.navigate('pomodoro');
+  }
+
+  try {
+    const keep = params.get('view') ? '?view=' + params.get('view') : '';
+    history.replaceState(history.state, '', location.pathname + keep);
+  } catch (e) {}
+}
+
 onAuth(async (user, userData) => {
+  if (DEMO_MODE) { initDemo(); return; }
   if (!user) {
     const wanted = new URLSearchParams(location.search).get('node');
     if (wanted) { showPublicNode(wanted); return; }
@@ -898,6 +962,7 @@ function renderCard(node) {
     }
   }
 
+  if (DEMO_MODE && node.demoLock) isLocked = true;
   const lockIcon = isLocked ? '<span class="lock-badge locked"><i class="fas fa-lock"></i></span>' : '';
   const cardClass = isLocked ? `card-item ${node.type || 'custom'} locked-card` : `card-item ${node.type || 'custom'}`;
   const titleHtml = `${icon}${escapeHtml(node.title || '')}`;
@@ -938,6 +1003,17 @@ async function handleNodeClick(node) {
 
   if (userSubs[subjectId]) {
     openPlayer(node);
+    return;
+  }
+
+  /* في النسخة التجريبية مفيش حسابات ولا اشتراكات: الملف المقفول بيفتح
+     نافذة الاشتراك على طول، عشان يبان مقفول بشكل مقصود مش بايظ. */
+  if (DEMO_MODE) {
+    const subjectNode = treeData.find(n => n.id === subjectId);
+    document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode ? subjectNode.title : 'غير معروفة'}`;
+    document.getElementById('subModal').dataset.subjectId = subjectId;
+    document.getElementById('subNotes').value = '';
+    openSubModal();
     return;
   }
 
@@ -991,6 +1067,12 @@ window.submitSubRequest = async function() {
   const subjectId = document.getElementById('subModal').dataset.subjectId;
   const notes = document.getElementById('subNotes').value.trim();
   if (!notes) { showToast('أدخل رقم المحفظة', 'error'); return; }
+  if (DEMO_MODE) {
+    document.getElementById('subNotes').value = '';
+    hideSubModal();
+    showToast('تم استلام طلبك، وهنرجعلك على واتساب ✓');
+    return;
+  }
 
   const btn = document.querySelector('#subModal .btn-primary');
   btn.disabled = true;
