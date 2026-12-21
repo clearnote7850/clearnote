@@ -485,9 +485,21 @@ let currentLocalProgress = 0;
    ?unlock=<اسم المادة بالإنجليزي> بيفتح مادة واحدة للتصوير. */
 const DEMO_MODE = (function () {
   try {
-    const p = new URLSearchParams(location.search);
-    if (p.get('demo') === '1') { sessionStorage.setItem('cn_demo', '1'); return true; }
-    return sessionStorage.getItem('cn_demo') === '1';
+    const flag = new URLSearchParams(location.search).get('demo');
+    /* الخروج من النسخة التجريبية: ?demo=0 */
+    if (flag === '0') {
+      localStorage.removeItem('cn_demo');
+      sessionStorage.removeItem('cn_demo');
+      return false;
+    }
+    if (flag === '1') {
+      localStorage.setItem('cn_demo', '1');
+      sessionStorage.setItem('cn_demo', '1');
+      return true;
+    }
+    /* بعد أول مرة بتفضل شغالة على الجهاز: الريفريش والرجوع والتنقل الداخلي
+       كلهم بيفضلوا في النسخة التجريبية لحد ما حد يخرج بـ ?demo=0 */
+    return localStorage.getItem('cn_demo') === '1' || sessionStorage.getItem('cn_demo') === '1';
   } catch (e) { return false; }
 })();
 
