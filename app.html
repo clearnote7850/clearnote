@@ -411,7 +411,7 @@ import {
   escapeHtml
 } from "./shared.js";
 import {
-  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment
+  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { NavBack } from "./js/nav-back.js";
 
@@ -465,6 +465,52 @@ function afterIntro(fn) {
   obs.observe(document.body, { childList: true, subtree: false });
 }
 
+/* ===== المحتوى: كاش + مزامنة حقيقية =====
+   الشجرة بتتحفظ في localStorage بعد كل تحديث، فأول ما الصفحة تفتح
+   بتترسم من النسخة المحفوظة فورًا، وبعدها onSnapshot بيجيب أي تغيير
+   من لوحة التحكم ويحدّث اللي على الشاشة من غير ما المستخدم يعمل حاجة. */
+const TREE_CACHE_KEY = 'cn-tree-v2';
+let treeUnsub = null;
+
+function readTreeCache() {
+  try {
+    const raw = localStorage.getItem(TREE_CACHE_KEY);
+    const o = raw ? JSON.parse(raw) : null;
+    const nodes = o && Array.isArray(o.nodes) ? o.nodes : [];
+    nodes.sort((a, b) => (a.order || 0) - (b.order || 0));
+    return nodes;
+  } catch (e) { return []; }
+}
+
+function writeTreeCache(nodes) {
+  try { localStorage.setItem(TREE_CACHE_KEY, JSON.stringify({ at: Date.now(), nodes })); } catch (e) { /* ignore */ }
+}
+
+function treeStamp(nodes) {
+  return nodes.map(n => n.id + ':' + (n.title || '') + ':' + (n.order || 0) + ':' + (n.access || '')).join('|');
+}
+
+function startTreeSync() {
+  if (treeUnsub) return;
+  let stamp = treeStamp(treeData);
+  treeUnsub = onSnapshot(collection(db, 'content_tree'), (snap) => {
+    const next = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    next.sort((a, b) => (a.order || 0) - (b.order || 0));
+    const nextStamp = treeStamp(next);
+    treeData = next;
+    writeTreeCache(next);
+    if (nextStamp === stamp) return;
+    stamp = nextStamp;
+    try { renderHome(); } catch (e) { /* ignore */ }
+    try { renderSuggested(); } catch (e) { /* ignore */ }
+    try {
+      const cur = NavBack.currentRoute();
+      const m = /^content:(.+)$/.exec(cur || '');
+      if (m) { renderLevel(m[1] === 'root' ? 'root' : m[1]); updateBreadcrumbs(m[1] === 'root' ? null : m[1]); }
+    } catch (e) { /* ignore */ }
+  }, (e) => console.warn('content listener failed:', e));
+}
+
 /* ===== Init ===== */
 onAuth(async (user, userData) => {
   if (!user) { goTo("index.html"); return; }
@@ -486,11 +532,12 @@ onAuth(async (user, userData) => {
   }).catch(e => console.warn('device check failed:', e));
 
   let errors = [];
-  try {
-    const snap = await getDocs(collection(db, "content_tree"));
-    treeData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    treeData.sort((a, b) => (a.order || 0) - (b.order || 0));
-  } catch (e) { console.warn('tree load failed:', e); errors.push('المحتوى'); }
+  // الكاش أولاً: الشجرة تظهر من آخر نسخة محفوظة قبل ما الشبكة ترد
+  const cachedTree = readTreeCache();
+  if (cachedTree.length) { treeData = cachedTree; }
+  // وبعدها اشتراك حقيقي: أي تعديل من لوحة التحكم يوصل هنا من غير إعادة تحميل
+  try { startTreeSync(); }
+  catch (e) { console.warn('tree sync failed:', e); errors.push('المحتوى'); }
 
   try {
     await loadMySubscriptions();
