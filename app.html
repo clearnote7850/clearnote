@@ -64,6 +64,25 @@
   .notif-empty { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 14px; }
   .loading-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; z-index: 9000; }
   .loading-overlay.hide { display: none; }
+  /* زر المشاركة: جوه البطاقة، ويبان على اللمس أو الوقوف */
+  .card-share { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border: 0; border-radius: 9px;
+    background: rgba(21,39,65,.06); color: var(--navy); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; opacity: .55; transition: opacity .15s ease, background .15s ease; z-index: 3; }
+  .card-item:hover .card-share, .card-share:focus-visible { opacity: 1; background: rgba(21,39,65,.12); }
+  .card-share:active { transform: scale(.94); }
+  .public-node { position: fixed; inset: 0; z-index: 10050; background: var(--bg); overflow: auto; display: none;
+    padding: 20px; box-sizing: border-box; }
+  .public-node.active { display: block; }
+  .public-node-box { max-width: 820px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 6px 24px rgba(15,30,51,.10); }
+  .public-node-box h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+  .public-node-box .pn-sub { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); }
+  .public-node-box .pn-body { font-size: 14.5px; line-height: 1.9; color: var(--text); }
+  .public-node-box .pn-body img { max-width: 100%; height: auto; border-radius: 10px; }
+  .public-node-box .pn-cta { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .public-node-box .pn-cta a { border: 0; border-radius: 12px; padding: 11px 18px;
+    font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none; }
+  .public-node-box .pn-cta .pn-login { background: var(--navy); color: #fff; }
+  .public-node-box .pn-cta .pn-home { background: rgba(21,39,65,.08); color: var(--navy); }
   .error-banner { background: #fbeaea; border: 1px solid #f0c6c6; color: var(--red); padding: 12px 16px; border-radius: 10px; margin: 8px 16px; font-size: 13px; display: none; }
   .error-banner.show { display: block; }
   /* ===== ✅ تنسيقات المشغل المخصص الجديد ===== */
@@ -394,6 +413,16 @@
   </div>
 </div>
 
+<!-- زائر من غير حساب: معاينة محتوى من لينك مشاركة -->
+<div class="public-node" id="publicNode" role="dialog" aria-label="معاينة محتوى">
+  <div class="public-node-box">
+    <h2 id="publicNodeTitle">محتوى ClearNote</h2>
+    <p class="pn-sub" id="publicNodeSub"></p>
+    <div class="pn-body" id="publicNodeBody"></div>
+    <div class="pn-cta" id="publicNodeCta"></div>
+  </div>
+</div>
+
 <!-- ✅ نافذة تهنئة عيد الميلاد (تُملأ من السكربت) -->
 <div class="bday-overlay" id="bdayOverlay" role="dialog" aria-modal="true" aria-labelledby="bdayTitle">
   <div class="bday-box" id="bdayBox">
@@ -498,7 +527,11 @@ function startTreeSync() {
 
 /* ===== Init ===== */
 onAuth(async (user, userData) => {
-  if (!user) { goTo("index.html"); return; }
+  if (!user) {
+    const wanted = new URLSearchParams(location.search).get('node');
+    if (wanted) { showPublicNode(wanted); return; }
+    goTo("index.html"); return;
+  }
   currentUser = user;
   currentUserData = userData || {};
   const displayName = userData?.name || user.email.split('@')[0];
@@ -537,6 +570,15 @@ startPlatformSession();
   const params = new URLSearchParams(location.search);
   const openSubject = params.get('subject');
   const view = params.get('view');
+  if (!openSubject) {
+    const shared = new URLSearchParams(location.search).get('node');
+    const sharedNode = shared ? treeData.find(n => n.id === shared) : null;
+    if (sharedNode) {
+      NavBack.navigate('content:root');
+      if (sharedNode.type && sharedNode.type.startsWith('module_')) handleNodeClick(sharedNode);
+      else NavBack.navigate('content:' + shared);
+    }
+  }
   if (openSubject && treeData.find(n => n.id === openSubject)) {
     NavBack.navigate('content:root');
     NavBack.navigate('content:' + openSubject);
@@ -545,8 +587,73 @@ startPlatformSession();
   } else if (view === 'pomodoro') {
     NavBack.navigate('pomodoro');
   }
-  if (location.search) history.replaceState(history.state, '', location.pathname);
+  if (location.search && !new URLSearchParams(location.search).get('node')) {
+    history.replaceState(history.state, '', location.pathname);
+  }
 });
+
+/* ===== مشاركة: لينك لكل تبويب وكل ملف ===== */
+function shareLinkFor(nodeId) {
+  const base = location.origin + location.pathname;
+  return base + '?node=' + encodeURIComponent(nodeId);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
+  }
+  return copyTextFallback(text);
+}
+
+function copyTextFallback(text) {
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    } catch (e) { reject(e); }
+  });
+}
+
+function copyShareLink(nodeId) {
+  const node = treeData.find(n => n.id === nodeId);
+  const url = shareLinkFor(nodeId);
+  copyText(url).then(() => {
+    showToast('اتنسخ لينك: ' + ((node && node.title) || 'المحتوى'));
+  }).catch(() => {
+    window.prompt('انسخ اللينك:', url);
+  });
+}
+
+/* زائر من غير حساب: يشوف عنوان المحتوى، ومحتواه لو مفتوح للكل */
+function showPublicNode(nodeId) {
+  const box = document.getElementById('publicNode');
+  const body = document.getElementById('publicNodeBody');
+  const title = document.getElementById('publicNodeTitle');
+  const sub = document.getElementById('publicNodeSub');
+  if (!box) return;
+  box.classList.add('active');
+  title.textContent = 'محتوى ClearNote';
+  sub.textContent = 'بنجهّز المحتوى…';
+  body.innerHTML = '';
+  getDoc(doc(db, 'content_tree', nodeId)).then(snap => {
+    if (!snap.exists()) { sub.textContent = 'المحتوى ده مش موجود.'; return; }
+    const node = { id: snap.id, ...snap.data() };
+    title.textContent = node.title || 'محتوى ClearNote';
+    const isFree = node.access === 'free';
+    sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده لأعضاء ClearNote';
+    body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
+    const cta = document.getElementById('publicNodeCta');
+    cta.innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+  }).catch(() => { sub.textContent = 'تعذر تحميل المحتوى.'; });
+}
 
 function hideLoading() {
   var el = document.getElementById('loadingOverlay');
@@ -713,6 +820,9 @@ function renderLevel(parentId) {
   container.querySelectorAll('[data-node]').forEach(el => {
     el.onclick = () => handleNodeClick(nodes.find(n => n.id === el.dataset.node));
   });
+  container.querySelectorAll('[data-share]').forEach(btn => {
+    btn.onclick = (ev) => { ev.stopPropagation(); copyShareLink(btn.dataset.share); };
+  });
   // البطاقات تظهر واحدة بعد أخرى
   M.staggerIn(container);
 }
@@ -743,7 +853,8 @@ function renderCard(node) {
   const cardClass = isLocked ? `card-item ${node.type || 'custom'} locked-card` : `card-item ${node.type || 'custom'}`;
   const titleHtml = `${icon}${escapeHtml(node.title || '')}`;
   const descHtml = node.description ? `<div class="card-desc">${escapeHtml(node.description)}</div>` : '';
-  return `<div class="${cardClass}" data-node="${node.id}" style="position:relative;">${lockIcon}<div class="card-type">${typeLabel}</div><h3 class="card-title">${titleHtml}</h3>${descHtml}</div>`;
+  const shareBtn = `<button class="card-share" type="button" data-share="${escapeHtml(node.id)}" aria-label="نسخ لينك ${escapeHtml(node.title || '')}" title="نسخ اللينك"><i class="fas fa-link"></i></button>`;
+  return `<div class="${cardClass}" data-node="${node.id}" style="position:relative;">${lockIcon}${shareBtn}<div class="card-type">${typeLabel}</div><h3 class="card-title">${titleHtml}</h3>${descHtml}</div>`;
 }
 
 function unlockCard(nodeId) {
