@@ -1041,11 +1041,10 @@ async function checkSubscriptionNow(subjectId, node) {
     return false;
   }
 
-  const subjectNode = treeData.find(n => n.id === subjectId);
-  document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode?.title || 'غير معروفة'}`;
-  document.getElementById('subModal').dataset.subjectId = subjectId;
-  document.getElementById('subNotes').value = '';
-  openSubModal();
+  /* مفيش اشتراك: الطالب بيتحوّل لصفحة الاشتراك والمادة المطلوبة مختارة سلفًا.
+     النافذة القديمة (#subModal) مابقتش هي الطريق: كودها لسه موجود لكن مفيش
+     حاجة بتفتحها، لحد ما ترجع تاني. */
+  goTo(`subscription.html?subject=${encodeURIComponent(subjectId)}`);
   return false;
 }
 
