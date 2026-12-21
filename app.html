@@ -1688,7 +1688,10 @@ async function startContentSession(node) {
 async function endContentSession() {
   const t = contentTrack;
   contentTrack = null;
+  if (!t || !t.ref) return;
   await flushTrack(t);
+  // نقفل وقت النهاية حتى لو الدرس مافيهوش تشغيل، لأن المرصد بيقرأ end كآخر نشاط
+  try { await updateDoc(t.ref, { end: new Date(), updatedAt: new Date() }); } catch (e) {}
 }
 
 // أي نشاط (نقرة، كتابة، تمرير) يبقي جلسة المنصة حية

@@ -136,7 +136,8 @@
     snap.forEach(d => {
       const n = d.data() || {};
       const isLesson = (Array.isArray(n.videos) && n.videos.length > 0) ||
-                       (typeof n.htmlContent === 'string' && n.htmlContent.trim() !== '');
+                       (typeof n.htmlContent === 'string' && n.htmlContent.trim() !== '') ||
+                       (typeof n.htmlUrl === 'string' && n.htmlUrl.trim() !== '');
       const title = String(n.title || '').trim();
       if (!isLesson || !title || seen.has(title)) return;
       seen.add(title);
