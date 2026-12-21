@@ -266,6 +266,13 @@
   .empty-block i { font-size: 40px; color: var(--line); display: block; margin-bottom: 12px; }
   .empty-block h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy); }
   .empty-block p { margin: 0; font-size: 13px; }
+  .subs-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 14px; padding: 12px; border-radius: 12px;
+    background: var(--navy); color: #fff; text-decoration: none;
+    font-size: 13.5px; font-weight: 800;
+  }
+  .subs-cta:hover { background: var(--navy2); }
   /* ===== About ===== */
   .info-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 6px 18px; }
   .info-card h4 {
@@ -1218,7 +1225,7 @@ function renderSubs() {
   if (!c) return;
   const subs = Object.values(userSubs);
   if (subs.length === 0) {
-    c.innerHTML = `<div class="empty-block"><i class="fas fa-crown"></i><h3>لا يوجد اشتراكات</h3><p>اشترك من قسم المحتوى</p></div>`;
+    c.innerHTML = `<div class="empty-block"><i class="fas fa-crown"></i><h3>لا يوجد اشتراكات</h3><p>اختار موادك من صفحة الاشتراك</p><a class="subs-cta" href="subscription.html">اشترك الآن</a></div>`;
     return;
   }
   c.innerHTML = subs.map(s => {
@@ -1246,7 +1253,7 @@ function renderSubs() {
         </div>
         <div class="sub-card-arrow"><i class="fas fa-arrow-left"></i> الانتقال إلى المادة</div>
       </div>`;
-  }).join('');
+  }).join('') + `<a class="subs-cta" href="subscription.html"><i class="fas fa-plus"></i> أضف مواد تانية</a>`;
 }
 window.openSubject = function(subjectId) { window.location.href = `app.html?subject=${encodeURIComponent(subjectId)}`; };
 function renderDevices() {
