@@ -2755,14 +2755,30 @@ function afterReqChange() {
 
 /* ---------- الإجراءات ---------- */
 
+/* المواد المطلوبة في الطلب: صفحة الاشتراك بتكتب subjectIds (مواد متعددة)،
+   والطلب القديم من التطبيق بيكتب subjectId (مادة واحدة). بنقرا الاتنين،
+   ولو مفيش مادة خالص بنوقف قبل أي كتابة عشان مايتعملش مستند بمعرّف _undefined. */
+function requestSubjectIds(req) {
+  const many = Array.isArray(req.subjectIds) ? req.subjectIds : [];
+  const list = many.length ? many : (req.subjectId ? [req.subjectId] : []);
+  return list.filter((x) => typeof x === 'string' && x.trim() !== '');
+}
+
 async function approveSub(id, uid) {
   const req = reqFind("subscription", id, uid);
   if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
-  if (!confirm("تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟")) return;
+  const subjectIds = requestSubjectIds(req);
+  if (!subjectIds.length) {
+    showToast("الطلب ده مش محدد فيه المادة، فمش هينفع يتفعّل. ارفضه واطلب من الطالب يبعته تاني", "error");
+    return;
+  }
+  if (!confirm(`تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟ (${subjectIds.length} مادة)`)) return;
 
   await guarded(`sub:${id}`, async () => {
     try {
-      await activateSubscription(uid, req.subjectId, 30);
+      for (const subjectId of subjectIds) {
+        await activateSubscription(uid, subjectId, 30);
+      }
       await updateDoc(doc(db, "subscription_requests", id), {
         status: "approved",
         reviewedAt: serverTimestamp()
