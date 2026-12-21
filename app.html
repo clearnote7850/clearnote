@@ -648,11 +648,14 @@ function showPublicNode(nodeId) {
     const node = { id: snap.id, ...snap.data() };
     title.textContent = node.title || 'محتوى ClearNote';
     const isFree = node.access === 'free';
-    sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده لأعضاء ClearNote';
+    sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
     body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
     const cta = document.getElementById('publicNodeCta');
     cta.innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
-  }).catch(() => { sub.textContent = 'تعذر تحميل المحتوى.'; });
+  }).catch(() => {
+    sub.textContent = 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
+    document.getElementById('publicNodeCta').innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+  });
 }
 
 function hideLoading() {
