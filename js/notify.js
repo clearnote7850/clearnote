@@ -9,7 +9,7 @@
    يعتمد على shared.js بس. لو الصفحة عندها لوحة جاهزة
    (#notifPanel) بيستخدمها زي ما هي بدل ما يبني واحدة تانية.
    ========================================================= */
-import { onAuth, listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml } from './shared.js';
+import { onAuth, listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml } from '../shared.js';
 
 const CSS = `
 .cnn-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
