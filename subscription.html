@@ -728,7 +728,9 @@ onAuth(async (user, userData) => {
     const nodes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     offer = matchCatalogSubjects(nodes);
     treeReady = true;
-    document.getElementById('ogSubjects').textContent = String(offer.filter(item => item.node).length);
+    const matched = offer.filter(item => item.node).length;
+    document.getElementById('ogSubjects').textContent = String(matched);
+    document.getElementById('ogFull').textContent = String(subscriptionTotal(matched));
     render();
   }, (err) => {
     console.warn('content_tree listener failed:', err);
