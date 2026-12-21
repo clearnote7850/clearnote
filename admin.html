@@ -409,7 +409,7 @@
 
 // ---------- الاستيرادات ----------
 import {
-  db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
+  db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscriptions, subscriptionTotal,
   listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
   createNotification, escapeHtml, getProfileHistory, uploadVideo,
   migrateSensitiveData, getPrivateData, getContactValue
@@ -2326,15 +2326,22 @@ function buildUnifiedRequests() {
 
   reqSubs().forEach(r => {
     const info = reqUserInfo(r.uid, r.userName);
+    // الطلبات القديمة كانت مادة واحدة (subjectId)، والجديدة قائمة مواد (subjectIds)
+    const subjectIds = Array.isArray(r.subjectIds) && r.subjectIds.length
+      ? r.subjectIds
+      : (r.subjectId ? [r.subjectId] : []);
+    const subjectNames = Array.isArray(r.subjectNames) && r.subjectNames.length
+      ? r.subjectNames
+      : (r.subjectName ? [r.subjectName] : []);
     items.push({
       kind: "subscription",
       id: r.id,
       uid: r.uid || "",
       status: r.status || "pending",
       ms: reqToMillis(r.createdAt),
-      subjectId: r.subjectId || "",
-      subjectName: r.subjectName || r.subjectId || "",
-      note: r.note || "",
+      subjectIds,
+      subjectNames,
+      note: r.notes || r.note || "",
       ...info
     });
   });
@@ -2495,7 +2502,7 @@ function reqActionsHTML(it) {
     `<button type="button" class="rq-btn ${cls}" data-act="${act}"><i class="fas ${icon}"></i> ${label}</button>`;
 
   if (it.kind === "subscription" && it.status === "pending") {
-    return `<div class="rq-actions">${btn("approveSub", "rq-approve", "fa-check", "تفعيل 30 يوماً")}${btn("rejectSub", "rq-reject", "fa-xmark", "رفض")}</div>`;
+    return `<div class="rq-actions">${btn("approveSub", "rq-approve", "fa-check", "تأكيد الاستلام والتفعيل")}${btn("rejectSub", "rq-reject", "fa-xmark", "رفض")}</div>`;
   }
   if (it.kind === "verification" && it.status === "pending") {
     return `<div class="rq-actions">${btn("approveVerification", "rq-approve", "fa-check", "توثيق الحساب")}${btn("rejectVerificationPrompt", "rq-reject", "fa-xmark", "رفض")}</div>`;
@@ -2523,7 +2530,9 @@ function reqCardHTML(it) {
 
   let details = "";
   if (it.kind === "subscription") {
-    details = `<div class="rq-details">المادة: <b>${escapeHtml(it.subjectName || "غير محددة")}</b></div>`
+    const names = it.subjectNames.length ? it.subjectNames : ["غير محددة"];
+    details = `<div class="rq-details">المواد (${it.subjectIds.length}): <b>${names.map(n => escapeHtml(n)).join(" · ")}</b></div>`
+      + `<div class="rq-details">المبلغ المطلوب: <b>${subscriptionTotal(it.subjectIds.length)} جنيه</b></div>`
       + (it.note ? `<div class="rq-details">ملاحظة: ${escapeHtml(it.note)}</div>` : "");
   } else if (it.kind === "verification") {
     details = `<div class="rq-details">طلب توثيق الحساب.</div>`
@@ -2668,18 +2677,25 @@ function afterReqChange() {
 async function approveSub(id, uid) {
   const req = reqFind("subscription", id, uid);
   if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
-  if (!confirm("تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟")) return;
+
+  const subjectIds = Array.isArray(req.subjectIds) && req.subjectIds.length
+    ? req.subjectIds
+    : (req.subjectId ? [req.subjectId] : []);
+  if (!subjectIds.length) { showToast("الطلب لا يحتوي مواد، راجعه قبل التفعيل"); return; }
+
+  const total = subscriptionTotal(subjectIds.length);
+  if (!confirm(`تأكيد استلام ${total} جنيه وتفعيل ${subjectIds.length} مواد لمدة 30 يوم؟`)) return;
 
   await guarded(`sub:${id}`, async () => {
     try {
-      await activateSubscription(uid, req.subjectId, 30);
+      await activateSubscriptions(uid, subjectIds, 30);
       await updateDoc(doc(db, "subscription_requests", id), {
         status: "approved",
         reviewedAt: serverTimestamp()
       });
       patchLocal(reqSubs(), id, { status: "approved" });
       await notifyUser(uid, "subscription_approved", "تم تفعيل اشتراكك",
-        `تم تفعيل اشتراك ${req.subjectName || "المادة"} لمدة 30 يوماً`);
+        `تم تفعيل اشتراكك في ${subjectIds.length} مواد لمدة 30 يوماً`);
       showToast("تم تفعيل الاشتراك ✓");
     } catch (e) {
       console.error(e);

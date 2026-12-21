@@ -23,6 +23,21 @@
   .sub-box h3 { margin: 0 0 10px; color: var(--navy); }
   .sub-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
   .sub-box input { width: 100%; padding: 12px; border: 2px solid var(--line); border-radius: var(--r-md); margin-bottom: 15px; font-family: inherit; font-size: 15px; }
+  #subModal .sub-box { max-height: 92vh; overflow-y: auto; }
+  .sub-subjects { max-height: min(240px, 40vh); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px; margin-bottom: 12px; text-align: right; }
+  .sub-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--r-sm); cursor: pointer; font-size: 14px; color: var(--text); }
+  .sub-item + .sub-item { margin-top: 2px; }
+  .sub-item:hover { background: var(--bg-alt); }
+  .sub-item.on { background: var(--bg-alt); }
+  .sub-item input { width: 18px; height: 18px; padding: 0; margin: 0; flex-shrink: 0; }
+  .sub-item-name { flex: 1; min-width: 0; }
+  .sub-item-tag { font-size: 11px; font-weight: 700; color: var(--green); background: rgba(31,107,69,.12); border-radius: 999px; padding: 2px 8px; }
+  .sub-item.active-sub { opacity: .65; cursor: default; }
+  .sub-total { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+  .sub-count { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .sub-hint { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+  .sub-hint.ok { color: var(--green); }
+  #subSubmitBtn:disabled { opacity: .5; cursor: not-allowed; }
   .lock-badge { position: absolute; top: 12px; left: 12px; font-size: 18px; z-index: 10; }
   .lock-badge.locked { color: var(--red); }
   .locked-card { background-color: #fff5f5 !important; border-color: #feb2b2 !important; }
@@ -311,12 +326,14 @@
 <div class="sub-overlay" id="subModal">
   <div class="sub-box">
     <h3>تفعيل الاشتراك</h3>
-    <p id="subSubjectName"></p>
-    <p style="margin-bottom:10px; font-weight:bold; color:var(--navy)">سعر الاشتراك: 40 جنيه / شهر</p>
-    <p style="font-size:12px">قم بتحويل المبلغ على رقم المحفظة (01xxxxxxxxx) ثم أدخل رقم المحفظة التي حولت منها.</p>
+    <p style="margin-bottom:12px">اختر المواد التي تريد الاشتراك فيها. سعر المادة <b id="subPrice">10</b> جنيه، والحد الأدنى <b id="subMin">4</b> مواد.</p>
+    <div class="sub-subjects" id="subSubjects"></div>
+    <div class="sub-total"><span>المجموع <span class="sub-count" id="subCount"></span></span><span id="subTotal">0 جنيه</span></div>
+    <div class="sub-hint" id="subHint"></div>
+    <p style="font-size:12px; margin-bottom:12px">حوّل المبلغ الإجمالي على رقم المحفظة (01xxxxxxxxx) ثم أدخل رقم المحفظة التي حوّلت منها.</p>
     <input type="text" id="subNotes" placeholder="رقم المحفظة أو ملاحظات...">
     <div style="display:flex; gap:10px;">
-      <button class="btn-primary" style="margin-top:0" onclick="submitSubRequest()">إرسال الطلب</button>
+      <button class="btn-primary" id="subSubmitBtn" style="margin-top:0" onclick="submitSubRequest()">إرسال الطلب</button>
       <button class="btn-primary" style="margin-top:0; background:#e9ecef; color:var(--text-muted)" onclick="closeSubModal()">إلغاء</button>
     </div>
   </div>
@@ -352,6 +369,7 @@
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
+  subscriptionTotal, SUBJECT_PRICE, MIN_SUBJECTS,
   listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml
 } from "./shared.js";
 import {
@@ -378,6 +396,7 @@ let currentUser = null;
 let currentUserData = null;
 let treeData = [];
 let userSubs = {};
+let subSelected = new Set();   // المواد المختارة في نافذة الاشتراك
 let userNotifs = [];
 let userNotifUnsub = null;
 
@@ -762,16 +781,88 @@ async function checkSubscriptionNow(subjectId, node) {
     return false;
   }
 
-  const subjectNode = treeData.find(n => n.id === subjectId);
-  document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode?.title || 'غير معروفة'}`;
-  document.getElementById('subModal').dataset.subjectId = subjectId;
-  document.getElementById('subNotes').value = '';
-  openSubModal();
+  // المادة المطلوبة تُفتح مختارة سلفاً، ويختار الطالب بقية المواد حتى الحد الأدنى
+  openSubModal(subjectId);
   return false;
 }
 
 /* ===== نافذة الاشتراك ===== */
-function openSubModal() {
+// مواد المحتوى كلها معروضة للاختيار، والمواد المفعّلة تظهر بعلامة ولا تُختار من جديد
+function subSubjectNodes() {
+  return treeData.filter(n => n.type === 'subject');
+}
+
+function renderSubSubjects() {
+  const box = document.getElementById('subSubjects');
+  const subjects = subSubjectNodes();
+  if (subjects.length === 0) {
+    box.innerHTML = '<div class="sub-hint">لا توجد مواد متاحة للاشتراك الآن</div>';
+    updateSubSummary();
+    document.getElementById('subHint').textContent = '';
+    return;
+  }
+  box.innerHTML = subjects.map(s => {
+    const active = !!userSubs[s.id];
+    const checked = !active && subSelected.has(s.id);
+    return `<label class="sub-item${active ? ' active-sub' : ''}${checked ? ' on' : ''}">
+      <input type="checkbox" data-sub="${s.id}"${checked ? ' checked' : ''}${active ? ' disabled' : ''}>
+      <span class="sub-item-name">${escapeHtml(s.title || 'مادة')}</span>
+      ${active ? '<span class="sub-item-tag">مفعّل</span>' : ''}
+    </label>`;
+  }).join('');
+  box.querySelectorAll('input[data-sub]').forEach(el => {
+    el.onchange = () => {
+      if (el.checked) subSelected.add(el.dataset.sub); else subSelected.delete(el.dataset.sub);
+      const item = el.closest('.sub-item');
+      if (item) item.classList.toggle('on', el.checked);
+      updateSubSummary();
+    };
+  });
+  updateSubSummary();
+}
+
+function subjectsLabel(n) {
+  if (!n) return '';
+  if (n === 1) return 'مادة واحدة';
+  if (n === 2) return 'مادتين';
+  return n <= 10 ? `${n} مواد` : `${n} مادة`;
+}
+
+// عدد المواد المفعّلة لديه الآن (تُحتسب في الحد الأدنى، ولا تُدفع مرة أخرى)
+function activeSubjectCount() {
+  return Object.keys(userSubs).filter(id => treeData.some(n => n.id === id)).length;
+}
+
+function updateSubSummary() {
+  const selected = subSelected.size;
+  const active = activeSubjectCount();
+  const missing = Math.max(0, MIN_SUBJECTS - active - selected);
+
+  const label = subjectsLabel(selected);
+  document.getElementById('subCount').textContent = label ? `(${label})` : '';
+  document.getElementById('subTotal').textContent = `${subscriptionTotal(selected)} جنيه`;
+
+  const hint = document.getElementById('subHint');
+  if (missing > 0) {
+    const more = missing === 1 ? 'مادة واحدة أخرى' : missing === 2 ? 'مادتين أخريين' : `${missing} مواد أخرى`;
+    hint.textContent = `اختر ${more} على الأقل` + (active ? ` (لديك ${active} مفعّلة)` : '');
+    hint.classList.remove('ok');
+  } else {
+    hint.textContent = 'جاهز للإرسال';
+    hint.classList.add('ok');
+  }
+  document.getElementById('subSubmitBtn').disabled = selected === 0 || missing > 0;
+}
+
+function openSubModal(preselectId) {
+  subSelected = new Set();
+  if (preselectId && !userSubs[preselectId] && treeData.some(n => n.id === preselectId)) {
+    subSelected.add(preselectId);
+  }
+  document.getElementById('subPrice').textContent = SUBJECT_PRICE;
+  document.getElementById('subMin').textContent = MIN_SUBJECTS;
+  document.getElementById('subNotes').value = '';
+  renderSubSubjects();
   document.getElementById('subModal').classList.add('active');
   NavBack.openLayer('sub', hideSubModal);
 }
@@ -785,21 +876,28 @@ window.closeSubModal = function() {
 };
 
 window.submitSubRequest = async function() {
-  const subjectId = document.getElementById('subModal').dataset.subjectId;
   const notes = document.getElementById('subNotes').value.trim();
+  const active = activeSubjectCount();
+  if (subSelected.size + active < MIN_SUBJECTS) {
+    showToast(`الحد الأدنى ${MIN_SUBJECTS} مواد في الاشتراك`, 'error');
+    return;
+  }
   if (!notes) { showToast('أدخل رقم المحفظة', 'error'); return; }
 
-  const btn = document.querySelector('#subModal .btn-primary');
+  const subjects = subSubjectNodes()
+    .filter(s => subSelected.has(s.id))
+    .map(s => ({ id: s.id, title: s.title || 'مادة' }));
+
+  const btn = document.getElementById('subSubmitBtn');
   btn.disabled = true;
   btn.textContent = 'جاري الإرسال...';
 
-  const subject = treeData.find(n => n.id === subjectId);
   try {
-    await requestSubscription(currentUser.uid, currentUserData?.name || '', subjectId, subject?.title || 'مادة', notes);
-    showToast('تم إرسال الطلب. سيتم التفعيل بعد المراجعة.');
+    await requestSubscription(currentUser.uid, currentUserData?.name || '', subjects, notes, active);
+    showToast(`تم إرسال الطلب: ${subjects.length} مواد بمبلغ ${subscriptionTotal(subjects.length)} جنيه. سيتم التفعيل بعد تأكيد استلام المبلغ.`);
     window.closeSubModal();
   } catch (e) {
-    showToast('حدث خطأ', 'error');
+    showToast(e?.message || 'حدث خطأ', 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'إرسال الطلب';

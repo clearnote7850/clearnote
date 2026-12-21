@@ -514,28 +514,65 @@ export function canViewField(field, targetUser, viewerUid, isFollowing) {
   return false;
 }
 /* ============================================================
-   Subscriptions
+   Subscriptions — الاشتراك في عدة مواد مرة واحدة
    ============================================================ */
-export async function requestSubscription(uid, userName, subjectId, subjectName, notes) {
+// سعر المادة الواحدة، وأقل عدد مواد في الطلب الواحد
+// 10 جنيه × 9 مواد = 90 جنيه للباقة الكاملة، وأقل اشتراك 4 مواد = 40 جنيه
+export const SUBJECT_PRICE = 10;
+export const MIN_SUBJECTS = 4;
+
+export function subscriptionTotal(subjectCount) {
+  return Math.max(0, Number(subjectCount) || 0) * SUBJECT_PRICE;
+}
+
+/**
+ * إرسال طلب اشتراك في مجموعة مواد.
+ * subjects: [{ id, title }]
+ * activeSubjectCount: عدد المواد المفعّلة لديه بالفعل، ويُحتسب مع المختارة في الحد الأدنى
+ */
+export async function requestSubscription(uid, userName, subjects, notes, activeSubjectCount = 0) {
+  const list = (Array.isArray(subjects) ? subjects : []).filter(s => s && s.id);
+  if (!list.length) throw new Error('اختر مادة واحدة على الأقل');
+  if (list.length + Math.max(0, Number(activeSubjectCount) || 0) < MIN_SUBJECTS) {
+    throw new Error(`الحد الأدنى ${MIN_SUBJECTS} مواد في الاشتراك`);
+  }
+
+  const subjectIds = list.map(s => s.id);
+  const subjectNames = list.map(s => s.title || 'مادة');
+  const total = subscriptionTotal(subjectIds.length);
+
   const ref = doc(collection(db, 'subscription_requests'));
   await setDoc(ref, {
-    id: ref.id, uid, userName, subjectId, subjectName, notes,
+    id: ref.id, uid, userName,
+    subjectIds, subjectNames, subjectCount: subjectIds.length,
+    pricePerSubject: SUBJECT_PRICE, totalAmount: total,
+    notes,
     status: 'pending', createdAt: serverTimestamp()
   });
   await createAdminNotification(
     'new_subscription_request', 'طلب اشتراك جديد',
-    `${userName} يطلب الاشتراك في "${subjectName}"`,
+    `${userName} يطلب الاشتراك في ${subjectIds.length} مواد بمبلغ ${total} جنيه`,
     'admin.html', { reqId: ref.id, uid, kind: 'subscription' }
   ).catch(() => {});
   return ref.id;
 }
 
-export async function activateSubscription(uid, subjectId, durationDays = 30) {
+/**
+ * تفعيل المواد بعد تأكيد استلام المبلغ: وثيقة اشتراك مستقلة لكل مادة،
+ * فلا تُفتح إلا المواد التي دُفع مقابلها فعلاً.
+ */
+export async function activateSubscriptions(uid, subjectIds, durationDays = 30) {
+  const ids = (Array.isArray(subjectIds) ? subjectIds : []).filter(Boolean);
+  if (!ids.length) return;
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + durationDays);
-  await setDoc(doc(db, 'subscriptions', `${uid}_${subjectId}`), {
-    uid, subjectId, status: 'active', createdAt: serverTimestamp(), expiresAt
+  const batch = writeBatch(db);
+  ids.forEach(subjectId => {
+    batch.set(doc(db, 'subscriptions', `${uid}_${subjectId}`), {
+      uid, subjectId, status: 'active', createdAt: serverTimestamp(), expiresAt
+    });
   });
+  await batch.commit();
 }
 
 /* ============================================================
