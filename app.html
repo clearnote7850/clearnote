@@ -139,6 +139,7 @@
 </style>
 <link rel="stylesheet" href="css/ui.css">
 <script src="js/ui.js" defer></script>
+<script type="module" src="js/notify.js"></script>
 </head>
 <body data-cnu-prefetch="chat.html profile.html">
 <style id="cnu-boot">
@@ -407,7 +408,7 @@
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
-  listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml
+  escapeHtml
 } from "./shared.js";
 import {
   collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment
@@ -433,8 +434,6 @@ let currentUser = null;
 let currentUserData = null;
 let treeData = [];
 let userSubs = {};
-let userNotifs = [];
-let userNotifUnsub = null;
 
 // متغيرات المشغل (تُستخدم في الأجزاء التالية)
 let currentVideoId = null;
@@ -485,14 +484,6 @@ onAuth(async (user, userData) => {
       document.getElementById('appMain').style.display = 'none';
     }
   }).catch(e => console.warn('device check failed:', e));
-
-  try {
-    userNotifUnsub = listenUserNotifications(user.uid, (notifs) => {
-      userNotifs = notifs;
-      updateUserNotifBadge();
-      renderUserNotifsPanel();
-    });
-  } catch (e) { console.warn('notifs listener failed:', e); }
 
   let errors = [];
   try {
@@ -549,7 +540,6 @@ function renderTopAvatar(userData, displayName) {
 
 window.doLogout = async () => {
   if (confirm('تسجيل الخروج؟')) {
-    if (userNotifUnsub) userNotifUnsub();
     await signOutUser();
     goTo("index.html");
   }
@@ -586,61 +576,28 @@ window.switchView = function(view) {
   NavBack.navigate(view); // home أو pomodoro
 };
 
-/* ===== الإشعارات ===== */
-function updateUserNotifBadge() {
-  const unread = userNotifs.filter(n => !n.read).length;
-  const badge = document.getElementById('userNotifBadge');
-  if (!badge) return;
-  if (unread > 0) {
-    badge.textContent = unread > 9 ? '9+' : unread;
-    badge.classList.add('show');
-  } else {
-    badge.classList.remove('show');
-  }
-}
-
-function renderUserNotifsPanel() {
-  const body = document.getElementById('notifBody');
-  if (!body) return;
-  if (userNotifs.length === 0) {
-    body.innerHTML = `<div class="notif-empty">لا توجد إشعارات</div>`;
-    return;
-  }
-  body.innerHTML = userNotifs.map(n => {
-    let time = '';
-    try { time = n.createdAt?.toDate ? n.createdAt.toDate().toLocaleString('ar-EG') : ''; } catch (e) {}
-    return `<div class="notif-item ${n.read ? '' : 'unread'}" onclick="handleUserNotif('${escapeHtml(n.id)}')">
-      <div class="n-title">${escapeHtml(n.title || '')}</div>
-      <div class="n-msg">${escapeHtml(n.message || '')}</div>
-      <div class="n-time">${time}</div>
-    </div>`;
-  }).join('');
-}
-
+/* ===== الإشعارات =====
+   اللوحة والعدّاد والاشتراك كلهم في js/notify.js (نفس الحاجة في كل الصفحات).
+   هنا بس بنربطها بزر الرجوع بتاع التطبيق. */
 function hideNotifications() {
-  document.getElementById('notifPanel').classList.remove('active');
-  document.getElementById('notifOverlay').classList.remove('active');
+  if (window.CNNotify) window.CNNotify.close();
 }
 
 window.openNotifications = function() {
-  document.getElementById('notifPanel').classList.add('active');
-  document.getElementById('notifOverlay').classList.add('active');
+  if (window.CNNotify) window.CNNotify.open();
   NavBack.openLayer('notif', hideNotifications);
 };
 
-// زر الرجوع يغلق اللوحة أولاً
 window.closeNotifications = function() {
   if (!NavBack.closeLayer('notif')) hideNotifications();
 };
 
-window.handleUserNotif = async function(notifId) {
-  try { await markNotificationRead(currentUser.uid, notifId); } catch (e) {}
-  closeNotifications();
+window.handleUserNotif = function(notifId) {
+  if (window.CNNotify) { window.CNNotify.close(); }
 };
 
 window.markAllUserNotifsRead = async function() {
-  try { await markAllNotificationsRead(currentUser.uid, userNotifs); showToast('تم'); }
-  catch (e) { showToast('حدث خطأ', 'error'); }
+  if (window.CNNotify) { await window.CNNotify.markAll(); showToast('تم'); }
 };
 
 /* ===== الرئيسية ===== */
