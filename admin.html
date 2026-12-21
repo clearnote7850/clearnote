@@ -464,7 +464,7 @@
 
 // ---------- الاستيرادات ----------
 import {
-  db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
+  db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubjectSubscriptions,
   listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
   createNotification, escapeHtml, getProfileHistory, uploadVideo,
   migrateSensitiveData, getPrivateData, getContactValue
@@ -2389,8 +2389,12 @@ function buildUnifiedRequests() {
       status: r.status || "pending",
       ms: reqToMillis(r.createdAt),
       subjectId: r.subjectId || "",
+      subjectIds: Array.isArray(r.subjectIds) ? r.subjectIds : [],
+      subjectNames: Array.isArray(r.subjectNames) ? r.subjectNames : [],
+      subjectCount: Number(r.subjectCount) || (Array.isArray(r.subjectIds) ? r.subjectIds.length : 0),
+      totalAmount: Number(r.totalAmount) || 0,
       subjectName: r.subjectName || r.subjectId || "",
-      note: r.note || "",
+      note: r.notes || r.note || "",
       ...info
     });
   });
@@ -2579,7 +2583,9 @@ function reqCardHTML(it) {
 
   let details = "";
   if (it.kind === "subscription") {
-    details = `<div class="rq-details">المادة: <b>${escapeHtml(it.subjectName || "غير محددة")}</b></div>`
+    const names = it.subjectNames.length ? it.subjectNames : (it.subjectName ? [it.subjectName] : []);
+    details = `<div class="rq-details">المواد: <b>${escapeHtml(names.join("، ") || "غير محددة")}</b></div>`
+      + (it.totalAmount ? `<div class="rq-details">المبلغ: <b>${it.totalAmount} جنيه</b></div>` : "")
       + (it.note ? `<div class="rq-details">ملاحظة: ${escapeHtml(it.note)}</div>` : "");
   } else if (it.kind === "verification") {
     details = `<div class="rq-details">طلب توثيق الحساب.</div>`
@@ -2724,18 +2730,27 @@ function afterReqChange() {
 async function approveSub(id, uid) {
   const req = reqFind("subscription", id, uid);
   if (!req) { showToast("الطلب غير موجود، حدّث الصفحة"); return; }
-  if (!confirm("تفعيل الاشتراك لهذا الطالب لمدة 30 يوم؟")) return;
+  const ids = (Array.isArray(req.subjectIds) && req.subjectIds.length)
+    ? req.subjectIds
+    : (req.subjectId ? [req.subjectId] : []);
+  if (!ids.length) { showToast("الطلب مش متسجل عليه مواد"); return; }
+  const names = (Array.isArray(req.subjectNames) && req.subjectNames.length)
+    ? req.subjectNames
+    : (req.subjectName ? [req.subjectName] : []);
+  const label = names.length > 1 ? `${names.length} مواد` : (names[0] || "المادة");
+  const amount = Number(req.totalAmount) || 0;
+  if (!confirm(`تفعيل ${label} لهذا الطالب لمدة 30 يوم؟${amount ? `\nالمبلغ: ${amount} جنيه` : ""}`)) return;
 
   await guarded(`sub:${id}`, async () => {
     try {
-      await activateSubscription(uid, req.subjectId, 30);
+      await activateSubjectSubscriptions(uid, ids, 30);
       await updateDoc(doc(db, "subscription_requests", id), {
         status: "approved",
         reviewedAt: serverTimestamp()
       });
       patchLocal(reqSubs(), id, { status: "approved" });
       await notifyUser(uid, "subscription_approved", "تم تفعيل اشتراكك",
-        `تم تفعيل اشتراك ${req.subjectName || "المادة"} لمدة 30 يوماً`);
+        `تم تفعيل ${label} لمدة 30 يوماً`);
       showToast("تم تفعيل الاشتراك ✓");
     } catch (e) {
       console.error(e);
