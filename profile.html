@@ -865,7 +865,7 @@
     <div class="pay-box">
       <h5><i class="fas fa-wallet"></i> طريقة الدفع</h5>
       <p>حوّل المبلغ على رقم المحفظة:</p>
-      <div class="wallet-num">01127875903</div>
+      <div class="wallet-num" id="verifyWalletNum"></div>
     </div>
     <div class="form-group"><label>المبلغ</label><input type="text" id="paymentAmount" readonly style="font-weight:800;color:#1da1f2;"></div>
     <div class="form-group"><label>رقم محفظتك</label><input type="tel" id="paymentWallet" dir="ltr" style="text-align:right;"></div>
@@ -883,7 +883,7 @@ import {
   listenUserSubscriptions, listenUserDevices, getDeviceFingerprint, escapeHtml,
   requestVerification, checkPendingVerification,
   updateUserProfile, getProfileHistory, canViewField, searchUsers, getSuggestedUsers,
-  PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR
+  PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR, SUBSCRIPTION_WALLET
 } from "./shared.js";
 import {
   doc, getDoc, updateDoc,
@@ -892,6 +892,12 @@ import {
 import {
   updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+/* رقم المحفظة من مكان واحد في shared.js — نفس الرقم اللي في نافذة الاشتراك */
+(function () {
+  const el = document.getElementById('verifyWalletNum');
+  if (el) el.textContent = SUBSCRIPTION_WALLET;
+})();
+
 const VERIFICATION_PLANS = [
   { id: 'monthly', name: 'شهري', price: 60, days: 30, perMonth: 60, save: null, popular: false },
   { id: '3months', name: '3 شهور', price: 150, days: 90, perMonth: 50, save: 'وفّر 30ج', popular: false },
