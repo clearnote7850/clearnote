@@ -477,7 +477,8 @@ function countLabel(n) {
 }
 
 function subjectLabel(item) {
-  return item && item.node ? (item.node.title || item.ar) : (item ? item.ar : '');
+  if (!item) return '';
+  return item.ar || (item.node && item.node.title) || '';
 }
 
 function isSubscribed(subjectId) {

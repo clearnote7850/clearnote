@@ -554,24 +554,58 @@ export function normalizeSubjectTitle(value) {
 }
 
 /* بيربط كل مادة في القائمة بعقدة المادة في شجرة المحتوى.
-   بيرجع 9 عناصر بنفس ترتيب القائمة؛ العنصر اللي ملقاش عقدة
-   بيرجع بـ node: null عشان الصفحة تعرضه «غير متاح» بدل ما تخفيه. */
+   شكل الشجرة عندنا: root ← سنة (type: year) ← برنامج (custom) ← مادة،
+   والمواد نفسها بتتسجل type: custom وبعنوان إنجليزي (Anatomy، Physiology…).
+   عشان كده المادة = أي عقدة تحت البرنامج، أو أي عقدة نوعها subject لو
+   الإدارة استخدمت النوع ده. بيرجع 9 عناصر بنفس ترتيب القائمة؛ اللي
+   ملقاش عقدة بيرجع بـ node: null عشان الصفحة تعرضه «غير متاح» بدل ما تخفيه. */
 export function matchCatalogSubjects(treeNodes) {
-  const nodes = (Array.isArray(treeNodes) ? treeNodes : []).filter(n => n && n.type === 'subject');
+  const nodes = (Array.isArray(treeNodes) ? treeNodes : []).filter(Boolean);
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const programIds = new Set(
+    nodes.filter(n => {
+      const parent = byId.get(n.parentId);
+      return parent && parent.type === 'year';
+    }).map(n => n.id)
+  );
+  const candidates = nodes.filter(n => {
+    if (n.type === 'subject') return true;
+    if (!programIds.has(n.parentId)) return false;
+    return !String(n.type || '').startsWith('module_');
+  });
+
+  const keysOf = entry => [entry.en, entry.ar, ...(entry.aliases || [])]
+    .map(normalizeSubjectTitle)
+    .filter(k => k.length >= 4);
+
   const used = new Set();
-  return SUBJECT_CATALOG.map(entry => {
-    const keys = [entry.ar, entry.en, ...(entry.aliases || [])]
-      .map(normalizeSubjectTitle)
-      .filter(k => k.length >= 4);
-    const node = nodes.find(n => {
+  const result = SUBJECT_CATALOG.map(entry => ({ en: entry.en, ar: entry.ar, node: null }));
+
+  // 1) تطابق تام على الاسم الإنجليزي أو العربي
+  result.forEach((item, i) => {
+    const keys = keysOf(SUBJECT_CATALOG[i]);
+    const node = candidates.find(n => {
+      if (used.has(n.id)) return false;
+      const title = normalizeSubjectTitle(n.title);
+      return title && keys.includes(title);
+    });
+    if (node) { used.add(node.id); item.node = node; }
+  });
+
+  // 2) تطابق جزئي للعناوين اللي فيها زيادة (مثال: Anatomy 1)
+  result.forEach((item, i) => {
+    if (item.node) return;
+    const keys = keysOf(SUBJECT_CATALOG[i]);
+    const node = candidates.find(n => {
       if (used.has(n.id)) return false;
       const title = normalizeSubjectTitle(n.title);
       if (!title) return false;
-      return keys.some(k => title === k || title.includes(k) || k.includes(title));
+      return keys.some(k => title.includes(k) || k.includes(title));
     });
-    if (node) used.add(node.id);
-    return { en: entry.en, ar: entry.ar, node: node || null };
+    if (node) { used.add(node.id); item.node = node; }
   });
+
+  return result;
 }
 
 export function subscriptionTotal(subjectCount) {
