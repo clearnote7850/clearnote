@@ -2424,7 +2424,8 @@ function buildUnifiedRequests() {
       ms: reqToMillis(r.createdAt),
       subjectId: r.subjectId || "",
       subjectName: r.subjectName || r.subjectId || "",
-      note: r.note || "",
+      phone: r.phone || "",
+      note: r.notes || r.note || "",
       ...info
     });
   });
@@ -2614,6 +2615,7 @@ function reqCardHTML(it) {
   let details = "";
   if (it.kind === "subscription") {
     details = `<div class="rq-details">المادة: <b>${escapeHtml(it.subjectName || "غير محددة")}</b></div>`
+      + (it.phone ? `<div class="rq-details">تليفون: <b dir="ltr">${escapeHtml(it.phone)}</b></div>` : "")
       + (it.note ? `<div class="rq-details">ملاحظة: ${escapeHtml(it.note)}</div>` : "");
   } else if (it.kind === "verification") {
     details = `<div class="rq-details">طلب توثيق الحساب.</div>`
