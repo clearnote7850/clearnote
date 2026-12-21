@@ -662,6 +662,7 @@
   <button class="ibtn" onclick="window.location.href='app.html'" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
   <div class="topbar-title">الملف الشخصي</div>
   <div class="topbar-actions">
+    <button class="ibtn" type="button" onclick="copyProfileLink()" aria-label="نسخ لينك الصفحة" title="نسخ لينك الصفحة"><i class="fas fa-link"></i></button>
     <button class="ibtn" id="searchBtn" type="button" aria-label="بحث عن أشخاص" aria-controls="searchBar"><i class="fas fa-search"></i></button>
     <button class="ibtn" id="settingsBtn" onclick="openSettings()" aria-label="الإعدادات" style="display:none;"><i class="fas fa-cog"></i></button>
   </div>
@@ -1323,6 +1324,17 @@ window.shareProfile = async function() {
   const ok = await copyText(url);
   showToast(ok ? 'تم نسخ رابط الملف' : 'تعذّر نسخ الرابط', ok ? undefined : 'error');
 };
+/* نسخ لينك الصفحة (تبويب حسابي) */
+window.copyProfileLink = function() {
+  const url = location.origin + location.pathname + location.search;
+  const done = () => showToast('اتنسخ لينك الصفحة');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => window.prompt('انسخ اللينك:', url));
+  } else {
+    window.prompt('انسخ اللينك:', url);
+  }
+};
+
 window.openSettings = () => document.getElementById('settingsModal').classList.add('active');
 window.closeModal = (id) => document.getElementById(id).classList.remove('active');
 window.openEditProfile = function() {
