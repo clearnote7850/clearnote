@@ -468,7 +468,7 @@
 import {
   db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
   listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
-  createNotification, escapeHtml, getProfileHistory, uploadVideo,
+  createNotification, escapeHtml, getProfileHistory, uploadVideo, uploadHtmlFile,
   migrateSensitiveData, getPrivateData, getContactValue
 } from "./shared.js";
 
@@ -987,11 +987,40 @@ function resetHtmlUploadZone() {
   document.getElementById('htmlFileInfo').classList.remove('show');
 }
 
+// الحد الأقصى لملف HTML: 10 ميجا.
+// لحد 900 كيلو بيتخزن جوه المستند زي الأول، والأكبر بيترفع خام على Cloudinary
+// وبيتخزن لينكه (htmlUrl) لأن مستند فايربيز حدّه 1 ميجا.
+const HTML_INLINE_LIMIT = 900 * 1024;
+const HTML_MAX_LIMIT = 10 * 1024 * 1024;
+
 window.handleHtmlFileUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (!/\.(html?|htm)$/i.test(file.name)) { showToast('ملف غير صالح', 'error'); event.target.value = ''; return; }
-  if (file.size > 1024 * 1024) { showToast('الحد 1 ميجا', 'error'); event.target.value = ''; return; }
+  if (file.size > HTML_MAX_LIMIT) { showToast('الحد 10 ميجا', 'error'); event.target.value = ''; return; }
+  const zone = document.getElementById('htmlUploadZone');
+  if (file.size > HTML_INLINE_LIMIT) {
+    window.pendingHtmlUrl = null;
+    zone.classList.remove('success');
+    zone.querySelector('.up-text').textContent = 'بترفع…';
+    zone.querySelector('.up-sub').textContent = '0%';
+    uploadHtmlFile(file, (pct) => { zone.querySelector('.up-sub').textContent = pct + '%'; })
+      .then((url) => {
+        window.pendingHtmlUrl = url;
+        document.getElementById('moduleCode').value = '';
+        zone.classList.add('success');
+        zone.querySelector('.up-text').textContent = '✓ تم الرفع';
+        zone.querySelector('.up-sub').textContent = 'ملف كبير — اتخزن كلينك (' + Math.round(file.size / 1024) + ' ك.ب)';
+        zone.querySelector('i').className = 'fas fa-check-circle';
+      })
+      .catch(() => {
+        zone.querySelector('.up-text').textContent = 'فشل الرفع';
+        zone.querySelector('.up-sub').textContent = 'جرّب تاني';
+        showToast('فشل رفع الملف', 'error');
+      });
+    return;
+  }
+  window.pendingHtmlUrl = null;
   const reader = new FileReader();
   reader.onload = function(e) {
     document.getElementById('moduleCode').value = e.target.result;
@@ -1019,8 +1048,11 @@ window.saveModuleCode = async function() {
   const siblings = treeData.filter(n => n.parentId === nodeId);
   const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
   try {
-    if (existing) await updateDoc(doc(db, "content_tree", existing.id), { title, access, htmlContent: code });
-    else await addDoc(collection(db, "content_tree"), { parentId: nodeId, type: 'module_' + moduleKey, title, access, htmlContent: code, order: newOrder, createdAt: serverTimestamp() });
+    const bigUrl = window.pendingHtmlUrl || null;
+    const payload = bigUrl ? { htmlUrl: bigUrl, htmlContent: '' } : { htmlContent: code, htmlUrl: '' };
+    if (existing) await updateDoc(doc(db, "content_tree", existing.id), Object.assign({ title, access }, payload));
+    else await addDoc(collection(db, "content_tree"), Object.assign({ parentId: nodeId, type: 'module_' + moduleKey, title, access, order: newOrder, createdAt: serverTimestamp() }, payload));
+    window.pendingHtmlUrl = null;
     openNodes.add(nodeId);
     closeModal('codeModal');
     loadAllData();

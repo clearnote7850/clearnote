@@ -592,6 +592,27 @@ startPlatformSession();
   }
 });
 
+/* ===== عرض الدرس ===== */
+/* الدرس إما كود جوه المستند (htmlContent)، أو ملف كبير مرفوع على Cloudinary
+   وبيتخزن لينكه (htmlUrl). الحالتين بيرسموا في نفس الـiframe. */
+function lessonShell(inner) {
+  return '<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:Cairo,sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>' + inner + '</body></html>';
+}
+
+function renderLessonHtml(frame, node) {
+  const empty = '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>';
+  if (node.htmlContent) { frame.srcdoc = lessonShell(node.htmlContent); return; }
+  if (node.htmlUrl) {
+    frame.srcdoc = lessonShell('<div style="text-align:center;padding:50px;"><h2>بنجهّز المحتوى…</h2></div>');
+    fetch(node.htmlUrl, { mode: 'cors', cache: 'force-cache' })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(html => { frame.srcdoc = lessonShell(html || empty); })
+      .catch(() => { frame.srcdoc = lessonShell('<div style="text-align:center;padding:50px;"><h2>تعذر تحميل المحتوى</h2><p>جرّب تفتحه تاني.</p></div>'); });
+    return;
+  }
+  frame.srcdoc = lessonShell(empty);
+}
+
 /* ===== مشاركة: لينك لكل تبويب وكل ملف ===== */
 function shareLinkFor(nodeId) {
   const base = location.origin + location.pathname;
@@ -1095,7 +1116,7 @@ function openPlayer(node) {
     listBox.style.display = 'none';
     area.style.display = 'none';
     frame.style.display = 'block';
-    frame.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:'Cairo',sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>${node.htmlContent || '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>'}</body></html>`;
+    renderLessonHtml(frame, node);
   }
 }
 

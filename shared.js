@@ -88,6 +88,9 @@ export async function uploadToCloudinary(file, type = 'post', onProgress) {
 
 export async function uploadAvatar(file) { return uploadToCloudinary(file, 'avatar'); }
 export async function uploadVideo(file, onProgress) { return uploadToCloudinary(file, 'video', onProgress); }
+/* ملف HTML كبير: يترفع خام على Cloudinary (نفس الحساب المستخدم في الشات والصور)،
+   والمستند يحتفظ باللينك بدل الكود، فمايتعداش حد فايربيز 1 ميجا. */
+export async function uploadHtmlFile(file, onProgress) { return cloudinaryUpload(file, 'raw', 'clearnote/html', onProgress); }
 export async function uploadChatImage(file) { return uploadToCloudinary(file, 'chat_image'); }
 export async function uploadChatFile(file) { return uploadToCloudinary(file, 'chat_file'); }
 
