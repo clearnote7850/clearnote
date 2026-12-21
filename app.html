@@ -390,8 +390,8 @@
   <div class="sub-box">
     <h3>تفعيل الاشتراك</h3>
     <p id="subSubjectName"></p>
-    <p style="margin-bottom:10px; font-weight:bold; color:var(--navy)">سعر الاشتراك: 40 جنيه / شهر</p>
-    <p style="font-size:12px">قم بتحويل المبلغ على رقم المحفظة (01xxxxxxxxx) ثم أدخل رقم المحفظة التي حولت منها.</p>
+    <p style="margin-bottom:10px; font-weight:bold; color:var(--navy)">المحتوى ده محتاج اشتراك</p>
+    <p style="font-size:12px">السعر والتفاصيل في صفحة الاشتراك. لو حوّلت على رقم المحفظة <span id="subWallet"></span>، اكتب تحت الرقم اللي حوّلت منه.</p>
     <input type="text" id="subNotes" placeholder="رقم المحفظة أو ملاحظات...">
     <div style="display:flex; gap:10px;">
       <button class="btn-primary" style="margin-top:0" onclick="submitSubRequest()">إرسال الطلب</button>
@@ -439,7 +439,7 @@
 <script type="module" src="js/motion.js"></script>
 <script type="module">
 import {
-  db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
+  db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription, SUBSCRIPTION_WALLET,
   escapeHtml
 } from "./shared.js";
 import {
@@ -1051,6 +1051,8 @@ async function checkSubscriptionNow(subjectId, node) {
 
 /* ===== نافذة الاشتراك ===== */
 function openSubModal() {
+  const walletEl = document.getElementById('subWallet');
+  if (walletEl) walletEl.textContent = SUBSCRIPTION_WALLET;
   document.getElementById('subModal').classList.add('active');
   NavBack.openLayer('sub', hideSubModal);
 }

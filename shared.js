@@ -519,6 +519,10 @@ export function canViewField(field, targetUser, viewerUid, isFollowing) {
 /* ============================================================
    Subscriptions
    ============================================================ */
+/* رقم المحفظة اللي الطالب بيحوّل عليه. المكان الوحيد للرقم في التطبيق،
+   ونفس الرقم اللي بتستخدمه صفحة الاشتراك، عشان مايحصلش تعارض بينهم. */
+export const SUBSCRIPTION_WALLET = '01127875903';
+
 export async function requestSubscription(uid, userName, subjectId, subjectName, notes) {
   const ref = doc(collection(db, 'subscription_requests'));
   await setDoc(ref, {
