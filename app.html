@@ -17,12 +17,6 @@
   .device-lock-overlay h2 { font-size: 22px; margin: 0 0 10px; }
   .device-lock-overlay p { color: rgba(255,255,255,.7); font-size: 15px; line-height: 1.6; max-width: 300px; margin-bottom: 30px; }
   .btn-logout-lock { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.3); padding: 12px 24px; border-radius: 10px; font-family: inherit; font-size: 16px; cursor: pointer; }
-  .sub-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; }
-  .sub-overlay.active { display: flex; }
-  .sub-box { background: var(--card); border-radius: var(--r-lg); padding: 24px; width: 100%; max-width: 400px; text-align: center; box-shadow: var(--sh-lg); }
-  .sub-box h3 { margin: 0 0 10px; color: var(--navy); }
-  .sub-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
-  .sub-box input { width: 100%; padding: 12px; border: 2px solid var(--line); border-radius: var(--r-md); margin-bottom: 15px; font-family: inherit; font-size: 15px; }
   .lock-badge { position: absolute; top: 12px; left: 12px; font-size: 18px; z-index: 10; }
   .lock-badge.locked { color: var(--red); }
   .locked-card { background-color: #fff5f5 !important; border-color: #feb2b2 !important; }
@@ -364,20 +358,6 @@
   </div>
 </div>
 
-<div class="sub-overlay" id="subModal">
-  <div class="sub-box">
-    <h3>تفعيل الاشتراك</h3>
-    <p id="subSubjectName"></p>
-    <p style="margin-bottom:10px; font-weight:bold; color:var(--navy)">سعر الاشتراك: 40 جنيه / شهر</p>
-    <p style="font-size:12px">قم بتحويل المبلغ على رقم المحفظة (01xxxxxxxxx) ثم أدخل رقم المحفظة التي حولت منها.</p>
-    <input type="text" id="subNotes" placeholder="رقم المحفظة أو ملاحظات...">
-    <div style="display:flex; gap:10px;">
-      <button class="btn-primary" style="margin-top:0" onclick="submitSubRequest()">إرسال الطلب</button>
-      <button class="btn-primary" style="margin-top:0; background:#e9ecef; color:var(--text-muted)" onclick="closeSubModal()">إلغاء</button>
-    </div>
-  </div>
-</div>
-
 <div class="notif-overlay" id="notifOverlay" onclick="closeNotifications()"></div>
 <div class="notif-panel" id="notifPanel">
   <div class="notif-panel-header">
@@ -407,7 +387,7 @@
 <script type="module" src="js/motion.js"></script>
 <script type="module">
 import {
-  db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
+  db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus,
   escapeHtml
 } from "./shared.js";
 import {
@@ -803,49 +783,11 @@ async function checkSubscriptionNow(subjectId, node) {
     return false;
   }
 
-  const subjectNode = treeData.find(n => n.id === subjectId);
-  document.getElementById('subSubjectName').textContent = `المادة المطلوبة: ${subjectNode?.title || 'غير معروفة'}`;
-  document.getElementById('subModal').dataset.subjectId = subjectId;
-  document.getElementById('subNotes').value = '';
-  openSubModal();
+  // مفيش اشتراك: صفحة الاشتراك بتفتح والمادة المطلوبة مختارة سلفًا،
+  // والطالب يكمّل بقية المواد من نفس الصفحة.
+  goTo(`subscription.html?subject=${encodeURIComponent(subjectId)}`);
   return false;
 }
-
-/* ===== نافذة الاشتراك ===== */
-function openSubModal() {
-  document.getElementById('subModal').classList.add('active');
-  NavBack.openLayer('sub', hideSubModal);
-}
-
-function hideSubModal() {
-  document.getElementById('subModal').classList.remove('active');
-}
-
-window.closeSubModal = function() {
-  if (!NavBack.closeLayer('sub')) hideSubModal();
-};
-
-window.submitSubRequest = async function() {
-  const subjectId = document.getElementById('subModal').dataset.subjectId;
-  const notes = document.getElementById('subNotes').value.trim();
-  if (!notes) { showToast('أدخل رقم المحفظة', 'error'); return; }
-
-  const btn = document.querySelector('#subModal .btn-primary');
-  btn.disabled = true;
-  btn.textContent = 'جاري الإرسال...';
-
-  const subject = treeData.find(n => n.id === subjectId);
-  try {
-    await requestSubscription(currentUser.uid, currentUserData?.name || '', subjectId, subject?.title || 'مادة', notes);
-    showToast('تم إرسال الطلب. سيتم التفعيل بعد المراجعة.');
-    window.closeSubModal();
-  } catch (e) {
-    showToast('حدث خطأ', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'إرسال الطلب';
-  }
-};
 
 /* ===== مسار التنقل (Breadcrumbs) ===== */
 function updateBreadcrumbs(parentId) {
