@@ -15,6 +15,13 @@ const CSS = `
 .cnn-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .cnn-bell:hover{background:rgba(21,39,65,.06)}
 .cnn-bell.cnn-float{position:fixed;top:12px;inset-inline-end:12px;z-index:900;background:#fff;color:#152741;box-shadow:0 2px 10px rgba(15,30,51,.14);width:40px;height:40px;border-radius:50%}
+/* الجرس بيقعد جوه هيدر الصفحة نفسها، ومش بيعوم فوق أي حاجة */
+.cnn-bell.cnn-dock-end{margin-inline-start:auto}
+.cs-side-actions .cnn-bell{width:40px;height:40px;border-radius:50%;color:var(--cs-text-2,#5b6472);font-size:17px}
+.cs-side-actions .cnn-bell:hover{background:var(--cs-surface-3,#eef2f6);color:var(--cs-text,#111418)}
+.cs-side-actions .cnn-bell svg{width:20px;height:20px;display:block}
+.head .cnn-bell svg{width:20px;height:20px;display:block}
+.head .cnn-bell{color:inherit}
 .cnn-badge{position:absolute;top:2px;inset-inline-start:2px;min-width:18px;height:18px;padding:0 5px;background:#c0392b;color:#fff;border-radius:999px;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid var(--card,#fff);font-family:inherit}
 .cnn-badge.show{display:flex}
 .cnn-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99998;display:none}
@@ -22,6 +29,9 @@ const CSS = `
 .cnn-panel{position:fixed;top:0;inset-inline-end:0;bottom:0;width:100%;max-width:420px;background:var(--card,#fff);color:var(--text,#111d2e);z-index:99999;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.15);font-family:var(--font-ar,'Cairo',system-ui,sans-serif)}
 html[dir="rtl"] .cnn-panel{transform:translateX(-100%)}
 .cnn-panel.active{transform:translateX(0)}
+/* في RTL قاعدة html[dir=rtl] .cnn-panel أقوى من .cnn-panel.active،
+   فكانت اللوحة تفضل بره الشاشة على الشمال وما تفتحش خالص */
+html[dir="rtl"] .cnn-panel.active{transform:translateX(0)}
 .cnn-head{background:var(--navy,#152741);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
 .cnn-head h3{margin:0;font-size:16px;font-weight:800}
 .cnn-head button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 8px}
@@ -94,21 +104,87 @@ function buildBell() {
   bell.type = 'button';
   bell.className = 'cnn-bell';
   bell.setAttribute('aria-label', 'الإشعارات');
-  bell.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i><span class="cnn-badge" id="userNotifBadge">0</span>';
+  /* أيقونة SVG جوه الملف: مش كل الصفحات بتحمّل Font Awesome،
+     فكان الجرس بيطلع دايرة فاضية من غير أي علامة */
+  bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cnn-badge" id="userNotifBadge">0</span>';
   badge = bell.querySelector('#userNotifBadge');
   bell.addEventListener('click', open);
 
-  const actions = document.querySelector('.topbar-actions');
-  const navbar = document.querySelector('.top-navbar');
-  if (actions) actions.insertBefore(bell, actions.firstChild);
-  else if (navbar) {
-    const avatar = navbar.querySelector('.top-avatar');
-    if (avatar && avatar.parentNode === navbar) navbar.insertBefore(bell, avatar);
-    else navbar.appendChild(bell);
-  } else {
-    bell.classList.add('cnn-float');
-    document.body.appendChild(bell);
+  placeBell(bell);
+}
+
+/* ---------- تركيب الجرس في هيدر الصفحة ----------
+   قاعدة واحدة على كل الصفحات: الجرس بيتحط جوه هيدر الصفحة نفسها،
+   ولو الصفحة مالهاش هيدر بيقعد عايم في ركن ما فوقوش أي زر أو لينك. */
+const DOCK_RULES = [
+  { sel: '.topbar-actions', mode: 'start' },   // profile.html
+  { sel: '.top-navbar', mode: 'avatar' },      // app.html
+  { sel: '.cs-side-actions', mode: 'start' },  // chat.html
+  { sel: '.page > .head', mode: 'end' },       // search.html
+];
+
+function dockBell(bell) {
+  for (const rule of DOCK_RULES) {
+    const host = document.querySelector(rule.sel);
+    if (!host) continue;
+    if (rule.mode === 'avatar') {
+      const avatar = host.querySelector('.top-avatar');
+      if (avatar && avatar.parentNode === host) host.insertBefore(bell, avatar);
+      else host.appendChild(bell);
+    } else if (rule.mode === 'end') {
+      bell.classList.add('cnn-dock-end');
+      host.appendChild(bell);
+    } else {
+      host.insertBefore(bell, host.firstChild);
+    }
+    return true;
   }
+  return false;
+}
+
+function isInteractive(el) {
+  if (!el || el === bell || el.nodeType !== 1) return false;
+  const hit = el.closest('button,a,input,select,textarea,label,summary,[role="button"],[role="link"],[onclick],[tabindex]:not([tabindex="-1"])');
+  if (hit) return true;
+  try { return getComputedStyle(el).cursor === 'pointer'; } catch (e) { return false; }
+}
+
+/* العوم آخر حل: بنجرب الأركان، وأول ركن ما فوقوش عنصر تفاعلي هو اللي يثبت */
+function floatSafely(bell) {
+  bell.classList.add('cnn-float');
+  document.body.appendChild(bell);
+  const rtl = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
+  const corners = rtl
+    ? [{ top: '12px', left: '12px' }, { top: '12px', right: '12px' }, { bottom: '84px', left: '12px' }, { bottom: '84px', right: '12px' }]
+    : [{ top: '12px', right: '12px' }, { top: '12px', left: '12px' }, { bottom: '84px', right: '12px' }, { bottom: '84px', left: '12px' }];
+  const clear = (spot) => {
+    bell.style.top = spot.top || 'auto';
+    bell.style.bottom = spot.bottom || 'auto';
+    bell.style.left = spot.left || 'auto';
+    bell.style.right = spot.right || 'auto';
+    const r = bell.getBoundingClientRect();
+    const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !isInteractive(under);
+  };
+  for (const spot of corners) {
+    if (clear(spot)) return;
+  }
+  clear(corners[0]);
+}
+
+function placeBell(bell) {
+  if (dockBell(bell)) return;
+  // صفحة الدردشات بتبني هيدرها بعد إشعارات الصفحة، فبنستنى ظهوره
+  if (document.querySelector('#csRoot')) {
+    const obs = new MutationObserver(() => { if (dockBell(bell)) obs.disconnect(); });
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => {
+      obs.disconnect();
+      if (!bell.parentNode) floatSafely(bell);
+    }, 4000);
+    return;
+  }
+  floatSafely(bell);
 }
 
 function fmt(n) {
