@@ -330,7 +330,7 @@
     <div class="sub-subjects" id="subSubjects"></div>
     <div class="sub-total"><span>المجموع <span class="sub-count" id="subCount"></span></span><span id="subTotal">0 جنيه</span></div>
     <div class="sub-hint" id="subHint"></div>
-    <p style="font-size:12px; margin-bottom:12px">حوّل المبلغ الإجمالي على رقم المحفظة (01xxxxxxxxx) ثم أدخل رقم المحفظة التي حوّلت منها.</p>
+    <p style="font-size:12px; margin-bottom:12px">حوّل المبلغ الإجمالي على رقم المحفظة <b dir="ltr" id="subWallet"></b> ثم أدخل رقم المحفظة التي حوّلت منها.</p>
     <input type="text" id="subNotes" placeholder="رقم المحفظة أو ملاحظات...">
     <div style="display:flex; gap:10px;">
       <button class="btn-primary" id="subSubmitBtn" style="margin-top:0" onclick="submitSubRequest()">إرسال الطلب</button>
@@ -369,7 +369,7 @@
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
-  subscriptionTotal, SUBJECT_PRICE, MIN_SUBJECTS,
+  subscriptionTotal, SUBJECT_PRICE, MIN_SUBJECTS, PAYMENT_WALLET,
   listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml
 } from "./shared.js";
 import {
@@ -860,6 +860,7 @@ function openSubModal(preselectId) {
     subSelected.add(preselectId);
   }
   document.getElementById('subPrice').textContent = SUBJECT_PRICE;
+  document.getElementById('subWallet').textContent = PAYMENT_WALLET;
   document.getElementById('subMin').textContent = MIN_SUBJECTS;
   document.getElementById('subNotes').value = '';
   renderSubSubjects();

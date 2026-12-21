@@ -520,6 +520,8 @@ export function canViewField(field, targetUser, viewerUid, isFollowing) {
 // 10 جنيه × 9 مواد = 90 جنيه للباقة الكاملة، وأقل اشتراك 4 مواد = 40 جنيه
 export const SUBJECT_PRICE = 10;
 export const MIN_SUBJECTS = 4;
+// رقم المحفظة الذي يحوّل عليه الطالب (نفس الرقم المعروض في صفحة الدفع بالبروفايل)
+export const PAYMENT_WALLET = '01127875903';
 
 export function subscriptionTotal(subjectCount) {
   return Math.max(0, Number(subjectCount) || 0) * SUBJECT_PRICE;
