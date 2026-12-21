@@ -670,7 +670,10 @@ function showPublicNode(nodeId) {
     if (!snap.exists()) { sub.textContent = 'المحتوى ده مش موجود.'; return; }
     const node = { id: snap.id, ...snap.data() };
     title.textContent = node.title || 'محتوى ClearNote';
-    const isFree = node.access === 'free';
+    /* الزائر مش مسموح له يقرا content_tree أصلاً حسب قواعد فايربيز،
+       فالمعاينة دي مش بتوصل هنا غير لو القواعد اتغيرت. بنقارن بـ public
+       (نفس القيمة اللي لوحة الإدارة بتكتبها) مش 'free'. */
+    const isFree = node.access === 'public';
     sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
     body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
     const cta = document.getElementById('publicNodeCta');
