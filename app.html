@@ -1518,7 +1518,8 @@ function hidePlayer() {
   vid.load();
   document.getElementById('htmlContentFrame').srcdoc = '';
 
-  // 4) إخفاء اللوحة ثم مزامنة الإحصائيات
+  // 4) إغلاق جلسة الدرس (تحفظ ثواني التشغيل المتبقية) ثم إخفاء اللوحة ومزامنة الإحصائيات
+  endContentSession();
   lp.classList.remove('active');
   currentVideoId = null;
   syncStatsToFirebase().then(() => renderHome());
