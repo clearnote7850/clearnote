@@ -137,6 +137,11 @@
   .empty-block i { font-size: 34px; color: var(--line); display: block; margin-bottom: 10px; }
   .empty-block h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy); }
   .empty-block p { margin: 0; font-size: 13px; line-height: 1.7; }
+  .empty-block .retry-btn {
+    margin-top: 14px; border: 0; border-radius: 12px; padding: 11px 22px;
+    background: var(--navy); color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .empty-block .retry-btn:active { transform: translateY(1px); }
 
   /* المواد المشترك فيها بالفعل */
   .already { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -439,7 +444,7 @@ import {
   SUBJECT_PRICE, SUBJECT_LIST_PRICE, SUBJECT_DISCOUNT_PERCENT, MIN_SUBJECTS,
   SUBSCRIPTION_WALLET, subscriptionTotal, matchCatalogSubjects, requestSubjectSubscription
 } from "./shared.js";
-import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 let currentUser = null;
 let currentUserData = null;
@@ -449,6 +454,9 @@ let selected = new Set();    // معرّفات المواد المختارة
 let treeReady = false;
 let subsReady = false;
 let treeFailed = false;
+let loadTimedOut = false;
+let treeUnsub = null;
+let loadWatchdog = null;
 let preselectApplied = false;
 let submitting = false;
 let payOpen = false;
@@ -512,13 +520,8 @@ async function copyText(text, okMessage) {
 
 /* ===== العرض ===== */
 function renderSubjects() {
-  if (!treeReady && !treeFailed) return;
-  if (treeFailed) {
-    subjectsList.innerHTML = '<div class="empty-block"><i class="fas fa-triangle-exclamation"></i><h3>تعذّر تحميل المواد</h3><p>حدّث الصفحة وحاول تاني.</p></div>';
-    pickHint.textContent = '';
-    summaryBar.hidden = true;
-    return;
-  }
+  if (treeFailed || (loadTimedOut && !treeReady)) { showLoadError(); return; }
+  if (!treeReady) return;
 
   const available = availableItems();
   const unavailable = offer.filter(item => !item.node);
@@ -603,9 +606,9 @@ function renderAlready() {
 }
 
 function render() {
-  if (!subsReady || (!treeReady && !treeFailed)) return;
+  if (!treeReady && !treeFailed && !loadTimedOut) return;
 
-  if (!preselectApplied) {
+  if (treeReady && !preselectApplied) {
     preselectApplied = true;
     const wanted = new URLSearchParams(location.search).get('subject');
     if (wanted && !isSubscribed(wanted) && offer.some(item => item.node && item.node.id === wanted)) {
@@ -614,12 +617,76 @@ function render() {
   }
 
   // نشيل أي اختيار بقى مشترك فيه أو مش متاح
-  const validIds = new Set(availableItems().map(item => item.node.id));
-  Array.from(selected).forEach(id => { if (!validIds.has(id)) selected.delete(id); });
+  if (treeReady) {
+    const validIds = new Set(availableItems().map(item => item.node.id));
+    Array.from(selected).forEach(id => { if (!validIds.has(id)) selected.delete(id); });
+  }
 
   renderSubjects();
-  renderSummary();
-  renderAlready();
+  if (treeReady) {
+    renderSummary();
+    renderAlready();
+  }
+}
+
+/* حالة فشل التحميل: رسالة واضحة وزر إعادة محاولة بدل انتظار مفتوح */
+function showLoadError() {
+  pickHint.textContent = '';
+  summaryBar.hidden = true;
+  if (subjectsList.querySelector('[data-retry-load]')) return;
+  subjectsList.innerHTML = '<div class="empty-block"><i class="fas fa-triangle-exclamation"></i>'
+    + '<h3>تعذّر تحميل المواد</h3>'
+    + '<p>الاتصال بطيء أو حصلت مشكلة في التحميل.</p>'
+    + '<button type="button" class="retry-btn" data-retry-load>حاول تاني</button></div>';
+  const btn = subjectsList.querySelector('[data-retry-load]');
+  if (btn) btn.addEventListener('click', () => { if (currentUser) startLoad(currentUser); });
+}
+
+/* تحميل المواد: لقطة مباشرة مرة واحدة بجانب الليسنر، وحرس زمني، وإعادة محاولة */
+function applyTree(nodes) {
+  offer = matchCatalogSubjects(nodes || []);
+  treeReady = true;
+  treeFailed = false;
+  loadTimedOut = false;
+  clearTimeout(loadWatchdog);
+  loadWatchdog = null;
+  const matched = offer.filter(item => item.node).length;
+  const ogS = document.getElementById('ogSubjects');
+  const ogF = document.getElementById('ogFull');
+  if (ogS) ogS.textContent = String(matched);
+  if (ogF) ogF.textContent = String(subscriptionTotal(matched));
+  render();
+}
+
+function startLoad(user) {
+  treeReady = false;
+  treeFailed = false;
+  loadTimedOut = false;
+  clearTimeout(loadWatchdog);
+  subjectsList.innerHTML = '';
+  if (pickHint) pickHint.textContent = 'جارٍ تحميل المواد…';
+  render();
+
+  // 1) لقطة مباشرة واحدة: القائمة تظهر حتى لو الليسنر اتأخر
+  getDocs(collection(db, 'content_tree')).then(snap => {
+    if (!treeReady) applyTree(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+  }).catch(e => { console.warn('content_tree one-shot failed:', e); });
+
+  // 2) الليسنر: تحديثات حيّة بعد كده
+  if (typeof treeUnsub === 'function') { try { treeUnsub(); } catch (e) {} }
+  treeUnsub = onSnapshot(collection(db, 'content_tree'),
+    (snap) => applyTree(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+    (err) => {
+      console.warn('content_tree listener failed:', err);
+      if (!treeReady) { treeFailed = true; clearTimeout(loadWatchdog); loadWatchdog = null; render(); }
+    });
+
+  // 3) حرس: لو مفيش حاجة ظهرت بعد ٨ ثواني، إعادة المحاولة بدل الانتظار المفتوح
+  loadWatchdog = setTimeout(() => {
+    if (treeReady || treeFailed) return;
+    loadTimedOut = true;
+    render();
+  }, 8000);
 }
 
 /* ===== نافذة الدفع ===== */
@@ -743,19 +810,7 @@ onAuth(async (user, userData) => {
     render();
   });
 
-  onSnapshot(collection(db, 'content_tree'), (snap) => {
-    const nodes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    offer = matchCatalogSubjects(nodes);
-    treeReady = true;
-    const matched = offer.filter(item => item.node).length;
-    document.getElementById('ogSubjects').textContent = String(matched);
-    document.getElementById('ogFull').textContent = String(subscriptionTotal(matched));
-    render();
-  }, (err) => {
-    console.warn('content_tree listener failed:', err);
-    treeFailed = true;
-    render();
-  });
+  startLoad(user);
 });
 </script>
 </body>
