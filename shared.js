@@ -775,6 +775,22 @@ export function listenAdminNotifications(cb) {
   );
 }
 
+/* متابعة حيّة لطلبات الاشتراك والتوثيق في لوحة التحكم:
+   الطلب الجديد يظهر في اللستة والعدّاد من غير ما الصفحة تتحدّث. */
+export function listenAdminSubscriptionRequests(cb) {
+  return onSnapshot(collection(db, 'subscription_requests'),
+    s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))),
+    e => { console.warn('subscription_requests:', e); }
+  );
+}
+
+export function listenAdminVerificationRequests(cb) {
+  return onSnapshot(collection(db, 'verification_requests'),
+    s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))),
+    e => { console.warn('verification_requests:', e); }
+  );
+}
+
 export async function markNotificationRead(uid, id) {
   await updateDoc(doc(db, 'notifications', uid, 'items', id), { read: true });
 }
