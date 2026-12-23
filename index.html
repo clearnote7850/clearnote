@@ -1061,6 +1061,21 @@ window.resendVerifyEmail = async function () {
 
 window.doLogout = async function () { await signOutUser(); showToast("تم تسجيل الخروج"); };
 
+/* لينك الرجوع بعد الدخول: صفحة .html من نفس الدومين بس، ومش index ولا admin
+   عشان مايحصلش لوب. نفس اللي على نسخة veos. */
+function safeNext() {
+  try {
+    const raw = new URLSearchParams(location.search).get("next") || "";
+    if (!raw) return "";
+    const u = new URL(raw, location.href);
+    if (u.origin !== location.origin) return "";
+    const page = u.pathname.split("/").pop() || "";
+    if (!/^[A-Za-z0-9._-]+\.html$/.test(page)) return "";
+    if (/^(index|admin)\.html$/i.test(page)) return "";
+    return page + u.search + u.hash;
+  } catch (e) { return ""; }
+}
+
 onAuth((user, userData) => {
   const authScreen = document.getElementById("authScreen");
   const welcomeScreen = document.getElementById("welcomeScreen");
@@ -1086,6 +1101,14 @@ onAuth((user, userData) => {
   document.getElementById("studentBtn").style.display = "block";
   if (isAdmin(userData)) {
     document.getElementById("adminBtn").style.display = "block";
+  }
+
+  /* رجوع الطالب لنفس المحتوى اللي دخل منه (لينك مشترك) */
+  const next = safeNext();
+  if (next) {
+    const studentBtn = document.getElementById("studentBtn");
+    if (studentBtn) studentBtn.onclick = function () { window.location.href = next; };
+    setTimeout(function () { window.location.replace(next); }, 700);
   }
 });
 
