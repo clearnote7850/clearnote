@@ -485,6 +485,7 @@
 import {
   db, onAuth, isAdmin, goTo, showToast, signOutUser, activateSubscription,
   listenAdminNotifications, markAdminNotificationRead, markAllAdminNotificationsRead,
+  listenAdminSubscriptionRequests, listenAdminVerificationRequests,
   createNotification, escapeHtml, getProfileHistory, uploadVideo, uploadHtmlFile,
   migrateSensitiveData, getPrivateData, getContactValue
 } from "./shared.js";
@@ -507,6 +508,7 @@ let openNodes = new Set();
 let videoItemCounter = 0;
 let adminNotifs = [];
 let adminNotifUnsub = null;
+let adminReqUnsubs = [];
 let currentTab = "tree";
 let reqTypeFilter = "all";
 let reqStatusFilter = "pending";
@@ -537,6 +539,9 @@ window.switchTab = function (tab) {
   applyTabVisibility(tab);
   if (tab === "analytics" && typeof window.renderAnalyticsTab === "function") {
     window.renderAnalyticsTab();
+  }
+  if (tab === "requests") {
+    safeRender("requests", renderRequests);
   }
   if (tab === "recovery" && typeof window.renderRecoveryTab === "function") {
     window.renderRecoveryTab();
@@ -610,6 +615,23 @@ onAuth(async (user) => {
   });
 
   await loadAllData();
+
+  // متابعة حيّة للطلبات: الطلب الجديد يظهر في اللوحة والعدّاد من غير تحديث الصفحة
+  adminReqUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
+  adminReqUnsubs = [
+    listenAdminSubscriptionRequests((items) => {
+      if (!Array.isArray(items)) return;
+      allSubRequests = items;
+      safeRender("requests", renderRequests);
+      safeRender("badges", updateAllBadges);
+    }),
+    listenAdminVerificationRequests((items) => {
+      if (!Array.isArray(items)) return;
+      allVerifications = items;
+      safeRender("requests", renderRequests);
+      safeRender("badges", updateAllBadges);
+    })
+  ];
 });
 
 window.doLogout = async function () {
@@ -618,6 +640,8 @@ window.doLogout = async function () {
       adminNotifUnsub();
       adminNotifUnsub = null;
     }
+    adminReqUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
+    adminReqUnsubs = [];
     await signOutUser();
   } catch (e) {
     console.error(e);
@@ -741,6 +765,7 @@ function updateAllBadges() {
     const el = document.getElementById(id);
     if (!el) return;
     el.textContent = label;
+    el.classList.toggle("show", total > 0);
     el.style.display = total > 0 ? "" : "none";
   });
 }
@@ -2608,14 +2633,13 @@ function buildUnifiedRequests() {
     });
   });
 
-  // ترتيب: المعلّق أولاً، ثم الموثّق، ثم الدور، ثم الأحدث
+  // ترتيب: الأحدث أولاً حسب وقت الطلب نفسه. المعلّق يسبق غيره
+  // فقط لو الاتنين في نفس اللحظة، عشان الترتيب مايتغيّرش بعد القبول.
   items.sort((a, b) => {
+    if (b.ms !== a.ms) return b.ms - a.ms;
     const pa = a.status === "pending" ? 0 : 1;
     const pb = b.status === "pending" ? 0 : 1;
-    if (pa !== pb) return pa - pb;
-    if (a.verified !== b.verified) return a.verified ? -1 : 1;
-    if (a.rank !== b.rank) return b.rank - a.rank;
-    return b.ms - a.ms;
+    return pa - pb;
   });
 
   return items;
@@ -4665,7 +4689,10 @@ function renderNotifBadges() {
   if (!dot) return;
   const c = ntUnreadCount();
   dot.textContent = c > 99 ? "99+" : ntNum(c);
-  dot.style.display = c ? "" : "none";
+  /* CSS بيخفي النقطة (.topbar-btn .dot) وبيظهرها بـ .show بس،
+     فالكلاس هو اللي بيشغّل العدّاد مش الستايل المباشر. */
+  dot.classList.toggle("show", c > 0);
+  dot.style.display = "";
 }
 
 function ntItemHTML(n) {
@@ -4743,7 +4770,7 @@ async function markAllRead() {
     return;
   }
   try {
-    await markAllAdminNotificationsRead();
+    await markAllAdminNotificationsRead(adminNotifs);
     adminNotifs.forEach((n) => { n.read = true; });
     ntRefresh();
     showToast("تم تعليم الكل كمقروء");
