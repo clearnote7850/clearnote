@@ -131,6 +131,13 @@
   .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
   .module-item { background: #f8f9fa; border: 1.5px solid var(--line); border-radius: 10px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: 0.15s; }
   .module-item:hover { border-color: var(--navy); background: #eef2fa; }
+  /* قائمة ملفات التبويب: كل ملف في سطر، مع تعديل وحذف */
+  .mlist-item { display: flex; align-items: center; gap: 10px; background: #f8f9fa; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .mlist-num { width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .mlist-body { flex: 1; min-width: 0; }
+  .mlist-title { font-size: 13.5px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mlist-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .mlist-actions { display: flex; gap: 6px; flex: 0 0 auto; }
   .module-icon { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
   .module-title { font-size: 13px; font-weight: 800; color: var(--navy); }
   .icon-explain { background: #27ae60; } .icon-video { background: #e74c3c; } .icon-questions { background: #3498db; } .icon-summary { background: #9b59b6; } .icon-terms { background: #e67e22; }
@@ -398,11 +405,11 @@
   <div class="modal-box">
     <h3 id="manageTitle">إدارة</h3>
     <div class="modules-grid">
-      <div class="module-item" onclick="openCodeEditor('explain', 'الشرح')"><div class="module-icon icon-explain"><i class="fas fa-file-alt"></i></div><div class="module-title">الشرح</div></div>
+      <div class="module-item" onclick="openModuleList('explain', 'الشرح')"><div class="module-icon icon-explain"><i class="fas fa-file-alt"></i></div><div class="module-title">الشرح</div></div>
       <div class="module-item" onclick="openVideoManager()"><div class="module-icon icon-video"><i class="fas fa-video"></i></div><div class="module-title">فيديو</div></div>
-      <div class="module-item" onclick="openCodeEditor('questions', 'أسئلة')"><div class="module-icon icon-questions"><i class="fas fa-question-circle"></i></div><div class="module-title">أسئلة</div></div>
-      <div class="module-item" onclick="openCodeEditor('summary', 'ملخص')"><div class="module-icon icon-summary"><i class="fas fa-clipboard-list"></i></div><div class="module-title">ملخص</div></div>
-      <div class="module-item" onclick="openCodeEditor('terms', 'مصطلحات')"><div class="module-icon icon-terms"><i class="fas fa-book"></i></div><div class="module-title">مصطلحات</div></div>
+      <div class="module-item" onclick="openModuleList('questions', 'أسئلة')"><div class="module-icon icon-questions"><i class="fas fa-question-circle"></i></div><div class="module-title">أسئلة</div></div>
+      <div class="module-item" onclick="openModuleList('summary', 'ملخص')"><div class="module-icon icon-summary"><i class="fas fa-clipboard-list"></i></div><div class="module-title">ملخص</div></div>
+      <div class="module-item" onclick="openModuleList('terms', 'مصطلحات')"><div class="module-icon icon-terms"><i class="fas fa-book"></i></div><div class="module-title">مصطلحات</div></div>
     </div>
     <button class="btn-cancel" style="width:100%;" onclick="closeModal('manageModal')">إغلاق</button>
   </div>
@@ -413,6 +420,7 @@
     <h3 id="codeTitle">إضافة كود</h3>
     <input type="hidden" id="currentNodeId">
     <input type="hidden" id="currentModuleKey">
+    <input type="hidden" id="editingModuleId">
     <div class="form-group"><label for="moduleTitleInput">عنوان</label><input type="text" id="moduleTitleInput"></div>
     <div class="form-group"><label for="moduleAccessInput">الصلاحية</label>
       <select id="moduleAccessInput"><option value="public">عام</option><option value="paid">مدفوع</option></select>
@@ -433,6 +441,15 @@
       <button class="btn-cancel" onclick="closeModal('codeModal')">إلغاء</button>
       <button class="btn-save" onclick="saveModuleCode()">حفظ</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="moduleListModal">
+  <div class="modal-box">
+    <h3 id="moduleListTitle">الملفات</h3>
+    <div id="moduleListBody"></div>
+    <button class="btn-save" style="width:100%; margin-bottom:10px;" onclick="startNewModuleItem()"><i class="fas fa-plus"></i> إضافة ملف جديد</button>
+    <button class="btn-cancel" style="width:100%;" onclick="closeModal('moduleListModal')">إغلاق</button>
   </div>
 </div>
 
@@ -963,17 +980,117 @@ window.deleteNode = async function(id) {
 };
 
 /* ===== Editors ===== */
-window.openCodeEditor = function(moduleKey, moduleTitle) {
+/* ملفات التبويب: التبويب الواحد بقى بياخد أي عدد من الملفات.
+   كل ملف مستند مستقل تحت نفس التبويب، فمفيش سقف لعدد الملفات،
+   وكل ملف بيفضل جوه حد مستند فايربيز (1 ميجا) لوحده. */
+let moduleListContext = { nodeId: null, key: null, label: '' };
+
+function moduleItems(nodeId, moduleKey) {
+  return treeData
+    .filter(n => n.parentId === nodeId && n.type === 'module_' + moduleKey)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+function moduleLabelFor(key) {
+  return { explain: 'الشرح', questions: 'أسئلة', summary: 'ملخص', terms: 'مصطلحات', video: 'فيديو' }[key] || 'ملف';
+}
+
+window.openModuleList = function(moduleKey, moduleLabel) {
   const nodeId = document.getElementById("manageModal").dataset.currentNodeId;
-  document.getElementById("codeTitle").textContent = `إعداد ${moduleTitle}`;
+  if (!nodeId) { showToast('افتح التبويب الأول', 'error'); return; }
+  moduleListContext = { nodeId, key: moduleKey, label: moduleLabel };
+  document.getElementById("moduleListTitle").textContent = `${moduleLabel} — الملفات`;
+  renderModuleList();
+  closeModal('manageModal');
+  document.getElementById("moduleListModal").classList.add("active");
+};
+
+function renderModuleList() {
+  const box = document.getElementById("moduleListBody");
+  const { nodeId, key } = moduleListContext;
+  const items = moduleItems(nodeId, key);
+  if (items.length === 0) {
+    box.innerHTML = `<div class="empty-box" style="padding:26px 10px;"><i class="fas fa-folder-open"></i><h3>لا يوجد ملفات بعد</h3><p>اضغط «إضافة ملف جديد»</p></div>`;
+    return;
+  }
+  box.innerHTML = items.map((it, i) => {
+    const size = it.htmlUrl ? 'ملف كبير (لينك)' : `${Math.max(1, Math.round((it.htmlContent || '').length / 1024))} ك.ب`;
+    const access = it.access === 'paid' ? 'مدفوع' : 'عام';
+    return `<div class="mlist-item">
+      <div class="mlist-num">${i + 1}</div>
+      <div class="mlist-body">
+        <div class="mlist-title">${escapeHtml(it.title || 'بدون عنوان')}</div>
+        <div class="mlist-meta">${access} · ${size}</div>
+      </div>
+      <div class="mlist-actions">
+        <button class="action-btn" title="تعديل" onclick="editModuleItem('${it.id}')"><i class="fas fa-edit"></i></button>
+        <button class="action-btn danger" title="حذف" onclick="deleteModuleItem('${it.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.startNewModuleItem = function() {
+  if (!moduleListContext.key) return;
+  openCodeEditor(moduleListContext.key, moduleListContext.label, null);
+};
+
+window.editModuleItem = function(itemId) {
+  const item = treeData.find(n => n.id === itemId);
+  if (!item) { showToast('الملف غير موجود، حدّث الصفحة', 'error'); return; }
+  const key = String(item.type || '').replace('module_', '');
+  openCodeEditor(key, moduleLabelFor(key), item.id);
+};
+
+window.deleteModuleItem = async function(itemId) {
+  const item = treeData.find(n => n.id === itemId);
+  if (!item) return;
+  if (!confirm(`حذف «${item.title || 'الملف'}»؟`)) return;
+  try {
+    await deleteDoc(doc(db, "content_tree", itemId));
+    treeData = treeData.filter(n => n.id !== itemId);
+    renderModuleList();
+    showToast('تم الحذف ✓');
+    loadAllData();
+  } catch (e) {
+    console.error('deleteModuleItem failed:', e);
+    showToast('فشل الحذف: ' + (e.message || 'خطأ غير معروف'), 'error');
+  }
+};
+
+// editId فاضي = ملف جديد. editId موجود = تعديل الملف ده بالتحديد
+window.openCodeEditor = function(moduleKey, moduleTitle, editId) {
+  const editing = editId ? treeData.find(n => n.id === editId) : null;
+  if (editId && !editing) { showToast('الملف غير موجود، حدّث الصفحة', 'error'); return; }
+  const nodeId = document.getElementById("manageModal").dataset.currentNodeId || (editing ? editing.parentId : null);
+  if (!nodeId) { showToast('افتح التبويب الأول', 'error'); return; }
+  const items = moduleItems(nodeId, moduleKey);
+
+  document.getElementById("codeTitle").textContent = editing ? `تعديل ${moduleTitle}` : `إضافة ${moduleTitle}`;
   document.getElementById("currentNodeId").value = nodeId;
   document.getElementById("currentModuleKey").value = moduleKey;
-  const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
-  document.getElementById("moduleTitleInput").value = existing ? existing.title : moduleTitle;
-  document.getElementById("moduleAccessInput").value = existing ? (existing.access || 'public') : 'public';
-  document.getElementById("moduleCode").value = existing ? (existing.htmlContent || '') : '';
+  document.getElementById("editingModuleId").value = editing ? editing.id : '';
+  document.getElementById("moduleTitleInput").value = editing
+    ? (editing.title || moduleTitle)
+    : (items.length ? `${moduleTitle} ${items.length + 1}` : moduleTitle);
+  document.getElementById("moduleAccessInput").value = editing
+    ? (editing.access || 'public')
+    : (items.length ? (items[items.length - 1].access || 'public') : 'public');
+  document.getElementById("moduleCode").value = editing ? (editing.htmlContent || '') : '';
+
   resetHtmlUploadZone();
+  // ملف متخزن كلينك: نوضّح إن المحتوى موجود، بدل ما الخانة تبان فاضية
+  if (editing && editing.htmlUrl) {
+    window.editingHtmlUrl = editing.htmlUrl;
+    const zone = document.getElementById('htmlUploadZone');
+    zone.classList.add('success');
+    zone.querySelector('.up-text').textContent = 'الملف الحالي محفوظ (لينك)';
+    zone.querySelector('.up-sub').textContent = 'ارفع ملف جديد لو عايز تستبدله';
+    zone.querySelector('i').className = 'fas fa-check-circle';
+  }
+
   closeModal('manageModal');
+  closeModal('moduleListModal');
   document.getElementById("codeModal").classList.add("active");
 };
 
@@ -985,6 +1102,9 @@ function resetHtmlUploadZone() {
   zone.querySelector('i').className = 'fas fa-cloud-upload-alt';
   document.getElementById('htmlFileInput').value = '';
   document.getElementById('htmlFileInfo').classList.remove('show');
+  // مهم: نفضّي لينك الرفع المؤقت، عشان ملف مرفوع في تبويب ما يتسجلش على تبويب تاني
+  window.pendingHtmlUrl = null;
+  window.editingHtmlUrl = null;
 }
 
 // الحد الأقصى لملف HTML: 10 ميجا.
@@ -1001,11 +1121,13 @@ window.handleHtmlFileUpload = function(event) {
   const zone = document.getElementById('htmlUploadZone');
   if (file.size > HTML_INLINE_LIMIT) {
     window.pendingHtmlUrl = null;
+    window.htmlUploading = true;
     zone.classList.remove('success');
     zone.querySelector('.up-text').textContent = 'بترفع…';
     zone.querySelector('.up-sub').textContent = '0%';
     uploadHtmlFile(file, (pct) => { zone.querySelector('.up-sub').textContent = pct + '%'; })
       .then((url) => {
+        window.htmlUploading = false;
         window.pendingHtmlUrl = url;
         document.getElementById('moduleCode').value = '';
         zone.classList.add('success');
@@ -1014,6 +1136,7 @@ window.handleHtmlFileUpload = function(event) {
         zone.querySelector('i').className = 'fas fa-check-circle';
       })
       .catch(() => {
+        window.htmlUploading = false;
         zone.querySelector('.up-text').textContent = 'فشل الرفع';
         zone.querySelector('.up-sub').textContent = 'جرّب تاني';
         showToast('فشل رفع الملف', 'error');
@@ -1037,29 +1160,60 @@ window.handleHtmlFileUpload = function(event) {
   reader.readAsText(file);
 };
 
+let moduleSaveLock = false;
 window.saveModuleCode = async function() {
+  if (moduleSaveLock) return;
   const nodeId = document.getElementById("currentNodeId").value;
   const moduleKey = document.getElementById("currentModuleKey").value;
+  const editingId = document.getElementById("editingModuleId").value;
   const title = document.getElementById("moduleTitleInput").value.trim();
   const access = document.getElementById("moduleAccessInput").value;
   const code = document.getElementById("moduleCode").value;
   const bigUrl = window.pendingHtmlUrl || null;
-  if (!bigUrl && (!code || !code.trim())) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
-  const existing = treeData.find(n => n.parentId === nodeId && n.type === 'module_' + moduleKey);
-  const siblings = treeData.filter(n => n.parentId === nodeId);
-  const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
+  const editing = editingId ? treeData.find(n => n.id === editingId) : null;
+
+  if (!nodeId) { showToast('افتح التبويب الأول', 'error'); return; }
+  if (editingId && !editing) { showToast('الملف مش موجود، حدّث الصفحة', 'error'); return; }
+  if (!title) { showToast('اكتب عنوان للملف', 'error'); return; }
+  if (window.htmlUploading) { showToast('استنى رفع الملف يخلص', 'error'); return; }
+
+  const hasNewContent = !!bigUrl || !!(code && code.trim());
+  const keepOldContent = !!(editing && editing.htmlUrl);
+  if (!hasNewContent && !keepOldContent) { showToast('أدخل الكود أو ارفع ملف', 'error'); return; }
+
+  const dup = moduleItems(nodeId, moduleKey).find(n => n.id !== editingId && (n.title || '').trim() === title);
+  if (dup) { showToast('فيه ملف بنفس العنوان — غيّر العنوان', 'error'); return; }
+
+  moduleSaveLock = true;
   try {
-    const payload = bigUrl ? { htmlUrl: bigUrl, htmlContent: '' } : { htmlContent: code, htmlUrl: '' };
-    if (existing) await updateDoc(doc(db, "content_tree", existing.id), Object.assign({ title, access }, payload));
-    else await addDoc(collection(db, "content_tree"), Object.assign({ parentId: nodeId, type: 'module_' + moduleKey, title, access, order: newOrder, createdAt: serverTimestamp() }, payload));
+    // المحتوى بيتغيّر بس لو فيه ملف جديد أو كود جديد. تعديل العنوان لوحده مايمسحش الملف القديم.
+    const payload = {};
+    if (bigUrl) { payload.htmlUrl = bigUrl; payload.htmlContent = ''; }
+    else if (code && code.trim()) { payload.htmlContent = code; payload.htmlUrl = ''; }
+
+    if (editing) {
+      await updateDoc(doc(db, "content_tree", editing.id), Object.assign({ title, access }, payload));
+    } else {
+      const siblings = treeData.filter(n => n.parentId === nodeId);
+      const newOrder = siblings.length > 0 ? Math.max(...siblings.map(n => n.order || 0)) + 1 : 1;
+      await addDoc(collection(db, "content_tree"), Object.assign({ parentId: nodeId, type: 'module_' + moduleKey, title, access, order: newOrder, createdAt: serverTimestamp() }, payload));
+    }
     window.pendingHtmlUrl = null;
+    window.editingHtmlUrl = null;
     openNodes.add(nodeId);
     closeModal('codeModal');
-    loadAllData();
-    showToast('تم الحفظ ✓');
+    await loadAllData();
+    // نرجّع قائمة الملفات عشان يشوف الجديد جنب القديم ويتأكد إن الاتنين موجودين
+    if (moduleListContext.key && moduleListContext.nodeId === nodeId) {
+      renderModuleList();
+      document.getElementById("moduleListModal").classList.add("active");
+    }
+    showToast(editing ? 'تم التحديث ✓' : 'تم الحفظ ✓');
   } catch (e) {
     console.error('saveModuleCode failed:', e);
     showToast('فشل الحفظ: ' + (e.message || 'خطأ غير معروف'), 'error');
+  } finally {
+    moduleSaveLock = false;
   }
 };
 
@@ -1079,13 +1233,10 @@ window.editModule = async function(nodeId) {
     else addVideoItem();
     document.getElementById('videoModal').classList.add('active');
   } else {
-    document.getElementById("currentNodeId").value = node.parentId;
-    document.getElementById("currentModuleKey").value = node.type.replace('module_', '');
-    document.getElementById("moduleTitleInput").value = node.title;
-    document.getElementById("moduleAccessInput").value = node.access || 'public';
-    document.getElementById("moduleCode").value = node.htmlContent || '';
-    resetHtmlUploadZone();
-    document.getElementById("codeModal").classList.add("active");
+    const key = String(node.type || '').replace('module_', '');
+    document.getElementById("manageModal").dataset.currentNodeId = node.parentId;
+    moduleListContext = { nodeId: node.parentId, key, label: moduleLabelFor(key) };
+    openCodeEditor(key, moduleLabelFor(key), node.id);
   }
 };
 
