@@ -102,7 +102,7 @@
   #html5Player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; background: #000; }
 
   /* وضع ملء الشاشة */
-  .video-wrapper:fullscreen, .video-wrapper.force-fullscreen { width: 100vw; height: 100vh; min-height: 100vh; }
+  .video-wrapper:fullscreen, .video-wrapper.force-fullscreen { width: 100vw; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; }
   .video-wrapper:fullscreen ~ .bookmarks-panel, .video-wrapper.force-fullscreen ~ .bookmarks-panel { display: none; }
 
   .custom-controls { background: #152741; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; z-index: 10; }
@@ -530,7 +530,7 @@ onAuth(async (user, userData) => {
   if (!user) {
     const wanted = new URLSearchParams(location.search).get('node');
     if (wanted) { showPublicNode(wanted); return; }
-    goTo("index.html"); return;
+    goTo("index.html?next=" + encodeURIComponent("app.html" + location.search + location.hash)); return;
   }
   currentUser = user;
   currentUserData = userData || {};
@@ -672,10 +672,11 @@ function showPublicNode(nodeId) {
     sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
     body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
     const cta = document.getElementById('publicNodeCta');
-    cta.innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+    const nextHref = "index.html?next=" + encodeURIComponent("app.html" + location.search + location.hash);
+    cta.innerHTML = '<a class="pn-login" href="' + nextHref + '">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
   }).catch(() => {
     sub.textContent = 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
-    document.getElementById('publicNodeCta').innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+    document.getElementById('publicNodeCta').innerHTML = '<a class="pn-login" href="' + nextHref + '">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
   });
 }
 
@@ -901,6 +902,7 @@ async function handleNodeClick(node) {
   }
 
   if (node.access !== 'paid' && node.access !== undefined) {
+    await hydrateLessonMedia(node);
     openPlayer(node);
     return;
   }
@@ -912,15 +914,37 @@ async function handleNodeClick(node) {
   }
 
   if (userSubs[subjectId]) {
+    await hydrateLessonMedia(node);
     openPlayer(node);
     return;
   }
 
   const granted = await checkSubscriptionNow(subjectId, node);
-  if (granted) openPlayer(node);
+  if (granted) {
+    await hydrateLessonMedia(node);
+    openPlayer(node);
+  }
 }
 
-// يتحقق من الاشتراك الآن. إذا تعذر التحقق لا يُفتح الدرس.
+/* وسائط الدرس: لو فيه مستند lesson_media للعقدة نستخدمه (ده اللي هيبقى
+   المكان المحمي بعد نقل الفيديوهات)، وإلا نرجع لـ node.videos زي الأول.
+   المستند مش موجود دلوقتي، فالسلوك ما اتغيّرش. */
+async function hydrateLessonMedia(node) {
+  if (!node || !node.id || node.lessonMediaTried) return node;
+  node.lessonMediaTried = true;
+  try {
+    const snap = await getDoc(doc(db, "lesson_media", node.id));
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      if (Array.isArray(d.videos) && d.videos.length) node.lessonVideos = d.videos;
+    }
+  } catch (e) {
+    /* المستند مش موجود أو مش مسموح: نكمل بـ node.videos */
+  }
+  return node;
+}
+
+/* يتحقق من الاشتراك الآن. إذا تعذر التحقق لا يُفتح الدرس. */
 async function checkSubscriptionNow(subjectId, node) {
   try {
     const snap = await getDoc(doc(db, "subscriptions", `${currentUser.uid}_${subjectId}`));
@@ -1076,7 +1100,7 @@ function openPlayer(node) {
     frame.style.display = 'none';
     frame.srcdoc = '';
 
-    const videos = (node.videos || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    const videos = ((node.lessonVideos || node.videos) || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
 
     if (videos.length === 0) {
       showPlayerMessage('لا توجد ملفات بعد');
@@ -1294,6 +1318,10 @@ function forceFullscreen(wrap) {
   wrap.style.width = '100vw';
   wrap.style.height = '100vh';
   wrap.style.minHeight = '100vh';
+  if (window.CSS && CSS.supports && CSS.supports('height', '100dvh')) {
+    wrap.style.height = '100dvh';
+    wrap.style.minHeight = '100dvh';
+  }
   setFsIcon(true);
 }
 
