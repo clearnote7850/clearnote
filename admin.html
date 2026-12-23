@@ -616,7 +616,6 @@ onAuth(async (user) => {
   });
 
   await loadAllData();
-  renderNotifPanel();
 
   // متابعة حيّة للطلبات: الطلب الجديد يظهر في اللوحة والعدّاد من غير تحديث الصفحة
   adminReqUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
@@ -626,16 +625,12 @@ onAuth(async (user) => {
       allSubRequests = items;
       safeRender("requests", renderRequests);
       safeRender("badges", updateAllBadges);
-      /* الطلبات توصل بعد الإشعارات في أول تحميل، فلازم نعيد رسم لوحة
-         الإشعارات عشان «غير مؤكد» تتحسب على بيانات حقيقية مش قايمة فاضية. */
-      safeRender("notifications", renderNotifPanel);
     }),
     listenAdminVerificationRequests((items) => {
       if (!Array.isArray(items)) return;
       allVerifications = items;
       safeRender("requests", renderRequests);
       safeRender("badges", updateAllBadges);
-      safeRender("notifications", renderNotifPanel);
     })
   ];
 });
@@ -4717,28 +4712,14 @@ function renderNotifBadges() {
   dot.style.display = "";
 }
 
-/* إشعار الطلب لازم يشاور على طلب موجود فعلاً وبنفس صاحب الحساب.
-   غيره يظهر «غير مؤكد» ومايفتحش على الطلبات. */
-function ntVerified(n) {
-  const m = n.meta || {};
-  if (n.type === "new_subscription_request") {
-    return allSubRequests.some(r => r.id === m.reqId && (r.uid || "") === (m.uid || ""));
-  }
-  if (n.type === "new_verification_request") {
-    return allVerifications.some(r => r.id === m.reqId && (r.uid || "") === (m.uid || ""));
-  }
-  return true;
-}
-
 function ntItemHTML(n) {
   const t = ntTypeOf(n.type);
   const unread = !n.read;
-  const suspect = !ntVerified(n);
   return `
     <button type="button" class="nt-item${unread ? " unread" : ""}" data-nt-open="${escapeHtml(n.id)}">
       <span class="nt-ico" style="background:${t.color}"><i class="fa-solid ${t.icon}"></i></span>
       <span class="nt-body">
-        <span class="nt-title">${escapeHtml(n.title || t.label)}${suspect ? ' <span style="font-size:11px;color:#b91c1c;font-weight:700">· غير مؤكد</span>' : ""}</span>
+        <span class="nt-title">${escapeHtml(n.title || t.label)}</span>
         ${n.message ? `<span class="nt-msg">${escapeHtml(n.message)}</span>` : ""}
         <span class="nt-time">${escapeHtml(ntFmt(ntMs(n.createdAt)))}</span>
       </span>
@@ -4875,11 +4856,6 @@ function highlightByUid(uid) {
 function handleNotif(id) {
   const n = adminNotifs.find((x) => x.id === id);
   if (!n) return;
-  if (!ntVerified(n)) {
-    closeNotifPanel();
-    showToast("الإشعار ده مش مربوط بطلب موجود، فمش هيتفتح. راجع قايمة الطلبات", "error");
-    return;
-  }
   ntMarkRead(id);
   closeNotifPanel();
   const m = n.meta || {};
