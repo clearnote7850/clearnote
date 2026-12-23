@@ -616,6 +616,7 @@ onAuth(async (user) => {
   });
 
   await loadAllData();
+  renderNotifPanel();
 
   // متابعة حيّة للطلبات: الطلب الجديد يظهر في اللوحة والعدّاد من غير تحديث الصفحة
   adminReqUnsubs.forEach((fn) => { try { fn(); } catch (e) {} });
@@ -625,12 +626,16 @@ onAuth(async (user) => {
       allSubRequests = items;
       safeRender("requests", renderRequests);
       safeRender("badges", updateAllBadges);
+      /* الطلبات توصل بعد الإشعارات في أول تحميل، فلازم نعيد رسم لوحة
+         الإشعارات عشان «غير مؤكد» تتحسب على بيانات حقيقية مش قايمة فاضية. */
+      safeRender("notifications", renderNotifPanel);
     }),
     listenAdminVerificationRequests((items) => {
       if (!Array.isArray(items)) return;
       allVerifications = items;
       safeRender("requests", renderRequests);
       safeRender("badges", updateAllBadges);
+      safeRender("notifications", renderNotifPanel);
     })
   ];
 });
