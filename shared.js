@@ -644,7 +644,6 @@ export async function requestSubjectSubscription(uid, userName, subjects, notes,
 
 /* رقم المحفظة اللي الطالب بيحوّل عليه. */
 export const SUBSCRIPTION_WALLET = '01127875903';
-
 export async function requestSubscription(uid, userName, subjectId, subjectName, notes) {
   const ref = doc(collection(db, 'subscription_requests'));
   await setDoc(ref, {
@@ -653,11 +652,12 @@ export async function requestSubscription(uid, userName, subjectId, subjectName,
   });
   await createAdminNotification(
     'new_subscription_request', 'طلب اشتراك جديد',
-    `${userName} يطلب الاشتراك في "${subjectName}"`,
+    ${userName} يطلب الاشتراك في "${subjectName}",
     'admin.html', { reqId: ref.id, uid, kind: 'subscription' }
   ).catch(() => {});
   return ref.id;
 }
+
 
 export async function activateSubscription(uid, subjectId, durationDays = 30) {
   const expiresAt = new Date();
