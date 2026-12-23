@@ -136,20 +136,15 @@ html[data-theme="dark"] #csBoot .cnu-loader{color:#fff}
   <div class="cs-root" id="csRoot" dir="rtl"></div>
   <script type="module">
     import { ChatNav } from './js/chat-nav.js';
+    import { firebaseConfig } from './shared.js';
     /* ==========================================================
        الإعدادات
        ========================================================== */
     const CONFIG = Object.freeze({
       // قيم مطابقة تماماً لـ firebaseConfig في js/shared.js.
       // إعدادات Firebase للويب عامة بطبيعتها، والحماية الحقيقية تأتي من firestore.rules.
-      firebase: {
-        apiKey: 'AIzaSyCHspBBXBG8DmLPOfKcqE8H8SmAjw5HGpQ',
-        authDomain: 'clearnote-aefcb.firebaseapp.com',
-        projectId: 'clearnote-aefcb',
-        storageBucket: 'clearnote-aefcb.firebasestorage.app',
-        messagingSenderId: '909239922660',
-        appId: '1:909239922660:web:1db0fbc92c419aa13a21f1'
-      },
+      // نفس إعداد shared.js بالظبط، مستورد بدل ما يكون مكتوب هنا تاني
+      firebase: firebaseConfig,
       // عدّل المسارات إن اختلفت أسماء الصفحات في المشروع
       routes: Object.freeze({
         login: 'index.html',
