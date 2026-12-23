@@ -52,6 +52,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
@@ -65,6 +66,7 @@ button { font-family: inherit; }
 /* ========== AUTH SCREEN ========== */
 .auth-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,6 +157,7 @@ button { font-family: inherit; }
 /* ========== WELCOME SCREEN ========== */
 .welcome-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, #152741 0%, #0a0c0f 100%);
   padding: var(--sp-4);
@@ -166,6 +169,7 @@ button { font-family: inherit; }
   padding: var(--sp-8) var(--sp-6);
   width: 100%; max-width: 460px;
   color: white; text-align: center;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 .welcome-box h2 { font-size: 24px; margin: 0 0 var(--sp-2); font-family: Georgia, serif; color: #fff; }
@@ -307,6 +311,7 @@ button { font-family: inherit; }
   padding-top: var(--navbar-h);
   padding-bottom: calc(var(--bottomnav-h) + var(--sp-4));
   min-height: 100vh;
+  min-height: 100dvh;
 }
 @media (min-width: 900px) {
   .bottom-nav { display: none; }

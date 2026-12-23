@@ -541,6 +541,7 @@ window.switchTab = function (tab) {
     window.renderAnalyticsTab();
   }
   if (tab === "requests") {
+    ensureDevicesLoaded();
     safeRender("requests", renderRequests);
   }
   if (tab === "recovery" && typeof window.renderRecoveryTab === "function") {
@@ -724,11 +725,8 @@ async function loadAllData() {
       failed.push("طلبات التوثيق");
     }
 
-    // الأجهزة تعتمد على قائمة المستخدمين
-    if (usersRes.status === "fulfilled") {
-      const dev = await loadAllDevicesInParallel();
-      if (dev.failed > 0) failed.push("الأجهزة");
-    }
+    /* الأجهزة مابقتش تتحمّل هنا: كانت بتعمل قراءة لكل مستخدم (217 قراءة)
+       مع كل فتح للوحة. بقت تتحمّل أول ما تفتح تبويب الطلبات. */
 
     const banner = document.getElementById("errorBanner");
     if (banner) {
@@ -754,6 +752,24 @@ async function loadAllData() {
 }
 
 // ---------- عدادات الطلبات المعلقة ----------
+let devicesLoaded = false;
+let devicesLoading = null;
+/* تحميل طلبات الأجهزة عند الطلب، مرة واحدة في الجلسة */
+function ensureDevicesLoaded() {
+  if (devicesLoaded) return Promise.resolve();
+  if (devicesLoading) return devicesLoading;
+  devicesLoading = loadAllDevicesInParallel()
+    .then((dev) => {
+      devicesLoaded = true;
+      if (dev && dev.failed > 0) showToast("تعذّر تحميل بعض طلبات الأجهزة");
+      safeRender("requests", renderRequests);
+      safeRender("badges", updateAllBadges);
+    })
+    .catch((e) => { console.error(e); })
+    .finally(() => { devicesLoading = null; });
+  return devicesLoading;
+}
+
 function updateAllBadges() {
   const pendingSubs = allSubRequests.filter(r => r.status === "pending").length;
   const pendingVer = allVerifications.filter(r => r.status === "pending").length;
@@ -1962,16 +1978,9 @@ function stuFieldVal(k, v) {
   return escapeHtml(String(v));
 }
 
-function stuDataRowsHTML(u) {
-  const keys = Object.keys(u).filter(k => !STU_SKIP.has(k));
-  const rows = keys
-    .map(k => stuKvRow(escapeHtml(STU_FIELD_LABELS[k] || k), stuFieldVal(k, u[k]), k === "bio"))
-    .join("");
-  return rows
-    + stuKvRow("البريد الإلكتروني", `<span id="stuEmail">جارٍ التحميل...</span>`)
-    + stuKvRow("الهاتف", `<span id="stuPhone">جارٍ التحميل...</span>`)
-    + stuKvRow("البريد الجامعي", `<span id="stuUniEmail">جارٍ التحميل...</span>`);
-}
+/* اتشال: stuDataRowsHTML كانت بتبني نفس الحقول بمعرّفات stuEmail/stuPhone/stuUniEmail
+   اللي ملف الطالب بيستخدمها، فلو اتركّبت في أي مكان getElementById كان هيرجع
+   العنصر الغلط. مفيش حاجة كانت بتناديها. */
 
 /* ===== تفاصيل الطالب: عرض كامل + تحليل العمر + عرض الصورة ===== */
 
@@ -2953,13 +2962,21 @@ async function approveSub(id, uid) {
 
   await guarded(`sub:${id}`, async () => {
     try {
-      for (const subjectId of subjectIds) {
-        await activateSubscription(uid, subjectId, 30);
-      }
-      await updateDoc(doc(db, "subscription_requests", id), {
+      /* كل مواد الطلب + حالة الطلب في كوميت واحد: يا كلهم يا ولا حاجة،
+         فمايبقاش فيه طالب اتفعّل له جزء من المواد والطلب لسه معلّق. */
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+      const batch = writeBatch(db);
+      subjectIds.forEach((subjectId) => {
+        batch.set(doc(db, "subscriptions", `${uid}_${subjectId}`), {
+          uid, subjectId, status: "active", createdAt: serverTimestamp(), expiresAt
+        });
+      });
+      batch.update(doc(db, "subscription_requests", id), {
         status: "approved",
         reviewedAt: serverTimestamp()
       });
+      await batch.commit();
       patchLocal(reqSubs(), id, { status: "approved" });
       await notifyUser(uid, "subscription_approved", "تم تفعيل اشتراكك",
         `تم تفعيل اشتراك ${req.subjectName || "المادة"} لمدة 30 يوماً`);
