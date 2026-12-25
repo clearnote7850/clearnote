@@ -895,7 +895,24 @@
 </div>
 
 <script type="module">
-import { auth, signIn, signUp, signOutUser, onAuth, isAdmin, goTo, showToast, authErrorAr, sendPasswordReset, sendVerifyEmail, submitRecoveryRequest } from "./shared.js";
+import { auth, signIn, signUp, signOutUser, onAuth, isAdmin, goTo, showToast, authErrorAr, sendPasswordReset, sendVerifyEmail, submitRecoveryRequest, normalizeDigits, digitsOnly, isValidNationalId, isValidMobile } from "./shared.js";
+
+/* ============================================================
+   الأرقام العربية في التسجيل: ٠١٢٣٤٥٦٧٨٩ ← → 0123456789
+   الطالب بيكتب الرقم القومي أو الموبايل بأرقام عربية، فيتحول هنا
+   أول ما يكتب (وفي التسجيل نفسه كمان) فيتخزن لاتيني ويتقري صح.
+   ============================================================ */
+function normalizeNumberField(el) {
+  if (!el) return;
+  const clean = digitsOnly(el.value);
+  if (clean !== el.value) el.value = clean;
+}
+['su_national', 'su_phone'].forEach(function (id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', function () { normalizeNumberField(el); });
+  el.addEventListener('blur', function () { normalizeNumberField(el); });
+});
 
 window.switchTab = function (tab) {
   document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
@@ -938,8 +955,8 @@ window.doLogin = async function () {
 
 window.doSignup = async function () {
   const name = document.getElementById("su_name").value.trim();
-  const nationalId = document.getElementById("su_national").value.trim();
-  const phone = document.getElementById("su_phone").value.trim();
+  const nationalId = digitsOnly(document.getElementById("su_national").value);
+  const phone = digitsOnly(document.getElementById("su_phone").value);
   const uniEmail = document.getElementById("su_uniEmail").value.trim();
   const university = document.getElementById("su_university").value.trim();
   const role = document.getElementById("su_role").value;
@@ -948,6 +965,9 @@ window.doSignup = async function () {
   const btn = document.getElementById("signupBtn");
 
   if (!name || !nationalId || !phone || !uniEmail || !university || !password) { setStatus("أدخل كل الحقول"); return; }
+  if (!/^[0-9]{14}$/.test(nationalId)) { setStatus("الرقم القومي لازم 14 رقم (الأرقام العربية مقبولة)"); return; }
+  if (!isValidNationalId(nationalId)) { setStatus("الرقم القومي مش مظبوط: راجع تاريخ الميلاد والأرقام"); return; }
+  if (!isValidMobile(phone)) { setStatus("رقم الموبايل لازم 11 رقم ويبدأ بـ 01"); return; }
   if (password !== confirm) { setStatus("كلمتا المرور غير متطابقتين"); return; }
   if (password.length < 6) { setStatus("كلمة المرور 6 أحرف على الأقل"); return; }
 
@@ -1008,12 +1028,12 @@ window.openRecoverySheet = function () {
 
 window.submitRecovery = async function () {
   const name = document.getElementById("recName").value.trim();
-  const phone = document.getElementById("recPhone").value.trim();
-  const studentCode = document.getElementById("recCode").value.trim();
+  const phone = digitsOnly(document.getElementById("recPhone").value);
+  const studentCode = normalizeDigits(document.getElementById("recCode").value).trim();
   const btn = document.getElementById("recBtn");
   if (!name) { setSheetMsg("recMsg", "اكتب اسمك زي ما سجلت بيه"); return; }
   if (name.length < 2) { setSheetMsg("recMsg", "الاسم لازم حرفين على الأقل، اكتبه زي ما سجلت بيه"); return; }
-  if (!/^01[0-9]{9}$/.test(phone)) { setSheetMsg("recMsg", "رقم الموبايل لازم 11 رقم ويبدأ بـ 01"); return; }
+  if (!isValidMobile(phone)) { setSheetMsg("recMsg", "رقم الموبايل لازم 11 رقم ويبدأ بـ 01 (الأرقام العربية مقبولة)"); return; }
   if (studentCode.length > 30) { setSheetMsg("recMsg", "كود الطالب أو رقم الجلوس لازم يكون 30 حرف على الأكثر"); return; }
   btn.disabled = true; btn.textContent = "جاري الإرسال…"; setSheetMsg("recMsg", "");
   try {

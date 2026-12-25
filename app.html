@@ -439,7 +439,7 @@
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
-  escapeHtml
+  escapeHtml, digitsOnly
 } from "./shared.js";
 import {
   collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment, onSnapshot
@@ -664,6 +664,7 @@ function showPublicNode(nodeId) {
   title.textContent = 'محتوى ClearNote';
   sub.textContent = 'بنجهّز المحتوى…';
   body.innerHTML = '';
+  const nextHref = "index.html?next=" + encodeURIComponent("app.html" + location.search + location.hash);
   getDoc(doc(db, 'content_tree', nodeId)).then(snap => {
     if (!snap.exists()) { sub.textContent = 'المحتوى ده مش موجود.'; return; }
     const node = { id: snap.id, ...snap.data() };
@@ -672,7 +673,6 @@ function showPublicNode(nodeId) {
     sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
     body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
     const cta = document.getElementById('publicNodeCta');
-    const nextHref = "index.html?next=" + encodeURIComponent("app.html" + location.search + location.hash);
     cta.innerHTML = '<a class="pn-login" href="' + nextHref + '">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
   }).catch(() => {
     sub.textContent = 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
@@ -1569,7 +1569,7 @@ let trackTicks = 0;
 
 const IDLE_LIMIT_MS = 5 * 60 * 1000;   // 5 دقائق بلا نشاط تنهي جلسة المنصة
 const SYNC_RETRY_MS = 30 * 1000;       // عند الفشل ننتظر 30 ثانية قبل إعادة المحاولة
-const FLUSH_EVERY_TICKS = 300;         // حفظ دوري كل 5 دقائق تقريباً
+const FLUSH_EVERY_TICKS = 120;         // حفظ دوري كل دقيقتين (أقل وقت يضيع لو الجهاز قفل فجأة)
 const MAX_SESSION_SEC = 21600;         // سقف الجلسة الواحدة 6 ساعات (قاعدة Firestore)
 
 // ---------- أدوات مساعدة ----------
@@ -1635,11 +1635,13 @@ function arrivalSource() {
 
 // ---------- جلسات التتبع ----------
 // تفتح وثيقة جلسة جديدة في study_sessions
-async function openTrackDoc(kind, path) {
+// opts.continuing: وثيقة تكملة بعد سقف الـ6 ساعات، فما تُحسبش دخولاً جديداً
+async function openTrackDoc(kind, path, opts) {
   const uid = getTrackUid();
   if (!uid) return null;
   const now = new Date();
   const date = cairoDateKey(now);
+  const cleanPath = String(path || '').slice(0, 300);
   const ref = doc(collection(db, 'study_sessions'));
   try {
     await setDoc(ref, {
@@ -1649,15 +1651,17 @@ async function openTrackDoc(kind, path) {
       start: now,
       end: now,
       duration: 0,
-      path: String(path || '').slice(0, 300),
+      path: cleanPath,
       updatedAt: now
     });
   } catch (e) {
     console.warn('تعذر بدء الجلسة', e);
     return null;
   }
-  addDaily(uid, date, { sessions: 1, entries: 1 }).catch((e) => console.warn('تعذر حفظ إحصاء اليوم', e));
-  return { ref, kind, date, pendingSec: 0, total: 0 };
+  const continuing = !!(opts && opts.continuing);
+  addDaily(uid, date, continuing ? { sessions: 1 } : { sessions: 1, entries: 1 })
+    .catch((e) => console.warn('تعذر حفظ إحصاء اليوم', e));
+  return { ref, kind, date, path: cleanPath, pendingSec: 0, total: 0 };
 }
 
 // تحفظ الثواني المتراكمة في وثيقة الجلسة وفي إحصاء اليوم
@@ -1689,6 +1693,40 @@ async function flushTrack(track) {
 function flushAllTracks() {
   flushTrack(platformTrack);
   flushTrack(contentTrack);
+}
+
+// ---------- سقف الجلسة ----------
+// وثيقة الجلسة مسقوفة 6 ساعات في قواعد Firestore. قبل كده flushTrack كان
+// يرجع من غير ما يكتب أي حاجة بعد السقف، والجلسة تفضل مفتوحة، فيضيع باقي
+// اليوم كله من غير ما يظهر في المرصد. دلوقتي نقفل الوثيقة ونفتح تكملة.
+let trackRolling = false;
+async function rollTrackIfFull(kind) {
+  const t = kind === 'platform' ? platformTrack : contentTrack;
+  if (trackRolling || !t || !t.ref) return;
+  if (t.total + t.pendingSec < MAX_SESSION_SEC) return;
+  trackRolling = true;
+  try {
+    await flushTrack(t);
+    if ((kind === 'platform' ? platformTrack : contentTrack) !== t) return;
+    if (t.total < MAX_SESSION_SEC) return;
+    const carry = t.pendingSec;
+    t.pendingSec = 0;
+    const next = await openTrackDoc(kind, t.path, { continuing: true });
+    if (!next) {
+      t.pendingSec = carry;
+      return;
+    }
+    next.pendingSec = carry;
+    if (kind === 'platform') {
+      if (platformTrack === t) platformTrack = next;
+    } else if (contentTrack === t) {
+      contentTrack = next;
+    }
+  } catch (e) {
+    console.warn('تعذر تكملة الجلسة', e);
+  } finally {
+    trackRolling = false;
+  }
 }
 
 // جلسة المنصة: تبدأ بعد تسجيل الدخول أو عند أول نشاط بعد الخمول
@@ -1744,11 +1782,14 @@ setInterval(() => {
       const t = platformTrack;
       platformTrack = null;
       flushTrack(t);
+    } else {
+      rollTrackIfFull('platform');
     }
   }
 
   if (contentTrack && contentTrack.ref && isPlaybackRunning()) {
     contentTrack.pendingSec += 1;
+    rollTrackIfFull('content');
   }
 
   if (trackTicks % FLUSH_EVERY_TICKS === 0) flushAllTracks();
@@ -1809,7 +1850,7 @@ async function checkBirthday() {
     if (!uid) return;
     const snap = await getDoc(doc(db, 'users', uid, 'private', 'data'));
     if (!snap.exists()) return;
-    const nid = String(snap.data().nationalId || '').replace(/\D/g, '');
+    const nid = digitsOnly(snap.data().nationalId || '');
     if (nid.length !== 14) return;
     if (nid[0] !== '2' && nid[0] !== '3') return;
 

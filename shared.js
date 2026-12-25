@@ -153,6 +153,9 @@ export async function signUp(email, password, name, extraData = {}) {
 
   // فصل البيانات الحساسة: لا تُكتب في وثيقة المستخدم العامة
   const { nationalId = '', phone = '', uniEmail = '', email: _ignoredEmail, ...publicData } = extraData;
+  // الأرقام العربية تُطبَّع هنا مرة واحدة، فتتخزن لاتينية من أول يوم
+  const nid = digitsOnly(nationalId);
+  const tel = digitsOnly(phone);
 
   const batch = writeBatch(db);
   batch.set(doc(db, "users", uid), {
@@ -176,11 +179,11 @@ export async function signUp(email, password, name, extraData = {}) {
     createdAt: serverTimestamp()
   });
   batch.set(privateRef(uid), {
-    nationalId,
+    nationalId: nid,
     email,
     createdAt: serverTimestamp()
   });
-  if (phone) batch.set(contactRef(uid, 'phone'), { value: phone, updatedAt: serverTimestamp() });
+  if (tel) batch.set(contactRef(uid, 'phone'), { value: tel, updatedAt: serverTimestamp() });
   if (uniEmail) batch.set(contactRef(uid, 'uniEmail'), { value: uniEmail, updatedAt: serverTimestamp() });
   await batch.commit();
 
@@ -414,6 +417,59 @@ function maskForHistory(field, value) {
   return value;
 }
 
+/* ============================================================
+   الأرقام العربية: ٠١٢٣٤٥٦٧٨٩ و ۰۱۲۳۴۵۶۷۸۹ ← → 0-9
+   بعض الطلاب بيكتبوا الرقم القومي والموبايل بأرقام عربية. قبل كده كل
+   الفحوص (14 رقماً، كود المحافظة، تاريخ الميلاد، عيد الميلاد) كانت
+   تفشل وتطلع "خطأ تحليل"، والرقم نفسه يتخزن كما هو. التحويل هنا مرة
+   واحدة، ويستخدمه التسجيل والتعديل والتحليل معاً، فأي رقم قديم محفوظ
+   بأرقام عربية يتقرأ صح من غير ما يتغير في قاعدة البيانات.
+   ============================================================ */
+const AR_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const EXT_ARABIC_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+/** يحوّل الأرقام العربية والفارسية إلى 0-9 ويشيل محارف الاتجاه */
+export function normalizeDigits(value) {
+  if (value === null || value === undefined) return '';
+  const s = String(value);
+  let out = '';
+  for (const ch of s) {
+    const a = AR_INDIC_DIGITS.indexOf(ch);
+    if (a > -1) { out += String(a); continue; }
+    const b = EXT_ARABIC_DIGITS.indexOf(ch);
+    if (b > -1) { out += String(b); continue; }
+    out += ch;
+  }
+  return out.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+}
+
+/** أرقام فقط: يحذف المسافات والشرطات والأقواس */
+export function digitsOnly(value) {
+  return normalizeDigits(value).replace(/[^0-9]/g, '');
+}
+
+/** هل النص فيه أرقام عربية أو فارسية؟ (لعرض تنبيه للمدير) */
+export function hasArabicDigits(value) {
+  return /[٠-٩۰-۹]/.test(String(value == null ? '' : value));
+}
+
+/** الرقم القومي: 14 رقماً، أول رقم 2 أو 3، وشهر ويوم صحيحان */
+export function isValidNationalId(value) {
+  const s = digitsOnly(value);
+  if (!/^[23]\d{13}$/.test(s)) return false;
+  const mm = Number(s.slice(3, 5));
+  const dd = Number(s.slice(5, 7));
+  if (mm < 1 || mm > 12 || dd < 1) return false;
+  const year = (s[0] === '3' ? 2000 : 1900) + Number(s.slice(1, 3));
+  const lastDay = new Date(Date.UTC(year, mm, 0)).getUTCDate();
+  return dd <= lastDay;
+}
+
+/** موبايل مصري: 11 رقماً ويبدأ بـ 01 */
+export function isValidMobile(value) {
+  return /^01[0-9]{9}$/.test(digitsOnly(value));
+}
+
 export async function updateUserProfile(uid, updates, editedBy = 'self') {
   const userRef = doc(db, 'users', uid);
   const userSnap = await getDoc(userRef);
@@ -429,6 +485,10 @@ export async function updateUserProfile(uid, updates, editedBy = 'self') {
     else if (PRIVATE_FIELDS.includes(key)) privateUpdates[key] = updates[key];
     else publicUpdates[key] = updates[key];
   });
+
+  // الأرقام العربية تُطبَّع قبل الحفظ (الهاتف والرقم القومي)
+  if (contactUpdates.phone !== undefined) contactUpdates.phone = digitsOnly(contactUpdates.phone);
+  if (privateUpdates.nationalId !== undefined) privateUpdates.nationalId = digitsOnly(privateUpdates.nationalId);
 
   // 2) قراءة القيم القديمة من أماكنها الجديدة (مع الرجوع للحقل القديم قبل الترحيل)
   const oldValues = { ...oldData };

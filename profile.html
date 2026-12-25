@@ -882,7 +882,7 @@ import {
   listenUserSubscriptions, listenUserDevices, getDeviceFingerprint, escapeHtml,
   requestVerification, checkPendingVerification,
   updateUserProfile, getProfileHistory, canViewField, searchUsers, getSuggestedUsers,
-  PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR
+  PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR, digitsOnly, isValidMobile
 } from "./shared.js";
 import {
   doc, getDoc, updateDoc,
@@ -1375,8 +1375,9 @@ window.saveProfile = async function() {
   const bio = document.getElementById('editBioInput').value.trim();
   const university = document.getElementById('editUniversityInput').value.trim();
   const uniEmail = document.getElementById('editUniEmailInput').value.trim();
-  const phone = document.getElementById('editPhoneInput').value.trim();
+  const phone = digitsOnly(document.getElementById('editPhoneInput').value);
   if (!name) { showToast('الاسم مطلوب', 'error'); return; }
+  if (phone && !isValidMobile(phone)) { showToast('رقم الموبايل لازم 11 رقم ويبدأ بـ 01', 'error'); return; }
   if (username && !/^[a-zA-Z0-9_]{3,30}$/.test(username)) { showToast('اسم المستخدم: من 3 إلى 30 حرفاً أو رقماً أو _', 'error'); return; }
   const btn = document.getElementById('saveProfileBtn');
   btn.disabled = true; btn.textContent = 'جاري الحفظ...';
